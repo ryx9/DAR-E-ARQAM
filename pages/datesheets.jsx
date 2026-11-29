@@ -27,6 +27,12 @@ const day = value =>
     weekday: 'long',
   });
 
+const money = value =>
+  `PKR ${new Intl.NumberFormat('en-PK', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(Number(value) || 0)}`;
+
 export default function Datesheets() {
   const [das, setDas] = useState(''),
     [student, setStudent] = useState(null),
@@ -66,11 +72,42 @@ export default function Datesheets() {
       setBatches(
         (active || []).map(batch => ({
           ...batch,
+          feeLoading: true,
+          feeBreakdown: [],
+          feeError: false,
           tests: (batch.datesheet_batch_tests || [])
             .map(row => row.tests)
             .filter(test => test && String(test.class_id) === String(profile.class_id))
             .sort((a, b) => a.date.localeCompare(b.date)),
         }))
+      );
+      await Promise.all(
+        (active || []).map(async batch => {
+          try {
+            const { data: feeBreakdown, error: feeError } = await supabase.rpc(
+              'lookup_public_datesheet_fee_breakdown',
+              { p_das: das.trim(), p_batch_id: batch.id }
+            );
+            setBatches(previous =>
+              previous.map(item =>
+                item.id === batch.id
+                  ? {
+                      ...item,
+                      feeLoading: false,
+                      feeBreakdown: feeError ? [] : feeBreakdown || [],
+                      feeError: Boolean(feeError),
+                    }
+                  : item
+              )
+            );
+          } catch {
+            setBatches(previous =>
+              previous.map(item =>
+                item.id === batch.id ? { ...item, feeLoading: false, feeError: true } : item
+              )
+            );
+          }
+        })
       );
     } catch (caught) {
       setError(caught.message || 'Unable to load datesheets.');
@@ -182,39 +219,149 @@ export default function Datesheets() {
                           </div>
                         </div>
                         {batch.tests.length ? (
-                          <ol className="divide-y divide-slate-100">
-                            {batch.tests.map((test, index) => (
-                              <li
-                                key={test.id}
-                                className="flex items-center gap-3 px-5 py-4 transition hover:bg-indigo-50/50 sm:gap-5 sm:px-6"
-                              >
-                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-sm font-bold text-indigo-600">
-                                  {String(index + 1).padStart(2, '0')}
-                                </span>
-                                <div className="min-w-0 flex-1">
-                                  <p className="truncate font-semibold text-slate-800">
-                                    {test.test_name || test.subject}
-                                  </p>
-                                  <p className="mt-0.5 text-xs font-medium text-slate-500">
-                                    {test.subject}
-                                  </p>
-                                </div>
-                                <div className="text-right">
-                                  <p className="text-sm font-bold text-slate-800">
-                                    {fmt(test.date)}
-                                  </p>
-                                  <p className="mt-0.5 text-xs font-medium text-indigo-600">
-                                    {day(test.date)}
-                                  </p>
-                                </div>
-                              </li>
-                            ))}
-                          </ol>
+                          <div className="overflow-x-auto">
+                            <table className="w-full table-fixed text-xs">
+                              <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-[.12em] text-slate-500">
+                                <tr>
+                                  <th className="w-10 px-3 py-3 text-left sm:w-14 sm:px-6">#</th>
+                                  <th className="px-2.5 py-3 text-left sm:px-3">Subject / paper</th>
+                                  <th className="w-28 px-2.5 py-3 text-right sm:w-32 sm:px-3">
+                                    Date
+                                  </th>
+                                  <th className="hidden w-32 px-5 py-3 text-right sm:table-cell sm:px-6">
+                                    Day
+                                  </th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-slate-100">
+                                {batch.tests.map((test, index) => (
+                                  <tr
+                                    key={test.id}
+                                    className={
+                                      index % 2 === 0
+                                        ? 'bg-white hover:bg-indigo-50/50'
+                                        : 'bg-slate-50/70 hover:bg-indigo-50/50'
+                                    }
+                                  >
+                                    <td className="px-3 py-3.5 font-bold tabular-nums text-indigo-600 sm:px-6">
+                                      {String(index + 1).padStart(2, '0')}
+                                    </td>
+                                    <td className="px-2.5 py-3.5 sm:px-3">
+                                      <p className="font-semibold text-slate-800">
+                                        {test.test_name || test.subject}
+                                      </p>
+                                      {test.test_name && test.subject && (
+                                        <p className="mt-0.5 text-[11px] text-slate-500">
+                                          {test.subject}
+                                        </p>
+                                      )}
+                                    </td>
+                                    <td className="px-2.5 py-3.5 text-right font-semibold text-slate-800 sm:px-3">
+                                      <p>{fmt(test.date)}</p>
+                                      <p className="mt-0.5 text-[10px] font-medium text-indigo-600 sm:hidden">
+                                        {day(test.date)}
+                                      </p>
+                                    </td>
+                                    <td className="hidden px-5 py-3.5 text-right font-medium text-indigo-600 sm:table-cell sm:px-6">
+                                      {day(test.date)}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
                         ) : (
                           <div className="p-7 text-center text-sm text-slate-500">
                             The timetable is being finalised. Please check again shortly.
                           </div>
                         )}
+                        <section className="border-t border-slate-200 bg-slate-50/70 px-5 py-5 sm:px-6">
+                          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                            <h4 className="text-sm font-semibold text-slate-800">
+                              Fee invoice breakdown
+                            </h4>
+                            <p className="text-xs text-slate-500">
+                              Invoice period: {fmt(batch.invoice_start_date)} –{' '}
+                              {fmt(batch.invoice_end_date)}
+                            </p>
+                          </div>
+                          {batch.feeLoading ? (
+                            <p className="text-xs text-slate-500">Loading fee details…</p>
+                          ) : batch.feeError ? (
+                            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                              Fee details could not be loaded. Please contact the school office.
+                            </p>
+                          ) : batch.feeBreakdown.length ? (
+                            <div className="space-y-3">
+                              {batch.feeBreakdown.map(invoice => (
+                                <div
+                                  key={invoice.id}
+                                  className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+                                >
+                                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-2.5">
+                                    <p className="text-xs font-semibold text-slate-700">
+                                      Invoice · {fmt(invoice.invoice_date)}
+                                    </p>
+                                    <p className="text-xs font-bold tabular-nums text-slate-800">
+                                      {money(invoice.total_amount)}
+                                    </p>
+                                  </div>
+                                  <div className="divide-y divide-slate-100 px-3">
+                                    {(invoice.items || []).length ? (
+                                      invoice.items.map((item, index) => (
+                                        <div
+                                          key={`${invoice.id}-${item.fee_type}-${index}`}
+                                          className="flex items-start justify-between gap-4 py-2 text-xs"
+                                        >
+                                          <span className="text-slate-600">
+                                            {item.fee_type || 'Fee'}
+                                          </span>
+                                          <span className="shrink-0 tabular-nums text-slate-700">
+                                            {money(item.amount)}
+                                          </span>
+                                        </div>
+                                      ))
+                                    ) : (
+                                      <p className="py-2 text-xs text-slate-500">
+                                        No fee items recorded
+                                      </p>
+                                    )}
+                                    <div className="flex justify-between gap-4 py-2 text-xs font-bold text-slate-800">
+                                      <span>Invoice total</span>
+                                      <span className="tabular-nums">
+                                        {money(invoice.total_amount)}
+                                      </span>
+                                    </div>
+                                    {Number(invoice.paid_amount) !== 0 && (
+                                      <>
+                                        <div className="flex justify-between gap-4 py-2 text-xs text-emerald-700">
+                                          <span>Payments made against this invoice</span>
+                                          <span className="shrink-0 tabular-nums">
+                                            − {money(invoice.paid_amount)}
+                                          </span>
+                                        </div>
+                                        <div className="flex justify-between gap-4 py-2 text-xs font-bold text-slate-800">
+                                          <span>
+                                            {Number(invoice.remaining) < 0
+                                              ? 'Credit on this invoice'
+                                              : 'Amount remaining'}
+                                          </span>
+                                          <span className="tabular-nums">
+                                            {money(Math.abs(Number(invoice.remaining)))}
+                                          </span>
+                                        </div>
+                                      </>
+                                    )}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="text-xs text-slate-500">
+                              No fee invoices were issued during this period.
+                            </p>
+                          )}
+                        </section>
                         <div className="flex items-center gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3 text-xs text-slate-500 sm:px-6">
                           <Sparkles className="h-3.5 w-3.5 text-amber-500" /> Please arrive before
                           the reporting time with required stationery.

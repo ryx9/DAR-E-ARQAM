@@ -19,12 +19,35 @@ import {
   Users,
 } from 'lucide-react';
 import { downloadDatesheetsPDF } from '../../utils/datesheetPDF';
+import { summarizeDatesheetAttendance } from '../../utils/datesheetAttendance.mjs';
 import { getClassAccess } from '../../utils/classAccess';
 import { queueClassTeacherAlerts } from '../../utils/staffNotifications';
 
 import { loadClassSubjects } from '../../utils/subjects';
 const today = () => new Date().toISOString().slice(0, 10);
 const emptyRow = () => ({ subject: '', test_name: '', date: '' });
+
+async function loadAttendanceRecords(classIds, startDate, endDate) {
+  const pageSize = 1000;
+  const records = [];
+  let offset = 0;
+
+  while (true) {
+    const { data, error } = await supabase
+      .from('attendance')
+      .select('studentid,class_id,date,status')
+      .in('class_id', classIds)
+      .gte('date', startDate)
+      .lte('date', endDate)
+      .range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    records.push(...(data || []));
+    if (!data || data.length < pageSize) break;
+    offset += pageSize;
+  }
+
+  return records;
+}
 
 export default function DatesheetBuilder() {
   const [classSubjects, setClassSubjects] = useState({});
@@ -129,10 +152,18 @@ export default function DatesheetBuilder() {
     setStudents([]);
     setShowMessageSetup(false);
     setRecipientIds([]);
-  }, [selected, invoiceStart, invoiceEnd]);
+  }, [selected, invoiceStart, invoiceEnd, attendanceStart, attendanceEnd]);
   async function loadStudents() {
-    if (!selected.length || !invoiceStart || !invoiceEnd)
-      return setNotice('Select classes and an invoice period first.');
+    if (
+      !selected.length ||
+      !invoiceStart ||
+      !invoiceEnd ||
+      !attendanceStart ||
+      !attendanceEnd ||
+      invoiceEnd < invoiceStart ||
+      attendanceEnd < attendanceStart
+    )
+      return setNotice('Select classes and valid invoice and attendance periods first.');
     setBusy('preview');
     try {
       const { data: studentRows, error } = await supabase
@@ -145,38 +176,69 @@ export default function DatesheetBuilder() {
       const { data: invoices, error: invoiceError } = ids.length
         ? await supabase
             .from('fee_invoices')
-            .select('student_id,total_amount,fee_payments(amount)')
+            .select(
+              'id,student_id,total_amount,status,fee_invoice_details(fee_type,amount),fee_payments(amount)'
+            )
             .in('student_id', ids)
             .gte('invoice_date', invoiceStart)
             .lte('invoice_date', invoiceEnd)
+            .neq('status', 'expired')
         : { data: [] };
       if (invoiceError) throw invoiceError;
-      const balances = new Map();
-      (invoices || []).forEach(invoice =>
-        balances.set(
-          String(invoice.student_id),
-          (balances.get(String(invoice.student_id)) || 0) +
-            Math.max(
-              0,
-              Number(invoice.total_amount || 0) -
-                (invoice.fee_payments || []).reduce(
-                  (sum, payment) => sum + Number(payment.amount || 0),
-                  0
-                )
-            )
-        )
+      const attendanceRecords = ids.length
+        ? await loadAttendanceRecords(selected, attendanceStart, attendanceEnd)
+        : [];
+      const summaries = new Map();
+      (invoices || []).forEach(invoice => {
+        const key = String(invoice.student_id);
+        const entry = summaries.get(key) || {
+          totalAmount: 0,
+          paidAmount: 0,
+          balance: 0,
+          itemsMap: new Map(),
+        };
+        const invTotal = Number(invoice.total_amount || 0);
+        const invPaid = (invoice.fee_payments || []).reduce(
+          (sum, payment) => sum + Number(payment.amount || 0),
+          0
+        );
+        entry.totalAmount += invTotal;
+        entry.paidAmount += invPaid;
+        entry.balance += Math.max(0, invTotal - invPaid);
+        for (const detail of invoice.fee_invoice_details || []) {
+          const label = detail.fee_type || 'Fee';
+          entry.itemsMap.set(label, (entry.itemsMap.get(label) || 0) + Number(detail.amount || 0));
+        }
+        summaries.set(key, entry);
+      });
+      const attendanceByStudent = summarizeDatesheetAttendance(
+        attendanceRecords,
+        studentRows || []
       );
       setStudents(
-        (studentRows || []).map(student => ({
-          ...student,
-          className: student.classes?.name || '',
-          balance: balances.get(String(student.studentid)) || 0,
-        }))
+        (studentRows || []).map(student => {
+          const entry = summaries.get(String(student.studentid));
+          const items = entry
+            ? [...entry.itemsMap.entries()].map(([fee_type, amount]) => ({ fee_type, amount }))
+            : [];
+          return {
+            ...student,
+            className: student.classes?.name || '',
+            balance: entry ? entry.balance : 0,
+            feeBreakdown: {
+              items,
+              totalAmount: entry ? entry.totalAmount : 0,
+              paidAmount: entry ? entry.paidAmount : 0,
+              balance: entry ? entry.balance : 0,
+            },
+            attendance: attendanceByStudent.get(String(student.studentid)),
+          };
+        })
       );
       setRecipientIds((studentRows || []).map(student => student.studentid));
-      setNotice(`${studentRows?.length || 0} students loaded with balances.`);
+      setNotice(`${studentRows?.length || 0} students loaded with balances and attendance stats.`);
     } catch (error) {
-      setNotice(error.message || 'Could not calculate balances.');
+      setNotice(error.message || 'Could not load student balances and attendance.');
     } finally {
       setBusy('');
     }
@@ -379,7 +441,7 @@ export default function DatesheetBuilder() {
     }
   }
   async function pdf() {
-    if (!students.length) return setNotice('Load students and balances first.');
+    if (!students.length) return setNotice('Load students, balances, and attendance first.');
     setBusy('pdf');
     try {
       await downloadDatesheetsPDF({
@@ -459,7 +521,10 @@ export default function DatesheetBuilder() {
       <main className="container mx-auto max-w-6xl p-4 md:p-8 space-y-6">
         <AssessmentNav />
         <div className="flex justify-end">
-          <Link href="/rechecking" className="rounded-lg border border-indigo-200 bg-white px-3 py-2 text-sm font-semibold text-indigo-700 shadow-sm hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-950 dark:text-indigo-300">
+          <Link
+            href="/rechecking"
+            className="rounded-lg border border-indigo-200 bg-white px-3 py-2 text-sm font-semibold text-indigo-700 shadow-sm hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-950 dark:text-indigo-300"
+          >
             Open rechecking control centre
           </Link>
         </div>
@@ -736,7 +801,8 @@ export default function DatesheetBuilder() {
                 <h2 className="font-semibold">Parent pack</h2>
               </div>
               <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
-                Load active students and balances once, then download PDFs or queue notices.
+                Load active students, balances, and attendance once, then download PDFs or queue
+                notices.
               </p>
             </div>
             <Button variant="outline" onClick={loadStudents} disabled={!!busy || !editingId}>

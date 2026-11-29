@@ -23,6 +23,8 @@
 !/supabase/migrations/202611270001_rechecking_incharge.sql
 !/supabase/migrations/202611240001_admin_module_access.sql
 !/supabase/migrations/202611240002_admin_page_access.sql
+!/supabase/migrations/202611290001_public_datesheet_fee_breakdown.sql
+!/supabase/migrations/202611300001_format_teacher_database_messages.sql
 /database
 # Next.js
 /.next/
