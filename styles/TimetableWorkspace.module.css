@@ -2,6 +2,7 @@
   --page-surface: linear-gradient(180deg, #f8fafc, #eef2f7);
   min-height: 100vh;
   background: var(--page-surface);
+  overflow-x: clip;
 }
 :global(.dark) .page {
   --page-surface: linear-gradient(160deg, #172337, #0f172a 48%, #111b2d);
@@ -14,7 +15,9 @@
   --line: hsl(var(--border));
   --accent: hsl(var(--brand));
   margin: 0 auto;
+  width: 100%;
   max-width: 1600px;
+  min-width: 0;
   padding: clamp(16px, 2.3vw, 32px) clamp(16px, 3vw, 48px) 40px;
   min-height: 85vh;
   color: var(--ink);
@@ -177,7 +180,12 @@
 }
 .canvas {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+}
+.canvas > * {
+  min-width: 0;
+  max-width: 100%;
 }
 .days {
   display: flex;

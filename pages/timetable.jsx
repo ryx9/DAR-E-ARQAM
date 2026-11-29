@@ -333,6 +333,7 @@ export default function Timetable() {
             mode: format,
             classIds,
             teacherIds: isTeacher ? [String(profile.id)] : teacherIds,
+            includeFreeTeachers: !isTeacher,
             colorMode,
           }),
   }));
@@ -669,7 +670,11 @@ export default function Timetable() {
                                     <tr key={j}>
                                       {row.map((cell, k) => (
                                         <td
-                                          className="min-w-24 whitespace-pre-line border p-2 align-top"
+                                          className={`min-w-24 whitespace-pre-line border p-2 align-top ${
+                                            cell.isTimeHeader
+                                              ? 'bg-slate-100 text-center text-slate-600'
+                                              : ''
+                                          }`}
                                           key={k}
                                           style={
                                             cell.color
@@ -677,7 +682,22 @@ export default function Timetable() {
                                               : undefined
                                           }
                                         >
-                                          {cell.text}
+                                          {cell.parts?.length
+                                            ? cell.parts.map((part, pIdx) => (
+                                                <div
+                                                  key={pIdx}
+                                                  className={
+                                                    part.style === 'bold'
+                                                      ? 'font-semibold'
+                                                      : part.style === 'italic'
+                                                        ? 'italic'
+                                                        : undefined
+                                                  }
+                                                >
+                                                  {part.text}
+                                                </div>
+                                              ))
+                                            : cell.text}
                                         </td>
                                       ))}
                                     </tr>

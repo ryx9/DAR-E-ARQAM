@@ -38,17 +38,28 @@ const reports = (mode, filters = {}) =>
 test('weekly class reports align period positions and retain day-specific timings', () => {
   const [first, second] = reports('class');
   assert.deepEqual(first.head, ['Day', 'Period 1']);
+  // Monday (08:00-08:40) and Friday (09:00-09:30) have different timings, so each gets a time-header row in order
   assert.deepEqual(
     first.body.map(row => row[0].text),
-    ['Monday', 'Friday']
+    ['', 'Monday', '', 'Friday']
   );
-  assert.match(first.body[1][1].text, /09:00–09:30/);
+  assert.equal(first.body[0][1].isTimeHeader, true);
+  assert.match(first.body[2][1].text, /09:00–09:30/);
+  assert.deepEqual(first.body[1][1].parts, [
+    { text: 'Math', style: 'bold' },
+    { text: 'a', style: 'italic' },
+  ]);
   assert.equal(second.head.length, 3);
-  assert.equal(second.body[1][2].text, '—');
+  assert.equal(second.body[3][2].text, '—');
   assert.equal(reports('class').length, 2);
 });
 test('overall and teacher reports exclude empty columns and respect both selections', () => {
-  assert.deepEqual(reports('overall')[1].head, ['Slot / time', 'Class 1']);
+  const overall = reports('overall');
+  assert.deepEqual(overall[1].head, ['Slot / time', 'Class 1']);
+  assert.deepEqual(overall[1].body[0][1].parts, [
+    { text: 'Math', style: 'bold' },
+    { text: 'a', style: 'italic' },
+  ]);
   const selected = reports('teacher', { classIds: ['2'], teacherIds: ['a', 'b'] });
   assert.equal(selected.length, 1);
   assert.equal(selected[0].title, 'b');
@@ -64,4 +75,17 @@ test('overall and teacher reports exclude empty columns and respect both selecti
   );
   assert.equal(weekly.body[1][1].text, 'Math / Class 1\n09:00–09:30');
   assert.equal(reports('teacher', { classIds: [] }).length, 0);
+
+  const adminReports = reports('teacher', { includeFreeTeachers: true });
+  const freeReport = adminReports[adminReports.length - 1];
+  assert.equal(freeReport.title, 'Free Teachers');
+  assert.equal(freeReport.singlePage, true);
+  assert.deepEqual(freeReport.head, ['Day', 'Slot 1', 'Slot 2']);
+  // Monday: slot 1 has 'a' busy -> 'b' is free; slot 2 has 'b' busy -> 'a' is free
+  assert.equal(freeReport.body[1][0].text, 'Monday');
+  assert.equal(freeReport.body[1][1].text, 'b');
+  assert.equal(freeReport.body[1][2].text, 'a');
+  // Friday: slot 1 has 'a' busy -> 'b' is free
+  assert.equal(freeReport.body[3][0].text, 'Friday');
+  assert.equal(freeReport.body[3][1].text, 'b');
 });
