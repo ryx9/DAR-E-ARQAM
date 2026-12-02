@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
+import { summarizeDutyProgress } from '../utils/recheckingProgress.mjs';
 
 const statusLabel = status =>
   ({
     checking: 'Assigned',
     awaiting_recheck: 'Awaiting recheck',
+    in_progress: 'In progress',
     returned: 'Returned',
     completed: 'Completed',
   })[status] || 'Not assigned';
@@ -11,6 +13,7 @@ const statusTone = status =>
   ({
     checking: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-200',
     awaiting_recheck: 'bg-blue-100 text-blue-800 dark:bg-blue-950/70 dark:text-blue-200',
+    in_progress: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-200',
     returned: 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-200',
     completed: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200',
   })[status] || 'bg-slate-100 text-slate-500 dark:bg-slate-800';
@@ -20,6 +23,7 @@ export default function RecheckingPlanner({
   catalogue,
   duties,
   reviews,
+  progressLogs = [],
   classNames,
   onAssign,
   onRemove,
@@ -30,6 +34,15 @@ export default function RecheckingPlanner({
   const [routineChoices, setRoutineChoices] = useState({});
   const [workspace, setWorkspace] = useState('exam');
   const batch = catalogue.batches.find(item => String(item.id) === batchId);
+  const progressByDuty = useMemo(() => {
+    const map = new Map();
+    for (const d of duties) {
+      if (d.status === 'in_progress') {
+        map.set(d.id, summarizeDutyProgress(d, progressLogs));
+      }
+    }
+    return map;
+  }, [duties, progressLogs]);
   const examRows = useMemo(
     () =>
       !batch
@@ -49,7 +62,7 @@ export default function RecheckingPlanner({
       .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
     const key = `routine-${classId}-${subject}`;
     const active = matching.filter(d =>
-      ['checking', 'returned', 'awaiting_recheck'].includes(d.status)
+      ['checking', 'returned', 'awaiting_recheck', 'in_progress'].includes(d.status)
     );
     const duty = active.find(d => d.id === routineChoices[key]) || active[0] || matching[0];
     if (!duty) return null;
@@ -184,9 +197,13 @@ export default function RecheckingPlanner({
                           );
                           const id = checker(test.class_id, test.subject);
                           const draft = drafts[test.id] || {};
-                          const editable = ['checking', 'returned', 'awaiting_recheck'].includes(
-                            duty?.status
-                          );
+                          const editable = [
+                            'checking',
+                            'returned',
+                            'awaiting_recheck',
+                            'in_progress',
+                          ].includes(duty?.status);
+                          const prog = duty ? progressByDuty.get(duty.id) : null;
                           const value = (key, fallback = '') => draft[key] ?? fallback;
                           return (
                             <tr
@@ -261,6 +278,12 @@ export default function RecheckingPlanner({
                                 >
                                   {statusLabel(duty?.status)}
                                 </span>
+                                {prog && prog.loggedItems > 0 && (
+                                  <p className="mt-1 text-[11px] font-medium text-indigo-600 dark:text-indigo-400">
+                                    {prog.loggedItems}
+                                    {duty?.total_items ? `/${duty.total_items}` : ''} checked
+                                  </p>
+                                )}
                               </td>
                               <td className="pr-3">
                                 <button
@@ -373,9 +396,13 @@ export default function RecheckingPlanner({
                         const key = `routine-${row.class_id}-${row.name}`;
                         const draft = drafts[key] || {};
                         const value = (name, fallback = '') => draft[name] ?? fallback;
-                        const editable = ['checking', 'returned', 'awaiting_recheck'].includes(
-                          item?.duty?.status
-                        );
+                        const editable = [
+                          'checking',
+                          'returned',
+                          'awaiting_recheck',
+                          'in_progress',
+                        ].includes(item?.duty?.status);
+                        const prog = item?.duty ? progressByDuty.get(item.duty.id) : null;
                         const materials = value(
                           'materials',
                           editable ? item?.duty?.materials || [] : []
@@ -489,6 +516,13 @@ export default function RecheckingPlanner({
                               >
                                 {statusLabel(item?.duty?.status)}
                               </span>
+                              {prog && prog.loggedItems > 0 && (
+                                <p className="mt-1 text-[11px] font-medium text-indigo-600 dark:text-indigo-400">
+                                  {prog.loggedItems}
+                                  {item?.duty?.total_items ? `/${item.duty.total_items}` : ''}{' '}
+                                  checked
+                                </p>
+                              )}
                             </td>
                             <td className="pr-3">
                               <button

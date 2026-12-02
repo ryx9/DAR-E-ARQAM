@@ -25,6 +25,7 @@
 !/supabase/migrations/202611240002_admin_page_access.sql
 !/supabase/migrations/202611290001_public_datesheet_fee_breakdown.sql
 !/supabase/migrations/202611300001_format_teacher_database_messages.sql
+!/supabase/migrations/202612020001_rechecking_partial_progress.sql
 /database
 # Next.js
 /.next/
