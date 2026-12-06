@@ -460,3 +460,60 @@ export function buildDailyActivitySeries(logs = [], endDateStr = pktDate(), days
   }
   return series;
 }
+
+export function validateRecheckingSubmission({ duty, entry, progress, mode }) {
+  const isRoutine = duty?.duty_type === 'routine';
+  const rawWeek = String(entry?.syllabus_week ?? '').trim();
+  const rawTotal = String(entry?.total_items ?? '').trim();
+  const notes = String(entry?.notes ?? '').trim();
+  const batchCount = QUALITY_FIELDS.reduce(
+    (sum, f) => sum + Math.max(0, Number(entry?.[f.key] || 0)),
+    0
+  );
+
+  if (isRoutine && rawTotal !== '') {
+    if (!/^\d+$/.test(rawTotal)) {
+      return {
+        field: 'total_items',
+        message: 'Bundle size must be a whole number (0 or higher).',
+      };
+    }
+  }
+
+  if (isRoutine && rawWeek !== '') {
+    if (!/^\d+$/.test(rawWeek) || Number(rawWeek) < 1) {
+      return {
+        field: 'syllabus_week',
+        message: 'Syllabus week must be a positive whole number (e.g. 10).',
+      };
+    }
+  }
+
+  if (mode === 'partial') {
+    if (batchCount === 0 && !notes && !(isRoutine && rawWeek !== '')) {
+      return {
+        field: 'counts',
+        message:
+          'Add at least one rechecked item or a progress note before saving partial progress.',
+      };
+    }
+    return null;
+  }
+
+  // mode === 'completed' || mode === 'returned'
+  if (isRoutine) {
+    const savedWeek = progress?.latestSyllabusWeek ? Number(progress.latestSyllabusWeek) : null;
+    const effectiveWeek = rawWeek !== '' ? Number(rawWeek) : savedWeek;
+    if (!effectiveWeek || effectiveWeek < 1) {
+      return {
+        field: 'syllabus_week',
+        message:
+          mode === 'returned'
+            ? 'Enter the syllabus week covered before returning this routine recheck.'
+            : 'Enter the syllabus week covered (e.g. 10) before marking this routine recheck complete.',
+      };
+    }
+  }
+
+  return null;
+}

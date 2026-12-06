@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   BookOpen,
@@ -28,6 +28,7 @@ import {
   pktDate,
   shiftIsoDate,
   summarizeDutyProgress,
+  validateRecheckingSubmission,
 } from '../utils/recheckingProgress.mjs';
 
 const fieldClass =
@@ -96,6 +97,8 @@ export default function RecheckingDutyDrawer({
 }) {
   const today = pktDate();
   const yesterday = shiftIsoDate(today, -1);
+  const syllabusWeekRef = useRef(null);
+  const totalItemsRef = useRef(null);
 
   const progress = useMemo(() => summarizeDutyProgress(duty, progressLogs), [duty, progressLogs]);
 
@@ -133,6 +136,8 @@ export default function RecheckingDutyDrawer({
     notes: '',
   });
   const [drawerTab, setDrawerTab] = useState('action');
+  const [formError, setFormError] = useState(null);
+  const [savedNotice, setSavedNotice] = useState('');
 
   useEffect(() => {
     if (!duty) return;
@@ -144,6 +149,8 @@ export default function RecheckingDutyDrawer({
       notes: '',
     });
     setDrawerTab('action');
+    setFormError(null);
+    setSavedNotice('');
   }, [duty?.id, duty?.checking_round]);
 
   useEffect(() => {
@@ -186,7 +193,23 @@ export default function RecheckingDutyDrawer({
       ? Math.max(0, projectedPercent - savedPercent)
       : 0;
 
+  const routineNeedsWeek =
+    duty.duty_type === 'routine' &&
+    !progress.latestSyllabusWeek &&
+    !String(entry.syllabus_week || '').trim();
+
+  const focusErrorField = field => {
+    const targetRef =
+      field === 'syllabus_week' ? syllabusWeekRef : field === 'total_items' ? totalItemsRef : null;
+    if (targetRef?.current) {
+      targetRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      targetRef.current.focus();
+    }
+  };
+
   const bumpCount = (key, delta) => {
+    setFormError(null);
+    setSavedNotice('');
     setEntry(prev => ({
       ...prev,
       [key]: Math.max(0, Number(prev[key] || 0) + delta),
@@ -194,6 +217,8 @@ export default function RecheckingDutyDrawer({
   };
 
   const setExactCount = (key, raw) => {
+    setFormError(null);
+    setSavedNotice('');
     if (raw === '') {
       setEntry(prev => ({ ...prev, [key]: '' }));
       return;
@@ -202,8 +227,29 @@ export default function RecheckingDutyDrawer({
     setEntry(prev => ({ ...prev, [key]: parsed }));
   };
 
+  const handleHandoverSubmit = async () => {
+    setFormError(null);
+    const result = await onHandover(duty, checking);
+    if (result && !result.ok && result.error) {
+      setFormError({ field: 'handover', message: result.error });
+    }
+  };
+
   const handleSavePartial = async () => {
-    const ok = await onLogProgress(duty, {
+    setFormError(null);
+    setSavedNotice('');
+    const validationError = validateRecheckingSubmission({
+      duty,
+      entry,
+      progress,
+      mode: 'partial',
+    });
+    if (validationError) {
+      setFormError(validationError);
+      focusErrorField(validationError.field);
+      return;
+    }
+    const result = await onLogProgress(duty, {
       worked_on: entry.worked_on || today,
       very_poor_count: Number(entry.very_poor_count || 0),
       poor_count: Number(entry.poor_count || 0),
@@ -214,7 +260,8 @@ export default function RecheckingDutyDrawer({
       total_items: duty.duty_type === 'routine' ? entry.total_items : '',
       notes: entry.notes,
     });
-    if (ok) {
+    if (result?.ok) {
+      setSavedNotice(result.message || 'Partial progress saved.');
       setEntry(prev => ({
         ...makeEmptyEntry(
           prev.worked_on || today,
@@ -222,10 +269,25 @@ export default function RecheckingDutyDrawer({
           prev.total_items || duty.total_items
         ),
       }));
+    } else if (result?.error) {
+      setFormError({ field: 'general', message: result.error });
     }
   };
 
   const handleFinalize = async outcome => {
+    setFormError(null);
+    setSavedNotice('');
+    const validationError = validateRecheckingSubmission({
+      duty,
+      entry,
+      progress,
+      mode: outcome,
+    });
+    if (validationError) {
+      setFormError(validationError);
+      focusErrorField(validationError.field);
+      return;
+    }
     if (
       outcome === 'returned' &&
       !String(entry.notes || '').trim() &&
@@ -233,7 +295,7 @@ export default function RecheckingDutyDrawer({
     ) {
       return;
     }
-    await onSubmitReview(duty, outcome, {
+    const result = await onSubmitReview(duty, outcome, {
       reviewed_on: entry.worked_on || today,
       very_poor_count: Number(entry.very_poor_count || 0),
       poor_count: Number(entry.poor_count || 0),
@@ -244,6 +306,12 @@ export default function RecheckingDutyDrawer({
       total_items: duty.duty_type === 'routine' ? entry.total_items : '',
       notes_to_teacher: entry.notes,
     });
+    if (result && !result.ok && result.error) {
+      const isWeekErr = result.error.toLowerCase().includes('syllabus week');
+      const field = isWeekErr ? 'syllabus_week' : 'general';
+      setFormError({ field, message: result.error });
+      focusErrorField(field);
+    }
   };
 
   const latestReview = dutyReviews[0] || null;
@@ -434,7 +502,10 @@ export default function RecheckingDutyDrawer({
                         min="0"
                         placeholder="e.g. 38"
                         value={checking.total_items}
-                        onChange={e => setChecking(x => ({ ...x, total_items: e.target.value }))}
+                        onChange={e => {
+                          setFormError(null);
+                          setChecking(x => ({ ...x, total_items: e.target.value }));
+                        }}
                       />
                     </label>
                     <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
@@ -443,7 +514,10 @@ export default function RecheckingDutyDrawer({
                         className={`${fieldClass} mt-1`}
                         type="date"
                         value={checking.completed_on}
-                        onChange={e => setChecking(x => ({ ...x, completed_on: e.target.value }))}
+                        onChange={e => {
+                          setFormError(null);
+                          setChecking(x => ({ ...x, completed_on: e.target.value }));
+                        }}
                       />
                     </label>
                     <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
@@ -452,7 +526,10 @@ export default function RecheckingDutyDrawer({
                         className={`${fieldClass} mt-1`}
                         type="datetime-local"
                         value={checking.handed_over_at}
-                        onChange={e => setChecking(x => ({ ...x, handed_over_at: e.target.value }))}
+                        onChange={e => {
+                          setFormError(null);
+                          setChecking(x => ({ ...x, handed_over_at: e.target.value }));
+                        }}
                       />
                     </label>
                   </div>
@@ -463,12 +540,24 @@ export default function RecheckingDutyDrawer({
                       className={`${fieldClass} mt-1`}
                       placeholder="Any absent students, bundle splits, or remarks…"
                       value={checking.notes}
-                      onChange={e => setChecking(x => ({ ...x, notes: e.target.value }))}
+                      onChange={e => {
+                        setFormError(null);
+                        setChecking(x => ({ ...x, notes: e.target.value }));
+                      }}
                     />
                   </label>
+                  {formError?.field === 'handover' && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-2 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200"
+                    >
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                      <span>{formError.message}</span>
+                    </div>
+                  )}
                   <button
                     type="button"
-                    onClick={() => onHandover(duty, checking)}
+                    onClick={handleHandoverSubmit}
                     disabled={isBusy}
                     className="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
                   >
@@ -504,16 +593,25 @@ export default function RecheckingDutyDrawer({
                       </div>
 
                       {duty.duty_type === 'routine' && (
-                        <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900">
+                        <label
+                          className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs ${
+                            formError?.field === 'total_items'
+                              ? 'border-rose-400 bg-rose-50 dark:border-rose-700 dark:bg-rose-950/40'
+                              : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'
+                          }`}
+                        >
                           <span className="text-slate-500 dark:text-slate-400">Bundle size</span>
                           <input
+                            ref={totalItemsRef}
                             type="number"
                             min="0"
                             placeholder="Opt."
                             value={entry.total_items}
-                            onChange={e =>
-                              setEntry(prev => ({ ...prev, total_items: e.target.value }))
-                            }
+                            onChange={e => {
+                              setFormError(null);
+                              setSavedNotice('');
+                              setEntry(prev => ({ ...prev, total_items: e.target.value }));
+                            }}
                             className="w-16 rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-right text-xs font-bold outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800"
                           />
                         </label>
@@ -588,7 +686,11 @@ export default function RecheckingDutyDrawer({
                         <button
                           key={label}
                           type="button"
-                          onClick={() => setEntry(prev => ({ ...prev, worked_on: d }))}
+                          onClick={() => {
+                            setFormError(null);
+                            setSavedNotice('');
+                            setEntry(prev => ({ ...prev, worked_on: d }));
+                          }}
                           className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                             entry.worked_on === d
                               ? 'bg-indigo-600 text-white'
@@ -603,7 +705,11 @@ export default function RecheckingDutyDrawer({
                         aria-label="Work date"
                         value={entry.worked_on}
                         max={today}
-                        onChange={e => setEntry(prev => ({ ...prev, worked_on: e.target.value }))}
+                        onChange={e => {
+                          setFormError(null);
+                          setSavedNotice('');
+                          setEntry(prev => ({ ...prev, worked_on: e.target.value }));
+                        }}
                         className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
                       />
                     </div>
@@ -687,32 +793,66 @@ export default function RecheckingDutyDrawer({
 
                   {/* Routine Syllabus Week */}
                   {duty.duty_type === 'routine' && (
-                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/40">
+                    <div
+                      className={`rounded-xl border p-3.5 transition ${
+                        formError?.field === 'syllabus_week'
+                          ? 'border-rose-400 bg-rose-50/70 ring-2 ring-rose-100 dark:border-rose-700 dark:bg-rose-950/30 dark:ring-rose-950/60'
+                          : routineNeedsWeek
+                            ? 'border-amber-200 bg-amber-50/40 dark:border-amber-900/60 dark:bg-amber-950/20'
+                            : 'border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900/40'
+                      }`}
+                    >
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                          <label
-                            htmlFor="drawer-syllabus-week"
-                            className="text-xs font-bold text-slate-800 dark:text-slate-200"
-                          >
-                            Syllabus rechecked through week
-                          </label>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                            Optional for partial updates; required when marking complete.
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <label
+                              htmlFor="drawer-syllabus-week"
+                              className="text-xs font-bold text-slate-800 dark:text-slate-200"
+                            >
+                              Syllabus rechecked through week
+                            </label>
+                            {progress.latestSyllabusWeek ? (
+                              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+                                Saved: Week {progress.latestSyllabusWeek}
+                              </span>
+                            ) : routineNeedsWeek ? (
+                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                                Required to complete
+                              </span>
+                            ) : null}
+                          </div>
+                          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                            Optional for partial updates; required when marking complete or
+                            returning.
                           </p>
                         </div>
                         <input
+                          ref={syllabusWeekRef}
                           id="drawer-syllabus-week"
                           type="number"
                           min="1"
                           step="1"
                           placeholder="e.g. 12"
+                          aria-invalid={formError?.field === 'syllabus_week'}
                           value={entry.syllabus_week}
-                          onChange={e =>
-                            setEntry(prev => ({ ...prev, syllabus_week: e.target.value }))
-                          }
-                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-bold outline-none focus:border-indigo-500 sm:w-28 dark:border-slate-700 dark:bg-slate-900"
+                          onChange={e => {
+                            setFormError(null);
+                            setSavedNotice('');
+                            setEntry(prev => ({ ...prev, syllabus_week: e.target.value }));
+                          }}
+                          className={`w-full rounded-lg border bg-white px-3 py-2 text-sm font-bold outline-none sm:w-28 dark:bg-slate-900 ${
+                            formError?.field === 'syllabus_week'
+                              ? 'border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 dark:border-rose-600'
+                              : 'border-slate-200 focus:border-indigo-500 dark:border-slate-700'
+                          }`}
                         />
                       </div>
+                      {formError?.field === 'syllabus_week' && (
+                        <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300">
+                          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                          {formError.message}
+                        </p>
+                      )}
                     </div>
                   )}
 
@@ -724,7 +864,11 @@ export default function RecheckingDutyDrawer({
                       className={`${fieldClass} mt-1.5 font-normal`}
                       placeholder="e.g. Checked roll #1–15 today; Q3 working missing in 2 notebooks…"
                       value={entry.notes}
-                      onChange={e => setEntry(prev => ({ ...prev, notes: e.target.value }))}
+                      onChange={e => {
+                        setFormError(null);
+                        setSavedNotice('');
+                        setEntry(prev => ({ ...prev, notes: e.target.value }));
+                      }}
                     />
                   </label>
 
@@ -742,6 +886,26 @@ export default function RecheckingDutyDrawer({
 
                   {/* Action Panel */}
                   <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-900/60">
+                    {savedNotice && (
+                      <div
+                        role="status"
+                        className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/40 dark:text-emerald-200"
+                      >
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                        <span>{savedNotice}</span>
+                      </div>
+                    )}
+
+                    {formError && formError.field !== 'handover' && (
+                      <div
+                        role="alert"
+                        className="flex items-start gap-2 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-800 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200"
+                      >
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                        <span>{formError.message}</span>
+                      </div>
+                    )}
+
                     <button
                       type="button"
                       disabled={isBusy}
@@ -761,6 +925,22 @@ export default function RecheckingDutyDrawer({
                       </span>
                       <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
                     </div>
+
+                    {routineNeedsWeek && !formError && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-[11px] text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+                        <span>
+                          Enter the <b>syllabus week</b> above before marking this routine duty
+                          complete.
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => focusErrorField('syllabus_week')}
+                          className="font-bold text-amber-800 underline underline-offset-2 hover:text-amber-950 dark:text-amber-300"
+                        >
+                          Enter week
+                        </button>
+                      </div>
+                    )}
 
                     <div className="grid gap-2.5 sm:grid-cols-2">
                       <button
@@ -908,9 +1088,15 @@ export default function RecheckingDutyDrawer({
                               <button
                                 type="button"
                                 disabled={isBusy}
-                                onClick={() => {
-                                  if (window.confirm('Remove this partial progress entry?')) {
-                                    onDeleteProgressLog(log.id);
+                                onClick={async () => {
+                                  if (!window.confirm('Remove this partial progress entry?')) {
+                                    return;
+                                  }
+                                  setFormError(null);
+                                  setSavedNotice('');
+                                  const res = await onDeleteProgressLog(log.id);
+                                  if (res && !res.ok && res.error) {
+                                    setFormError({ field: 'general', message: res.error });
                                   }
                                 }}
                                 title="Remove partial entry"

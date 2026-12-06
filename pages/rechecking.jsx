@@ -245,12 +245,13 @@ export default function RecheckingPage() {
 
   async function handover(duty, checkingData) {
     if (!checkingData.total_items && checkingData.total_items !== 0) {
+      const msg = 'Please enter the total number of scripts or items handed over.';
       toast({
         variant: 'destructive',
         title: 'Enter total scripts',
-        description: 'Please enter the total number of scripts or items handed over.',
+        description: msg,
       });
-      return false;
+      return { ok: false, error: msg };
     }
     setBusy(duty.id);
     try {
@@ -265,10 +266,10 @@ export default function RecheckingPage() {
       toast({ title: 'Bundle handed over', description: 'The rechecker has been notified.' });
       setSelected(null);
       await load();
-      return true;
+      return { ok: true };
     } catch (e) {
       toast({ variant: 'destructive', title: 'Could not record handover', description: e.message });
-      return false;
+      return { ok: false, error: e.message };
     } finally {
       setBusy('');
     }
@@ -283,22 +284,23 @@ export default function RecheckingPage() {
       });
       if (error) throw error;
       const checked = Number(data?.items_checked || 0);
+      const description =
+        checked > 0
+          ? `Logged ${checked} item${checked === 1 ? '' : 's'} for ${progressPayload.worked_on}.`
+          : `Saved progress update for ${progressPayload.worked_on}.`;
       toast({
         title: 'Partial progress saved',
-        description:
-          checked > 0
-            ? `Logged ${checked} item${checked === 1 ? '' : 's'} for ${progressPayload.worked_on}.`
-            : `Saved progress update for ${progressPayload.worked_on}.`,
+        description,
       });
       await load();
-      return true;
+      return { ok: true, message: description };
     } catch (e) {
       toast({
         variant: 'destructive',
         title: 'Could not save partial progress',
         description: e.message,
       });
-      return false;
+      return { ok: false, error: e.message };
     } finally {
       setBusy('');
     }
@@ -313,14 +315,14 @@ export default function RecheckingPage() {
       if (error) throw error;
       toast({ title: 'Progress entry removed' });
       await load();
-      return true;
+      return { ok: true };
     } catch (e) {
       toast({
         variant: 'destructive',
         title: 'Could not remove progress entry',
         description: e.message,
       });
-      return false;
+      return { ok: false, error: e.message };
     } finally {
       setBusy('');
     }
@@ -353,10 +355,10 @@ export default function RecheckingPage() {
       });
       setSelected(null);
       await load();
-      return true;
+      return { ok: true };
     } catch (e) {
       toast({ variant: 'destructive', title: 'Could not save review', description: e.message });
-      return false;
+      return { ok: false, error: e.message };
     } finally {
       setBusy('');
     }

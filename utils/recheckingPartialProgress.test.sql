@@ -122,4 +122,109 @@ begin
   if (select sum(items_checked) from public.rechecking_progress_logs where duty_id = v_duty_id) <> 25 then
     raise exception 'Expected daily logs to sum to 25 items';
   end if;
+
+  -- Scenario 2: Routine duty with partial progress saved WITHOUT syllabus_week
+  perform set_config('request.jwt.claim.sub', admin_id::text, true);
+  res := public.save_rechecking_duty(jsonb_build_object(
+    'duty_type', 'routine',
+    'class_id', class_id,
+    'subject', 'Routine Null-Week Test',
+    'title', 'Routine Null-Week Sample',
+    'checker_id', checker_id,
+    'rechecker_id', rechecker_id,
+    'materials', jsonb_build_array('notebook'),
+    'rechecking_deadline', '2027-01-20'
+  ));
+  v_duty_id := (res->>'id')::uuid;
+
+  perform set_config('request.jwt.claim.sub', rechecker_id::text, true);
+  res := public.log_rechecking_progress(v_duty_id, jsonb_build_object(
+    'worked_on', '2026-12-04',
+    'satisfactory_count', 12,
+    'poor_count', 3,
+    'notes', 'Checked 15 copies, week not entered yet'
+  ));
+  if res->>'status' <> 'in_progress' then raise exception 'Expected in_progress for null-week routine duty'; end if;
+
+  -- Attempting to mark complete without syllabus_week must fail with clear message
+  begin
+    perform public.submit_rechecking_review(v_duty_id, jsonb_build_object(
+      'reviewed_on', '2026-12-04',
+      'outcome', 'completed'
+    ));
+    raise exception 'Expected routine completion without syllabus_week to fail';
+  exception when others then
+    if sqlerrm <> 'Enter the syllabus week covered by this routine recheck' then raise; end if;
+  end;
+
+  -- Supplying syllabus_week with 0 new items completes cleanly and preserves partial counts
+  res := public.submit_rechecking_review(v_duty_id, jsonb_build_object(
+    'reviewed_on', '2026-12-04',
+    'syllabus_week', 14,
+    'outcome', 'completed'
+  ));
+  if res->>'status' <> 'completed' then raise exception 'Expected completed status once syllabus_week provided'; end if;
+  select * into rev_row from public.rechecking_reviews where duty_id = v_duty_id and review_round = 1;
+  if rev_row.satisfactory_count <> 12 or rev_row.poor_count <> 3 or rev_row.syllabus_week <> 14 then
+    raise exception 'Unexpected review counts/week for null-week routine completion';
+  end if;
+
+  -- Scenario 3: Exam duty partial progress -> complete with 0 new items (no syllabus_week)
+  declare
+    v_test record;
+  begin
+    select t.id, t.class_id, t.subject into v_test
+    from public.tests t
+    where not exists (
+      select 1 from public.rechecking_duties d
+      where d.test_id = t.id and d.status <> 'cancelled'
+    )
+    order by t.id desc
+    limit 1;
+
+    if v_test.id is not null then
+      perform set_config('request.jwt.claim.sub', admin_id::text, true);
+      res := public.save_rechecking_duty(jsonb_build_object(
+        'duty_type', 'exam',
+        'test_id', v_test.id,
+        'class_id', v_test.class_id,
+        'subject', v_test.subject,
+        'title', 'Exam Partial Complete Test',
+        'checker_id', checker_id,
+        'rechecker_id', rechecker_id,
+        'checking_deadline', '2027-01-18',
+        'rechecking_deadline', '2027-01-22'
+      ));
+      v_duty_id := (res->>'id')::uuid;
+
+      perform set_config('request.jwt.claim.sub', checker_id::text, true);
+      res := public.complete_rechecking_check(
+        v_duty_id,
+        20,
+        '2026-12-04'::date,
+        '2026-12-04T09:00:00Z'::timestamptz,
+        'Handed over for exam test'
+      );
+      if res->>'status' <> 'awaiting_recheck' then raise exception 'Expected awaiting_recheck after exam handover'; end if;
+
+      perform set_config('request.jwt.claim.sub', rechecker_id::text, true);
+      res := public.log_rechecking_progress(v_duty_id, jsonb_build_object(
+        'worked_on', '2026-12-04',
+        'satisfactory_count', 18,
+        'slightly_poor_count', 2,
+        'notes', 'Checked all 20 exam papers'
+      ));
+      if res->>'status' <> 'in_progress' then raise exception 'Expected in_progress after exam partial log'; end if;
+
+      res := public.submit_rechecking_review(v_duty_id, jsonb_build_object(
+        'reviewed_on', '2026-12-04',
+        'outcome', 'completed'
+      ));
+      if res->>'status' <> 'completed' then raise exception 'Expected exam duty to complete after partial progress'; end if;
+      select * into rev_row from public.rechecking_reviews where duty_id = v_duty_id and review_round = 1;
+      if rev_row.satisfactory_count <> 18 or rev_row.slightly_poor_count <> 2 or rev_row.syllabus_week is not null then
+        raise exception 'Unexpected review row for exam completion after partial progress';
+      end if;
+    end if;
+  end;
 end $$;

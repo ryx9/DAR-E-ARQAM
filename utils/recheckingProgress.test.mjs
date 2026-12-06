@@ -10,6 +10,7 @@ import {
   shiftIsoDate,
   sortDutiesForWorkspace,
   summarizeDutyProgress,
+  validateRecheckingSubmission,
 } from './recheckingProgress.mjs';
 
 test('summarizeDutyProgress aggregates only the active round and computes percent', () => {
@@ -208,4 +209,102 @@ test('sortDutiesForWorkspace prioritizes overdue, then in_progress, then ready, 
   assert.equal(shiftIsoDate('2026-12-02', -2), '2026-11-30');
   assert.equal(diffIsoDays('2026-12-02', '2026-12-05'), 3);
   assert.match(formatDayHeading('2026-12-02', '2026-12-02'), /^Today — /);
+});
+
+test('validateRecheckingSubmission enforces routine syllabus week on completion and respects prior progress', () => {
+  const routineDuty = { duty_type: 'routine', status: 'in_progress' };
+  const examDuty = { duty_type: 'exam', status: 'in_progress' };
+  const emptyEntry = {
+    very_poor_count: 0,
+    poor_count: 0,
+    slightly_poor_count: 0,
+    satisfactory_count: 0,
+    incomplete_or_absent_count: 0,
+    syllabus_week: '',
+    total_items: '',
+    notes: '',
+  };
+
+  // Partial save requires at least one item, note, or syllabus week
+  const emptyPartialErr = validateRecheckingSubmission({
+    duty: routineDuty,
+    entry: emptyEntry,
+    progress: { latestSyllabusWeek: null },
+    mode: 'partial',
+  });
+  assert.equal(emptyPartialErr?.field, 'counts');
+
+  // Partial save with counts and no syllabus_week is allowed
+  assert.equal(
+    validateRecheckingSubmission({
+      duty: routineDuty,
+      entry: { ...emptyEntry, satisfactory_count: 5 },
+      progress: { latestSyllabusWeek: null },
+      mode: 'partial',
+    }),
+    null
+  );
+
+  // Completing routine duty without syllabus_week in entry or prior progress fails clearly
+  const missingWeekErr = validateRecheckingSubmission({
+    duty: routineDuty,
+    entry: emptyEntry,
+    progress: { latestSyllabusWeek: null },
+    mode: 'completed',
+  });
+  assert.equal(missingWeekErr?.field, 'syllabus_week');
+  assert.match(missingWeekErr?.message || '', /syllabus week/i);
+
+  // Completing routine duty succeeds when syllabus_week was saved in an earlier partial update
+  assert.equal(
+    validateRecheckingSubmission({
+      duty: routineDuty,
+      entry: emptyEntry,
+      progress: { latestSyllabusWeek: 11 },
+      mode: 'completed',
+    }),
+    null
+  );
+
+  // Completing routine duty succeeds with 0 new items when syllabus_week is entered now
+  assert.equal(
+    validateRecheckingSubmission({
+      duty: routineDuty,
+      entry: { ...emptyEntry, syllabus_week: '12' },
+      progress: { latestSyllabusWeek: null },
+      mode: 'completed',
+    }),
+    null
+  );
+
+  // Invalid syllabus_week or bundle size is caught
+  assert.equal(
+    validateRecheckingSubmission({
+      duty: routineDuty,
+      entry: { ...emptyEntry, syllabus_week: '0' },
+      progress: { latestSyllabusWeek: null },
+      mode: 'completed',
+    })?.field,
+    'syllabus_week'
+  );
+  assert.equal(
+    validateRecheckingSubmission({
+      duty: routineDuty,
+      entry: { ...emptyEntry, total_items: '-3', syllabus_week: '10' },
+      progress: { latestSyllabusWeek: null },
+      mode: 'completed',
+    })?.field,
+    'total_items'
+  );
+
+  // Exam duty completes without syllabus_week even with 0 new items after partial progress
+  assert.equal(
+    validateRecheckingSubmission({
+      duty: examDuty,
+      entry: emptyEntry,
+      progress: { latestSyllabusWeek: null },
+      mode: 'completed',
+    }),
+    null
+  );
 });
