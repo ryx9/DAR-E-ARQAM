@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  FORM_METRIC_FIELDS,
   MATERIAL_LABELS,
   QUALITY_FIELDS,
   buildDailyActivitySeries,
@@ -48,6 +49,7 @@ const RANGE_OPTIONS = [
 
 export default function RecheckingDailyLog({
   progressLogs,
+  studentEntries = [],
   duties,
   classes,
   staff,
@@ -68,10 +70,10 @@ export default function RecheckingDailyLog({
   const progressByDuty = useMemo(() => {
     const map = new Map();
     for (const d of duties) {
-      map.set(d.id, summarizeDutyProgress(d, progressLogs));
+      map.set(d.id, summarizeDutyProgress(d, progressLogs, studentEntries));
     }
     return map;
-  }, [duties, progressLogs]);
+  }, [duties, progressLogs, studentEntries]);
 
   // Base logs filtered by actor/class/type (used for the 14-day chart so clicking a day bar stays contextual)
   const scopedLogs = useMemo(() => {
@@ -483,7 +485,11 @@ export default function RecheckingDailyLog({
                           {style.label}
                         </span>
                         <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
-                          {entry.items > 0 ? `+${entry.items} items` : 'Finalized'}
+                          {Number(entry.students_checked_count || 0) > 0
+                            ? `+${entry.students_checked_count} student${Number(entry.students_checked_count) === 1 ? '' : 's'}`
+                            : entry.items > 0
+                              ? `+${entry.items} items`
+                              : 'Finalized'}
                         </span>
                         {entry.syllabus_week && (
                           <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
@@ -518,18 +524,41 @@ export default function RecheckingDailyLog({
 
                       {entry.items > 0 && (
                         <div className="mt-2 flex flex-wrap gap-1.5">
-                          {QUALITY_FIELDS.map(f => {
-                            const count = Number(entry[f.key] || 0);
-                            if (!count) return null;
-                            return (
-                              <span
-                                key={f.key}
-                                className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                              >
-                                {f.shortLabel}: <b>{count}</b>
-                              </span>
-                            );
-                          })}
+                          {Number(entry.students_checked_count || 0) > 0 ||
+                          FORM_METRIC_FIELDS.some(f => Number(entry[f.key] || 0) > 0) ? (
+                            <>
+                              {Number(entry.satisfactory_count || 0) > 0 && (
+                                <span className="rounded bg-emerald-100/80 px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+                                  Clean: <b>{entry.satisfactory_count}</b>
+                                </span>
+                              )}
+                              {FORM_METRIC_FIELDS.map(f => {
+                                const count = Number(entry[f.key] || 0);
+                                if (!count) return null;
+                                return (
+                                  <span
+                                    key={f.key}
+                                    className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                  >
+                                    {f.shortLabel}: <b>{count}</b>
+                                  </span>
+                                );
+                              })}
+                            </>
+                          ) : (
+                            QUALITY_FIELDS.map(f => {
+                              const count = Number(entry[f.key] || 0);
+                              if (!count) return null;
+                              return (
+                                <span
+                                  key={f.key}
+                                  className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                >
+                                  {f.shortLabel}: <b>{count}</b>
+                                </span>
+                              );
+                            })
+                          )}
                         </div>
                       )}
 

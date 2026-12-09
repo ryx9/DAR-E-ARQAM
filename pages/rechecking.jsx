@@ -9,6 +9,8 @@ import {
   BarChart3,
   CalendarClock,
   ClipboardCheck,
+  Download,
+  FileText,
   LayoutGrid,
   RefreshCw,
   ShieldCheck,
@@ -24,6 +26,11 @@ import {
   pktDate,
   summarizeDutyProgress,
 } from '../utils/recheckingProgress.mjs';
+import {
+  buildDutyFormSnapshot,
+  buildFormFileName,
+  exportRecheckingFormsPdf,
+} from '../utils/recheckingFormPdf';
 
 const field =
   'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-900 dark:focus:ring-indigo-950';
@@ -39,10 +46,12 @@ export default function RecheckingPage() {
     lessons: [],
     batches: [],
     tests: [],
+    students: [],
   });
   const [duties, setDuties] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [progressLogs, setProgressLogs] = useState([]);
+  const [studentEntries, setStudentEntries] = useState([]);
   const [incharges, setIncharges] = useState([]);
   const [databaseCanManage, setDatabaseCanManage] = useState(false);
   const [roleName, setRoleName] = useState('');
@@ -52,6 +61,10 @@ export default function RecheckingPage() {
   const [busy, setBusy] = useState('');
   const [tab, setTab] = useState('work');
   const [selected, setSelected] = useState(null);
+  const [reportClassId, setReportClassId] = useState('');
+  const [reportStatusScope, setReportStatusScope] = useState('completed');
+  const [reportTypeFilter, setReportTypeFilter] = useState('all');
+  const [exportingForms, setExportingForms] = useState(false);
 
   async function load() {
     try {
@@ -60,28 +73,51 @@ export default function RecheckingPage() {
       if (!['admin', 'superadmin', 'teacher'].includes(role.role)) {
         throw Error('Staff access is required.');
       }
-      const [cat, dutyRows, reviewRows, logRows, inchargeRows, permission] = await Promise.all([
-        supabase.rpc('rechecking_catalogue'),
-        supabase.from('rechecking_duties').select('*').order('updated_at', { ascending: false }),
-        supabase.from('rechecking_reviews').select('*').order('created_at', { ascending: false }),
-        supabase
-          .from('rechecking_progress_logs')
-          .select('*')
-          .order('worked_on', { ascending: false })
-          .order('created_at', { ascending: false }),
-        supabase.from('rechecking_incharges').select('profile_id'),
-        supabase.rpc('rechecking_can_manage', { p_class_id: 0 }),
-      ]);
-      for (const r of [cat, dutyRows, reviewRows, logRows, inchargeRows, permission]) {
+      const [cat, dutyRows, reviewRows, logRows, studentEntryRows, inchargeRows, permission] =
+        await Promise.all([
+          supabase.rpc('rechecking_catalogue'),
+          supabase.from('rechecking_duties').select('*').order('updated_at', { ascending: false }),
+          supabase.from('rechecking_reviews').select('*').order('created_at', { ascending: false }),
+          supabase
+            .from('rechecking_progress_logs')
+            .select('*')
+            .order('worked_on', { ascending: false })
+            .order('created_at', { ascending: false }),
+          supabase
+            .from('rechecking_student_entries')
+            .select('*')
+            .order('roll_order', { ascending: true })
+            .order('student_name', { ascending: true }),
+          supabase.from('rechecking_incharges').select('profile_id'),
+          supabase.rpc('rechecking_can_manage', { p_class_id: 0 }),
+        ]);
+      for (const r of [
+        cat,
+        dutyRows,
+        reviewRows,
+        logRows,
+        studentEntryRows,
+        inchargeRows,
+        permission,
+      ]) {
         if (r.error) throw r.error;
       }
       setUserId(authRes.data?.user?.id || '');
       setCatalogue(
-        cat.data || { classes: [], staff: [], subjects: [], lessons: [], batches: [], tests: [] }
+        cat.data || {
+          classes: [],
+          staff: [],
+          subjects: [],
+          lessons: [],
+          batches: [],
+          tests: [],
+          students: [],
+        }
       );
       setDuties(dutyRows.data || []);
       setReviews(reviewRows.data || []);
       setProgressLogs(logRows.data || []);
+      setStudentEntries(studentEntryRows.data || []);
       setIncharges(inchargeRows.data || []);
       setDatabaseCanManage(permission.data === true);
       setRoleName(role.role);
@@ -283,11 +319,16 @@ export default function RecheckingPage() {
         p_progress: progressPayload,
       });
       if (error) throw error;
+      const studentsLogged = Number(data?.students_checked || 0);
       const checked = Number(data?.items_checked || 0);
       const description =
-        checked > 0
-          ? `Logged ${checked} item${checked === 1 ? '' : 's'} for ${progressPayload.worked_on}.`
-          : `Saved progress update for ${progressPayload.worked_on}.`;
+        studentsLogged > 0
+          ? `Saved ${studentsLogged} student${studentsLogged === 1 ? '' : 's'} for ${progressPayload.worked_on}.`
+          : Array.isArray(progressPayload.student_entries)
+            ? `Updated student entries for ${progressPayload.worked_on}.`
+            : checked > 0
+              ? `Logged ${checked} item${checked === 1 ? '' : 's'} for ${progressPayload.worked_on}.`
+              : `Saved progress update for ${progressPayload.worked_on}.`;
       toast({
         title: 'Partial progress saved',
         description,
@@ -331,19 +372,21 @@ export default function RecheckingPage() {
   async function submitReview(duty, outcome, reviewPayload) {
     setBusy(duty.id);
     try {
-      const payload = {
-        ...reviewPayload,
-        outcome,
-        ...Object.fromEntries(
-          [
-            'very_poor_count',
-            'poor_count',
-            'slightly_poor_count',
-            'satisfactory_count',
-            'incomplete_or_absent_count',
-          ].map(k => [k, Number(reviewPayload[k] || 0)])
-        ),
-      };
+      const payload = Array.isArray(reviewPayload.student_entries)
+        ? { ...reviewPayload, outcome }
+        : {
+            ...reviewPayload,
+            outcome,
+            ...Object.fromEntries(
+              [
+                'very_poor_count',
+                'poor_count',
+                'slightly_poor_count',
+                'satisfactory_count',
+                'incomplete_or_absent_count',
+              ].map(k => [k, Number(reviewPayload[k] || 0)])
+            ),
+          };
       const { error } = await supabase.rpc('submit_rechecking_review', {
         p_id: duty.id,
         p_review: payload,
@@ -351,7 +394,7 @@ export default function RecheckingPage() {
       if (error) throw error;
       toast({
         title: outcome === 'returned' ? 'Bundle returned' : 'Rechecking completed',
-        description: 'Cumulative round totals were saved and the checker has been notified.',
+        description: 'Student rechecking report saved and the checker has been notified.',
       });
       setSelected(null);
       await load();
@@ -361,6 +404,114 @@ export default function RecheckingPage() {
       return { ok: false, error: e.message };
     } finally {
       setBusy('');
+    }
+  }
+
+  async function downloadDutyForm(duty) {
+    if (!duty || exportingForms) return;
+    setExportingForms(true);
+    try {
+      const form = buildDutyFormSnapshot({
+        duty,
+        reviews,
+        progressLogs,
+        studentEntries,
+        students: catalogue.students || [],
+        classes,
+        staff,
+      });
+      const fileName = buildFormFileName({
+        className: form.className,
+        subject: form.subject,
+        dateIso: form.dateIso,
+      });
+      await exportRecheckingFormsPdf({ forms: [form], fileName });
+      toast({
+        title: 'Work Books Rechecking Form downloaded',
+        description: `${form.className} · ${form.subject}`,
+      });
+    } catch (e) {
+      toast({
+        variant: 'destructive',
+        title: 'Could not generate PDF form',
+        description: e.message,
+      });
+    } finally {
+      setExportingForms(false);
+    }
+  }
+
+  const reportMatchingDuties = useMemo(() => {
+    const active = duties.filter(d => d.status !== 'cancelled');
+    return active
+      .filter(d => {
+        if (reportClassId && String(d.class_id) !== String(reportClassId)) return false;
+        if (reportTypeFilter !== 'all' && d.duty_type !== reportTypeFilter) return false;
+        if (reportStatusScope === 'completed') {
+          return d.status === 'completed';
+        }
+        if (reportStatusScope === 'with_entries') {
+          return (
+            d.status === 'completed' ||
+            d.status === 'in_progress' ||
+            reviews.some(r => r.duty_id === d.id) ||
+            studentEntries.some(e => e.duty_id === d.id)
+          );
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const classA = String(classes.get(String(a.class_id)) || a.class_id);
+        const classB = String(classes.get(String(b.class_id)) || b.class_id);
+        const cCmp = Number(a.class_id) - Number(b.class_id) || classA.localeCompare(classB);
+        if (cCmp !== 0) return cCmp;
+        return String(a.subject || '').localeCompare(String(b.subject || ''));
+      });
+  }, [
+    duties,
+    reportClassId,
+    reportTypeFilter,
+    reportStatusScope,
+    reviews,
+    studentEntries,
+    classes,
+  ]);
+
+  async function downloadClassFormsPdf() {
+    if (!reportMatchingDuties.length || exportingForms) return;
+    setExportingForms(true);
+    try {
+      const forms = reportMatchingDuties.map(duty =>
+        buildDutyFormSnapshot({
+          duty,
+          reviews,
+          progressLogs,
+          studentEntries,
+          students: catalogue.students || [],
+          classes,
+          staff,
+        })
+      );
+      const selectedClassName = reportClassId
+        ? classes.get(String(reportClassId)) || reportClassId
+        : 'All_Classes';
+      const fileName = buildFormFileName({
+        className: selectedClassName,
+        subject: reportTypeFilter === 'all' ? 'All_Subjects' : reportTypeFilter,
+      });
+      await exportRecheckingFormsPdf({ forms, fileName });
+      toast({
+        title: 'Work Books Rechecking Forms downloaded',
+        description: `Exported ${forms.length} form${forms.length === 1 ? '' : 's'} for ${selectedClassName}.`,
+      });
+    } catch (e) {
+      toast({
+        variant: 'destructive',
+        title: 'Could not generate class forms PDF',
+        description: e.message,
+      });
+    } finally {
+      setExportingForms(false);
     }
   }
 
@@ -387,19 +538,21 @@ export default function RecheckingPage() {
         id: key,
         name: staff.get(key) || 'Staff',
         reviews: 0,
-        very: 0,
+        unchecked: 0,
+        noCorrection: 0,
         poor: 0,
-        slight: 0,
+        wrongAnswer: 0,
         returned: 0,
       };
       item.reviews++;
-      item.very += r.very_poor_count;
-      item.poor += r.poor_count;
-      item.slight += r.slightly_poor_count;
+      item.unchecked += Number(r.unchecked_count ?? r.incomplete_or_absent_count ?? 0);
+      item.noCorrection += Number(r.no_correction_count ?? r.slightly_poor_count ?? 0);
+      item.poor += Number(r.poor_checking_count ?? r.poor_count ?? 0);
+      item.wrongAnswer += Number(r.wrong_answer_count ?? r.very_poor_count ?? 0);
       if (r.outcome === 'returned') item.returned++;
       result.set(key, item);
     });
-    return [...result.values()].sort((a, b) => b.very + b.poor - (a.very + a.poor));
+    return [...result.values()].sort((a, b) => b.wrongAnswer + b.poor - (a.wrongAnswer + a.poor));
   }, [reviews, duties, staff]);
 
   const heatmap = useMemo(() => {
@@ -411,23 +564,23 @@ export default function RecheckingPage() {
       const x = m.get(key) || {
         className: classes.get(String(d.class_id)) || d.class_id,
         subject: d.subject,
-        very: 0,
+        wrongAnswer: 0,
         poor: 0,
-        slight: 0,
-        incomplete: 0,
+        noCorrection: 0,
+        unchecked: 0,
         sampled: 0,
         reviews: 0,
       };
-      x.very += r.very_poor_count;
-      x.poor += r.poor_count;
-      x.slight += r.slightly_poor_count;
-      x.incomplete += r.incomplete_or_absent_count;
-      x.sampled +=
-        r.very_poor_count +
-        r.poor_count +
-        r.slightly_poor_count +
-        r.satisfactory_count +
-        r.incomplete_or_absent_count;
+      const wa = Number(r.wrong_answer_count ?? r.very_poor_count ?? 0);
+      const pc = Number(r.poor_checking_count ?? r.poor_count ?? 0);
+      const nc = Number(r.no_correction_count ?? r.slightly_poor_count ?? 0);
+      const u = Number(r.unchecked_count ?? r.incomplete_or_absent_count ?? 0);
+      const clean = Number(r.satisfactory_count || 0);
+      x.wrongAnswer += wa;
+      x.poor += pc;
+      x.noCorrection += nc;
+      x.unchecked += u;
+      x.sampled += Math.max(Number(r.students_checked_count || 0), wa + pc + nc + u + clean);
       x.reviews++;
       m.set(key, x);
     });
@@ -436,7 +589,8 @@ export default function RecheckingPage() {
         ...x,
         concern: x.sampled
           ? Math.round(
-              ((100 * (x.very * 3 + x.poor * 2 + x.slight + x.incomplete * 2)) / (x.sampled * 3)) *
+              ((100 * (x.wrongAnswer * 3 + x.poor * 2 + x.noCorrection + x.unchecked * 2)) /
+                (x.sampled * 3)) *
                 (x.sampled / (x.sampled + 5))
             )
           : 0,
@@ -624,6 +778,7 @@ export default function RecheckingPage() {
           <RecheckingWorkspace
             duties={duties}
             progressLogs={progressLogs}
+            studentEntries={studentEntries}
             classes={classes}
             staff={staff}
             userId={userId}
@@ -637,6 +792,7 @@ export default function RecheckingPage() {
         {tab === 'daily' && (
           <RecheckingDailyLog
             progressLogs={progressLogs}
+            studentEntries={studentEntries}
             duties={duties}
             classes={classes}
             staff={staff}
@@ -729,6 +885,116 @@ export default function RecheckingPage() {
         {/* REPORTS & HEATMAP TAB */}
         {tab === 'insights' && canManage && (
           <section className="grid gap-5 lg:grid-cols-2">
+            {/* CLASS WORK BOOKS RECHECKING FORMS PDF EXPORTER */}
+            <div className={`${card} lg:col-span-2`}>
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div className="max-w-2xl">
+                  <div className="flex items-center gap-2">
+                    <FileText className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                    <h2 className="text-base font-bold">
+                      Work Books Rechecking Report (Class PDF)
+                    </h2>
+                  </div>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Download the official Monitoring Department Work Books Rechecking Report form
+                    (per-student Unchecked, No correction, Poor checking, Wrong answer by the
+                    teacher, Remarks &amp; signature block) for all recheckings of a class in one
+                    printable PDF.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={!reportMatchingDuties.length || exportingForms}
+                  onClick={downloadClassFormsPdf}
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  <Download className="h-4 w-4" />
+                  {exportingForms
+                    ? 'Preparing PDF…'
+                    : `Download ${reportMatchingDuties.length} Form${reportMatchingDuties.length === 1 ? '' : 's'} (PDF)`}
+                </button>
+              </div>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Class
+                  <select
+                    aria-label="Filter PDF report by class"
+                    value={reportClassId}
+                    onChange={e => setReportClassId(e.target.value)}
+                    className={`${field} mt-1`}
+                  >
+                    <option value="">All classes</option>
+                    {catalogue.classes.map(c => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Include recheckings
+                  <select
+                    aria-label="Include recheckings status filter"
+                    value={reportStatusScope}
+                    onChange={e => setReportStatusScope(e.target.value)}
+                    className={`${field} mt-1`}
+                  >
+                    <option value="completed">Completed rechecks only</option>
+                    <option value="with_entries">Completed &amp; in-progress (with entries)</option>
+                    <option value="all">All assigned subjects</option>
+                  </select>
+                </label>
+
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Rechecking type
+                  <select
+                    aria-label="Filter PDF report by type"
+                    value={reportTypeFilter}
+                    onChange={e => setReportTypeFilter(e.target.value)}
+                    className={`${field} mt-1`}
+                  >
+                    <option value="all">All (Routine &amp; Exam)</option>
+                    <option value="routine">Routine only</option>
+                    <option value="exam">Exam only</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className="mt-3">
+                {reportMatchingDuties.length > 0 ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      Included forms:
+                    </span>
+                    {reportMatchingDuties.map(d => (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() => downloadDutyForm(d)}
+                        title="Click to download just this subject's form"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-indigo-700"
+                      >
+                        <Download className="h-3 w-3 text-indigo-500" />
+                        <span>
+                          {classes.get(String(d.class_id)) || d.class_id} · {d.subject}
+                        </span>
+                        <span className="text-[10px] font-normal uppercase text-slate-400">
+                          {d.status === 'completed' ? 'done' : d.status.replace('_', ' ')}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-3 py-2.5 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
+                    No recheckings match this filter yet. Switch &ldquo;Include recheckings&rdquo;
+                    to include in-progress or all assigned subjects, or pick another class.
+                  </p>
+                )}
+              </div>
+            </div>
+
             <div className={card}>
               <div className="flex items-center justify-between">
                 <h2 className="font-bold">Overdue assignments</h2>
@@ -741,7 +1007,7 @@ export default function RecheckingPage() {
               </p>
               <div className="mt-3 space-y-2">
                 {overdue.map(duty => {
-                  const prog = summarizeDutyProgress(duty, progressLogs);
+                  const prog = summarizeDutyProgress(duty, progressLogs, studentEntries);
                   return (
                     <button
                       type="button"
@@ -791,8 +1057,10 @@ export default function RecheckingPage() {
                     <tr className="border-b text-left text-muted-foreground">
                       <th className="p-2">Checker</th>
                       <th>Reviews</th>
-                      <th>Very poor</th>
-                      <th>Poor</th>
+                      <th>Unchecked</th>
+                      <th>No corr.</th>
+                      <th>Poor chk.</th>
+                      <th>Wrong ans.</th>
                       <th>Returned</th>
                     </tr>
                   </thead>
@@ -801,14 +1069,16 @@ export default function RecheckingPage() {
                       <tr key={r.id} className="border-b">
                         <td className="p-2 font-medium">{r.name}</td>
                         <td>{r.reviews}</td>
-                        <td className="text-rose-600">{r.very}</td>
+                        <td>{r.unchecked}</td>
+                        <td>{r.noCorrection}</td>
                         <td className="text-amber-600">{r.poor}</td>
+                        <td className="text-rose-600">{r.wrongAnswer}</td>
                         <td>{r.returned}</td>
                       </tr>
                     ))}
                     {!aggregates.length && (
                       <tr>
-                        <td className="p-4 text-muted-foreground" colSpan="5">
+                        <td className="p-4 text-muted-foreground" colSpan="7">
                           No completed rechecks yet.
                         </td>
                       </tr>
@@ -860,8 +1130,8 @@ export default function RecheckingPage() {
             <div className={card}>
               <h2 className="font-bold">Class / subject heatmap</h2>
               <p className="text-sm text-muted-foreground">
-                Concern score weights very poor ×3, poor ×2, slightly poor ×1 and incomplete ×2,
-                then softens tiny samples.
+                Concern score weights wrong answer ×3, poor checking ×2, unchecked ×2 and no
+                correction ×1, then softens tiny samples.
               </p>
               <div className="mt-3 space-y-2">
                 {heatmap.map(r => {
@@ -883,8 +1153,8 @@ export default function RecheckingPage() {
                         <span className="font-bold">{r.concern}% concern</span>
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {r.sampled} items across {r.reviews} review{r.reviews === 1 ? '' : 's'} ·{' '}
-                        {r.very} very poor · {r.poor} poor
+                        {r.sampled} checked across {r.reviews} review{r.reviews === 1 ? '' : 's'} ·{' '}
+                        {r.wrongAnswer} wrong ans. · {r.poor} poor chk. · {r.unchecked} unchecked
                       </p>
                     </div>
                   );
@@ -905,6 +1175,8 @@ export default function RecheckingPage() {
             duty={selectedDuty}
             progressLogs={progressLogs}
             reviews={reviews}
+            studentEntries={studentEntries}
+            students={catalogue.students || []}
             classes={classes}
             staff={staff}
             userId={userId}
@@ -915,6 +1187,7 @@ export default function RecheckingPage() {
             onLogProgress={logProgress}
             onDeleteProgressLog={deleteProgressLog}
             onSubmitReview={submitReview}
+            onDownloadForm={downloadDutyForm}
           />
         )}
       </main>

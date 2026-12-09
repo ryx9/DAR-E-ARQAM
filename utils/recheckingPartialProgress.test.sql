@@ -227,4 +227,178 @@ begin
       end if;
     end if;
   end;
+
+  -- Scenario 4: Per-student form entries (partial save -> undo -> update -> complete)
+  declare
+    v_form_class_id bigint;
+    v_student_1 text;
+    v_student_2 text;
+    v_name_1 text;
+    v_name_2 text;
+    v_student_rows integer;
+  begin
+    select s.class_id into v_form_class_id
+    from public.students s
+    where lower(coalesce(s.status, 'active')) = 'active'
+    group by s.class_id
+    having count(*) >= 2
+    order by s.class_id
+    limit 1;
+
+    v_form_class_id := coalesce(v_form_class_id, class_id);
+
+    select s.studentid, s.name into v_student_1, v_name_1
+    from public.students s
+    where s.class_id = v_form_class_id and lower(coalesce(s.status, 'active')) = 'active'
+    order by s.name, s.studentid
+    limit 1;
+
+    select s.studentid, s.name into v_student_2, v_name_2
+    from public.students s
+    where s.class_id = v_form_class_id and lower(coalesce(s.status, 'active')) = 'active'
+      and s.studentid <> v_student_1
+    order by s.name, s.studentid
+    limit 1;
+
+    perform set_config('request.jwt.claim.sub', admin_id::text, true);
+    res := public.save_rechecking_duty(jsonb_build_object(
+      'duty_type', 'routine',
+      'class_id', v_form_class_id,
+      'subject', 'Student Form Test Subject',
+      'title', 'Student Form Sample',
+      'checker_id', checker_id,
+      'rechecker_id', rechecker_id,
+      'materials', jsonb_build_array('workbook'),
+      'rechecking_deadline', '2027-01-25'
+    ));
+    v_duty_id := (res->>'id')::uuid;
+
+    -- Day 1: Save 1 student + 1 manual student
+    perform set_config('request.jwt.claim.sub', rechecker_id::text, true);
+    res := public.log_rechecking_progress(v_duty_id, jsonb_build_object(
+      'worked_on', '2026-12-08',
+      'syllabus_week', 15,
+      'notes', 'Checked first two workbooks',
+      'student_entries', jsonb_build_array(
+        jsonb_build_object(
+          'student_id', v_student_1,
+          'student_key', coalesce('s:' || v_student_1, 'm:student1'),
+          'student_name', coalesce(v_name_1, 'Student 1'),
+          'roll_order', 1,
+          'is_checked', true,
+          'unchecked_count', 1,
+          'no_correction_count', 2,
+          'poor_checking_count', 0,
+          'wrong_answer_count', 0,
+          'remarks', 'Pages 4-5 unchecked'
+        ),
+        jsonb_build_object(
+          'student_id', v_student_2,
+          'student_key', coalesce('s:' || v_student_2, 'm:student2'),
+          'student_name', coalesce(v_name_2, 'Student 2'),
+          'roll_order', 2,
+          'is_checked', true,
+          'unchecked_count', 0,
+          'no_correction_count', 0,
+          'poor_checking_count', 0,
+          'wrong_answer_count', 0,
+          'remarks', ''
+        )
+      )
+    ));
+    log1_id := (res->>'log_id')::uuid;
+    if (res->>'students_checked')::int <> 2 then
+      raise exception 'Expected 2 students_checked on Day 1, got %', res->>'students_checked';
+    end if;
+
+    -- Undo Day 1 removes synced student entries and resets duty back to awaiting_recheck
+    res := public.delete_rechecking_progress_log(log1_id);
+    if res->>'status' <> 'awaiting_recheck' then
+      raise exception 'Expected awaiting_recheck after undoing student-form progress log';
+    end if;
+    select count(*) into v_student_rows from public.rechecking_student_entries where duty_id = v_duty_id;
+    if v_student_rows <> 0 then
+      raise exception 'Expected 0 remaining student entries after undo, found %', v_student_rows;
+    end if;
+
+    -- Re-save Day 1 partial, then finalize with updated student + new manual student
+    perform public.log_rechecking_progress(v_duty_id, jsonb_build_object(
+      'worked_on', '2026-12-08',
+      'syllabus_week', 15,
+      'student_entries', jsonb_build_array(
+        jsonb_build_object(
+          'student_id', v_student_1,
+          'student_key', coalesce('s:' || v_student_1, 'm:student1'),
+          'student_name', coalesce(v_name_1, 'Student 1'),
+          'roll_order', 1,
+          'is_checked', true,
+          'unchecked_count', 1,
+          'no_correction_count', 2,
+          'poor_checking_count', 0,
+          'wrong_answer_count', 0,
+          'remarks', 'Pages 4-5 unchecked'
+        )
+      )
+    ));
+
+    res := public.submit_rechecking_review(v_duty_id, jsonb_build_object(
+      'reviewed_on', '2026-12-09',
+      'syllabus_week', 15,
+      'notes_to_teacher', 'Follow up on unchecked pages and wrong Q3.',
+      'outcome', 'completed',
+      'student_entries', jsonb_build_array(
+        jsonb_build_object(
+          'student_id', v_student_1,
+          'student_key', coalesce('s:' || v_student_1, 'm:student1'),
+          'student_name', coalesce(v_name_1, 'Student 1'),
+          'roll_order', 1,
+          'is_checked', true,
+          'unchecked_count', 1,
+          'no_correction_count', 2,
+          'poor_checking_count', 1,
+          'wrong_answer_count', 0,
+          'remarks', 'Pages 4-5 unchecked'
+        ),
+        jsonb_build_object(
+          'student_id', null,
+          'student_key', 'm:manual_ali',
+          'student_name', 'Ali Manual',
+          'roll_order', 2,
+          'is_checked', true,
+          'unchecked_count', 0,
+          'no_correction_count', 0,
+          'poor_checking_count', 0,
+          'wrong_answer_count', 1,
+          'remarks', 'Wrong answer on Q3'
+        ),
+        jsonb_build_object(
+          'student_id', v_student_2,
+          'student_key', coalesce('s:' || v_student_2, 'm:student2'),
+          'student_name', coalesce(v_name_2, 'Student 2'),
+          'roll_order', 3,
+          'is_checked', true,
+          'unchecked_count', 0,
+          'no_correction_count', 0,
+          'poor_checking_count', 0,
+          'wrong_answer_count', 0,
+          'remarks', ''
+        )
+      )
+    ));
+    if res->>'status' <> 'completed' then
+      raise exception 'Expected completed status for student-form review';
+    end if;
+
+    select * into rev_row from public.rechecking_reviews where duty_id = v_duty_id and review_round = 1;
+    if rev_row.students_checked_count <> 3
+        or rev_row.unchecked_count <> 1
+        or rev_row.no_correction_count <> 2
+        or rev_row.poor_checking_count <> 1
+        or rev_row.wrong_answer_count <> 1
+        or rev_row.satisfactory_count <> 1 then
+      raise exception 'Student form review totals mismatch: checked=%, u=%, nc=%, p=%, wa=%, clean=%',
+        rev_row.students_checked_count, rev_row.unchecked_count, rev_row.no_correction_count,
+        rev_row.poor_checking_count, rev_row.wrong_answer_count, rev_row.satisfactory_count;
+    end if;
+  end;
 end $$;

@@ -29,6 +29,7 @@ import {
 export default function RecheckingWorkspace({
   duties,
   progressLogs,
+  studentEntries = [],
   classes,
   staff,
   userId,
@@ -75,10 +76,10 @@ export default function RecheckingWorkspace({
   const progressByDuty = useMemo(() => {
     const map = new Map();
     for (const duty of activeDuties) {
-      map.set(duty.id, summarizeDutyProgress(duty, progressLogs));
+      map.set(duty.id, summarizeDutyProgress(duty, progressLogs, studentEntries));
     }
     return map;
-  }, [activeDuties, progressLogs]);
+  }, [activeDuties, progressLogs, studentEntries]);
 
   const todayStats = useMemo(() => {
     const relevantLogs = progressLogs.filter(log => {
@@ -542,9 +543,13 @@ export default function RecheckingWorkspace({
                     <div className="mt-3.5 rounded-xl border border-slate-100 bg-slate-50/80 p-3 dark:border-slate-800/80 dark:bg-slate-900/50">
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-semibold text-slate-700 dark:text-slate-200">
-                          {duty.total_items > 0
-                            ? `${progress.loggedItems} / ${duty.total_items} items checked`
-                            : `${progress.loggedItems} item${progress.loggedItems === 1 ? '' : 's'} logged`}
+                          {progress.roundStudentEntries.length > 0 || progress.studentsChecked > 0
+                            ? duty.total_items > 0
+                              ? `${progress.loggedItems} / ${duty.total_items} students checked`
+                              : `${progress.loggedItems} student${progress.loggedItems === 1 ? '' : 's'} checked`
+                            : duty.total_items > 0
+                              ? `${progress.loggedItems} / ${duty.total_items} items checked`
+                              : `${progress.loggedItems} item${progress.loggedItems === 1 ? '' : 's'} logged`}
                         </span>
                         {progress.percent !== null ? (
                           <span className="font-bold text-indigo-600 dark:text-indigo-400">
@@ -573,29 +578,29 @@ export default function RecheckingWorkspace({
                       {progress.loggedItems > 0 && (
                         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                           <div className="flex flex-wrap gap-1.5">
-                            {progress.counts.satisfactory_count > 0 && (
+                            {progress.formCounts.clean_count > 0 && (
                               <span className="rounded bg-emerald-100/80 px-1.5 py-0.5 font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                                {progress.counts.satisfactory_count} sat
+                                {progress.formCounts.clean_count} clean
                               </span>
                             )}
-                            {progress.counts.slightly_poor_count > 0 && (
-                              <span className="rounded bg-sky-100/80 px-1.5 py-0.5 font-semibold text-sky-800 dark:bg-sky-950 dark:text-sky-300">
-                                {progress.counts.slightly_poor_count} sl.poor
-                              </span>
-                            )}
-                            {progress.counts.poor_count > 0 && (
-                              <span className="rounded bg-amber-100/80 px-1.5 py-0.5 font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                                {progress.counts.poor_count} poor
-                              </span>
-                            )}
-                            {progress.counts.very_poor_count > 0 && (
-                              <span className="rounded bg-rose-100/80 px-1.5 py-0.5 font-semibold text-rose-800 dark:bg-rose-950 dark:text-rose-300">
-                                {progress.counts.very_poor_count} v.poor
-                              </span>
-                            )}
-                            {progress.counts.incomplete_or_absent_count > 0 && (
+                            {progress.formCounts.unchecked_count > 0 && (
                               <span className="rounded bg-slate-200/80 px-1.5 py-0.5 font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                                {progress.counts.incomplete_or_absent_count} inc/abs
+                                {progress.formCounts.unchecked_count} unchecked
+                              </span>
+                            )}
+                            {progress.formCounts.no_correction_count > 0 && (
+                              <span className="rounded bg-sky-100/80 px-1.5 py-0.5 font-semibold text-sky-800 dark:bg-sky-950 dark:text-sky-300">
+                                {progress.formCounts.no_correction_count} no corr.
+                              </span>
+                            )}
+                            {progress.formCounts.poor_checking_count > 0 && (
+                              <span className="rounded bg-amber-100/80 px-1.5 py-0.5 font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                                {progress.formCounts.poor_checking_count} poor chk.
+                              </span>
+                            )}
+                            {progress.formCounts.wrong_answer_count > 0 && (
+                              <span className="rounded bg-rose-100/80 px-1.5 py-0.5 font-semibold text-rose-800 dark:bg-rose-950 dark:text-rose-300">
+                                {progress.formCounts.wrong_answer_count} wrong ans.
                               </span>
                             )}
                           </div>

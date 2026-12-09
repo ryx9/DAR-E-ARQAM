@@ -7,9 +7,11 @@ import {
   getDutyActionState,
   getDutyUrgency,
   groupLogsByDay,
+  mergeClassStudentRows,
   shiftIsoDate,
   sortDutiesForWorkspace,
   summarizeDutyProgress,
+  summarizeStudentRows,
   validateRecheckingSubmission,
 } from './recheckingProgress.mjs';
 
@@ -303,6 +305,158 @@ test('validateRecheckingSubmission enforces routine syllabus week on completion 
       duty: examDuty,
       entry: emptyEntry,
       progress: { latestSyllabusWeek: null },
+      mode: 'completed',
+    }),
+    null
+  );
+});
+
+test('mergeClassStudentRows, summarizeStudentRows, and summarizeDutyProgress compute per-student form metrics', () => {
+  const classStudents = [
+    { id: '101', name: 'Ayesha Khan' },
+    { id: '102', name: 'Bilal Ahmed' },
+  ];
+  const savedEntries = [
+    {
+      duty_id: 'd1',
+      review_round: 1,
+      student_id: '101',
+      student_key: 's:101',
+      student_name: 'Ayesha Khan',
+      roll_order: 1,
+      is_checked: true,
+      unchecked_count: 1,
+      no_correction_count: 2,
+      poor_checking_count: 0,
+      wrong_answer_count: 0,
+      remarks: 'Ch 2 missing',
+      worked_on: '2026-12-08',
+    },
+    {
+      duty_id: 'd1',
+      review_round: 1,
+      student_id: null,
+      student_key: 'm:zara',
+      student_name: 'Zara Unlisted',
+      roll_order: 3,
+      is_checked: true,
+      unchecked_count: 0,
+      no_correction_count: 0,
+      poor_checking_count: 1,
+      wrong_answer_count: 1,
+      remarks: 'Wrong Q4',
+      worked_on: '2026-12-09',
+    },
+  ];
+
+  const merged = mergeClassStudentRows({ classStudents, savedEntries });
+  assert.equal(merged.length, 3);
+  assert.equal(merged[0].is_checked, true);
+  assert.equal(merged[0].saved, true);
+  assert.equal(merged[1].is_checked, false);
+  assert.equal(merged[2].student_name, 'Zara Unlisted');
+
+  merged[1].is_checked = true;
+  const rowStats = summarizeStudentRows(merged);
+  assert.equal(rowStats.totalStudents, 3);
+  assert.equal(rowStats.checkedCount, 3);
+  assert.equal(rowStats.unsavedCheckedCount, 1);
+  assert.equal(rowStats.unchecked_count, 1);
+  assert.equal(rowStats.no_correction_count, 2);
+  assert.equal(rowStats.poor_checking_count, 1);
+  assert.equal(rowStats.wrong_answer_count, 1);
+  assert.equal(rowStats.cleanCount, 1);
+  assert.equal(rowStats.issueStudentsCount, 2);
+
+  const summary = summarizeDutyProgress(
+    { id: 'd1', checking_round: 1, total_items: 4, status: 'in_progress' },
+    [
+      {
+        id: 'log-1',
+        duty_id: 'd1',
+        review_round: 1,
+        worked_on: '2026-12-08',
+        entry_type: 'progress',
+        syllabus_week: 12,
+        students_checked_count: 1,
+      },
+    ],
+    savedEntries
+  );
+  assert.equal(summary.studentsChecked, 2);
+  assert.equal(summary.loggedItems, 2);
+  assert.equal(summary.percent, 50);
+  assert.equal(summary.formCounts.unchecked_count, 1);
+  assert.equal(summary.formCounts.no_correction_count, 2);
+  assert.equal(summary.formCounts.poor_checking_count, 1);
+  assert.equal(summary.formCounts.wrong_answer_count, 1);
+  assert.equal(summary.counts.very_poor_count, 1);
+  assert.equal(summary.latestSyllabusWeek, 12);
+  assert.equal(summary.lastWorkedOn, '2026-12-09');
+});
+
+test('validateRecheckingSubmission validates studentRows and negative form counts', () => {
+  const routineDuty = { duty_type: 'routine', status: 'in_progress' };
+  const baseEntry = { syllabus_week: '', total_items: '', notes: '' };
+  const uncheckedRow = {
+    student_name: 'Student A',
+    is_checked: false,
+    unchecked_count: 0,
+    no_correction_count: 0,
+    poor_checking_count: 0,
+    wrong_answer_count: 0,
+  };
+
+  assert.equal(
+    validateRecheckingSubmission({
+      duty: routineDuty,
+      entry: baseEntry,
+      progress: { latestSyllabusWeek: null },
+      studentRows: [uncheckedRow],
+      mode: 'partial',
+    })?.field,
+    'students'
+  );
+
+  assert.equal(
+    validateRecheckingSubmission({
+      duty: routineDuty,
+      entry: baseEntry,
+      progress: { latestSyllabusWeek: null },
+      studentRows: [{ ...uncheckedRow, is_checked: true, unchecked_count: -1 }],
+      mode: 'partial',
+    })?.field,
+    'students'
+  );
+
+  assert.equal(
+    validateRecheckingSubmission({
+      duty: routineDuty,
+      entry: baseEntry,
+      progress: { latestSyllabusWeek: null },
+      studentRows: [uncheckedRow],
+      mode: 'completed',
+    })?.field,
+    'students'
+  );
+
+  assert.equal(
+    validateRecheckingSubmission({
+      duty: routineDuty,
+      entry: baseEntry,
+      progress: { latestSyllabusWeek: null },
+      studentRows: [{ ...uncheckedRow, is_checked: true }],
+      mode: 'completed',
+    })?.field,
+    'syllabus_week'
+  );
+
+  assert.equal(
+    validateRecheckingSubmission({
+      duty: routineDuty,
+      entry: { ...baseEntry, syllabus_week: '14' },
+      progress: { latestSyllabusWeek: null },
+      studentRows: [{ ...uncheckedRow, is_checked: true }],
       mode: 'completed',
     }),
     null

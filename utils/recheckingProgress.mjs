@@ -1,3 +1,34 @@
+export const FORM_METRIC_FIELDS = [
+  {
+    key: 'unchecked_count',
+    label: 'Unchecked',
+    shortLabel: 'Unchecked',
+    accent: 'slate',
+    description: 'Notebooks or pages left unchecked',
+  },
+  {
+    key: 'no_correction_count',
+    label: 'No correction',
+    shortLabel: 'No corr.',
+    accent: 'sky',
+    description: 'Mistakes marked without correction follow-up',
+  },
+  {
+    key: 'poor_checking_count',
+    label: 'Poor checking',
+    shortLabel: 'Poor chk.',
+    accent: 'amber',
+    description: 'Careless or incomplete checking',
+  },
+  {
+    key: 'wrong_answer_count',
+    label: 'Wrong answer by the teacher',
+    shortLabel: 'Wrong ans.',
+    accent: 'rose',
+    description: 'Incorrect solution/marking by teacher',
+  },
+];
+
 export const QUALITY_FIELDS = [
   {
     key: 'satisfactory_count',
@@ -144,6 +175,9 @@ export function formatPktTime(isoTimestamp) {
 
 export function logItemsCount(entry) {
   if (!entry) return 0;
+  if (Number(entry.students_checked_count || 0) > 0) {
+    return Number(entry.students_checked_count);
+  }
   const computed =
     Number(entry.very_poor_count || 0) +
     Number(entry.poor_count || 0) +
@@ -154,7 +188,7 @@ export function logItemsCount(entry) {
   return Number(entry.items_checked || 0);
 }
 
-export function summarizeDutyProgress(duty, progressLogs = []) {
+export function summarizeDutyProgress(duty, progressLogs = [], studentEntries = []) {
   const counts = {
     very_poor_count: 0,
     poor_count: 0,
@@ -162,10 +196,19 @@ export function summarizeDutyProgress(duty, progressLogs = []) {
     satisfactory_count: 0,
     incomplete_or_absent_count: 0,
   };
+  const formCounts = {
+    unchecked_count: 0,
+    no_correction_count: 0,
+    poor_checking_count: 0,
+    wrong_answer_count: 0,
+    clean_count: 0,
+  };
   if (!duty) {
     return {
       loggedItems: 0,
+      studentsChecked: 0,
       counts,
+      formCounts,
       latestSyllabusWeek: null,
       lastWorkedOn: null,
       entriesCount: 0,
@@ -173,6 +216,7 @@ export function summarizeDutyProgress(duty, progressLogs = []) {
       percent: null,
       remainingItems: null,
       roundLogs: [],
+      roundStudentEntries: [],
     };
   }
   const round = Number(duty.checking_round || 1);
@@ -180,16 +224,24 @@ export function summarizeDutyProgress(duty, progressLogs = []) {
     .filter(log => log.duty_id === duty.id && Number(log.review_round) === round)
     .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
 
+  const roundStudentEntries = studentEntries
+    .filter(
+      entry =>
+        entry.duty_id === duty.id &&
+        Number(entry.review_round) === round &&
+        entry.is_checked !== false
+    )
+    .sort(
+      (a, b) =>
+        Number(a.roll_order || 0) - Number(b.roll_order || 0) ||
+        String(a.student_name || '').localeCompare(String(b.student_name || ''))
+    );
+
   let latestSyllabusWeek = null;
   let lastWorkedOn = null;
   let partialCount = 0;
 
   for (const log of roundLogs) {
-    counts.very_poor_count += Number(log.very_poor_count || 0);
-    counts.poor_count += Number(log.poor_count || 0);
-    counts.slightly_poor_count += Number(log.slightly_poor_count || 0);
-    counts.satisfactory_count += Number(log.satisfactory_count || 0);
-    counts.incomplete_or_absent_count += Number(log.incomplete_or_absent_count || 0);
     if (log.entry_type === 'progress') partialCount += 1;
     if (latestSyllabusWeek === null && log.syllabus_week) {
       latestSyllabusWeek = Number(log.syllabus_week);
@@ -199,12 +251,60 @@ export function summarizeDutyProgress(duty, progressLogs = []) {
     }
   }
 
-  const loggedItems =
-    counts.very_poor_count +
-    counts.poor_count +
-    counts.slightly_poor_count +
-    counts.satisfactory_count +
-    counts.incomplete_or_absent_count;
+  let loggedItems = 0;
+  let studentsChecked = 0;
+
+  if (roundStudentEntries.length > 0) {
+    studentsChecked = roundStudentEntries.length;
+    for (const row of roundStudentEntries) {
+      const u = Number(row.unchecked_count || 0);
+      const nc = Number(row.no_correction_count || 0);
+      const pc = Number(row.poor_checking_count || 0);
+      const wa = Number(row.wrong_answer_count || 0);
+      formCounts.unchecked_count += u;
+      formCounts.no_correction_count += nc;
+      formCounts.poor_checking_count += pc;
+      formCounts.wrong_answer_count += wa;
+      if (u === 0 && nc === 0 && pc === 0 && wa === 0) {
+        formCounts.clean_count += 1;
+      }
+      if (!lastWorkedOn || (row.worked_on && row.worked_on > lastWorkedOn)) {
+        lastWorkedOn = row.worked_on || lastWorkedOn;
+      }
+    }
+    counts.very_poor_count = formCounts.wrong_answer_count;
+    counts.poor_count = formCounts.poor_checking_count;
+    counts.slightly_poor_count = formCounts.no_correction_count;
+    counts.incomplete_or_absent_count = formCounts.unchecked_count;
+    counts.satisfactory_count = formCounts.clean_count;
+    loggedItems = studentsChecked;
+  } else {
+    for (const log of roundLogs) {
+      counts.very_poor_count += Number(log.very_poor_count || 0);
+      counts.poor_count += Number(log.poor_count || 0);
+      counts.slightly_poor_count += Number(log.slightly_poor_count || 0);
+      counts.satisfactory_count += Number(log.satisfactory_count || 0);
+      counts.incomplete_or_absent_count += Number(log.incomplete_or_absent_count || 0);
+      formCounts.unchecked_count += Number(
+        log.unchecked_count ?? log.incomplete_or_absent_count ?? 0
+      );
+      formCounts.no_correction_count += Number(
+        log.no_correction_count ?? log.slightly_poor_count ?? 0
+      );
+      formCounts.poor_checking_count += Number(log.poor_checking_count ?? log.poor_count ?? 0);
+      formCounts.wrong_answer_count += Number(log.wrong_answer_count ?? log.very_poor_count ?? 0);
+      formCounts.clean_count += Number(log.satisfactory_count || 0);
+      studentsChecked += Number(log.students_checked_count || 0);
+    }
+    loggedItems =
+      studentsChecked > 0
+        ? studentsChecked
+        : counts.very_poor_count +
+          counts.poor_count +
+          counts.slightly_poor_count +
+          counts.satisfactory_count +
+          counts.incomplete_or_absent_count;
+  }
 
   const totalItems =
     duty.total_items !== null && duty.total_items !== undefined && Number(duty.total_items) > 0
@@ -216,7 +316,9 @@ export function summarizeDutyProgress(duty, progressLogs = []) {
 
   return {
     loggedItems,
+    studentsChecked,
     counts,
+    formCounts,
     latestSyllabusWeek,
     lastWorkedOn,
     entriesCount: roundLogs.length,
@@ -224,6 +326,7 @@ export function summarizeDutyProgress(duty, progressLogs = []) {
     percent,
     remainingItems,
     roundLogs,
+    roundStudentEntries,
   };
 }
 
@@ -461,15 +564,101 @@ export function buildDailyActivitySeries(logs = [], endDateStr = pktDate(), days
   return series;
 }
 
-export function validateRecheckingSubmission({ duty, entry, progress, mode }) {
+export function mergeClassStudentRows({ classStudents = [], savedEntries = [] } = {}) {
+  const byKey = new Map();
+  const ordered = [];
+
+  classStudents.forEach((student, idx) => {
+    const id = String(student.id ?? student.studentid ?? '');
+    const key = `s:${id}`;
+    const row = {
+      student_id: id,
+      student_key: key,
+      student_name: student.name || 'Student',
+      roll_order: idx + 1,
+      is_checked: false,
+      unchecked_count: 0,
+      no_correction_count: 0,
+      poor_checking_count: 0,
+      wrong_answer_count: 0,
+      remarks: '',
+      worked_on: null,
+      saved: false,
+    };
+    byKey.set(key, row);
+    ordered.push(row);
+  });
+
+  savedEntries.forEach((entry, idx) => {
+    const sid = entry.student_id ? String(entry.student_id) : null;
+    const key =
+      entry.student_key ||
+      (sid ? `s:${sid}` : `m:${String(entry.student_name || `row-${idx}`).toLowerCase()}`);
+    const existing = byKey.get(key);
+    const hydrated = {
+      student_id: sid,
+      student_key: key,
+      student_name: entry.student_name || existing?.student_name || 'Student',
+      roll_order: existing?.roll_order || Number(entry.roll_order || ordered.length + 1),
+      is_checked: entry.is_checked !== false,
+      unchecked_count: Math.max(0, Number(entry.unchecked_count || 0)),
+      no_correction_count: Math.max(0, Number(entry.no_correction_count || 0)),
+      poor_checking_count: Math.max(0, Number(entry.poor_checking_count || 0)),
+      wrong_answer_count: Math.max(0, Number(entry.wrong_answer_count || 0)),
+      remarks: String(entry.remarks || ''),
+      worked_on: entry.worked_on || null,
+      saved: entry.is_checked !== false,
+    };
+    if (existing) {
+      Object.assign(existing, hydrated);
+    } else {
+      byKey.set(key, hydrated);
+      ordered.push(hydrated);
+    }
+  });
+
+  return ordered;
+}
+
+export function summarizeStudentRows(rows = []) {
+  const summary = {
+    totalStudents: rows.length,
+    checkedCount: 0,
+    unsavedCheckedCount: 0,
+    unchecked_count: 0,
+    no_correction_count: 0,
+    poor_checking_count: 0,
+    wrong_answer_count: 0,
+    cleanCount: 0,
+    issueStudentsCount: 0,
+  };
+  for (const r of rows) {
+    if (!r.is_checked) continue;
+    summary.checkedCount += 1;
+    if (!r.saved) summary.unsavedCheckedCount += 1;
+    const u = Math.max(0, Number(r.unchecked_count || 0));
+    const nc = Math.max(0, Number(r.no_correction_count || 0));
+    const pc = Math.max(0, Number(r.poor_checking_count || 0));
+    const wa = Math.max(0, Number(r.wrong_answer_count || 0));
+    summary.unchecked_count += u;
+    summary.no_correction_count += nc;
+    summary.poor_checking_count += pc;
+    summary.wrong_answer_count += wa;
+    if (u === 0 && nc === 0 && pc === 0 && wa === 0) {
+      summary.cleanCount += 1;
+    } else {
+      summary.issueStudentsCount += 1;
+    }
+  }
+  return summary;
+}
+
+export function validateRecheckingSubmission({ duty, entry, progress, studentRows, mode }) {
   const isRoutine = duty?.duty_type === 'routine';
   const rawWeek = String(entry?.syllabus_week ?? '').trim();
   const rawTotal = String(entry?.total_items ?? '').trim();
   const notes = String(entry?.notes ?? '').trim();
-  const batchCount = QUALITY_FIELDS.reduce(
-    (sum, f) => sum + Math.max(0, Number(entry?.[f.key] || 0)),
-    0
-  );
+  const hasStudentRows = Array.isArray(studentRows);
 
   if (isRoutine && rawTotal !== '') {
     if (!/^\d+$/.test(rawTotal)) {
@@ -489,15 +678,58 @@ export function validateRecheckingSubmission({ duty, entry, progress, mode }) {
     }
   }
 
-  if (mode === 'partial') {
-    if (batchCount === 0 && !notes && !(isRoutine && rawWeek !== '')) {
+  if (hasStudentRows) {
+    const checkedRows = studentRows.filter(r => r.is_checked);
+    for (const row of checkedRows) {
+      for (const f of FORM_METRIC_FIELDS) {
+        const val = row[f.key];
+        if (val !== '' && val !== null && val !== undefined) {
+          const n = Number(val);
+          if (!Number.isInteger(n) || n < 0) {
+            return {
+              field: 'students',
+              message: `${row.student_name}: ${f.label} must be a whole number (0 or higher).`,
+            };
+          }
+        }
+      }
+    }
+
+    if (mode === 'partial') {
+      if (checkedRows.length === 0 && !notes && !(isRoutine && rawWeek !== '')) {
+        return {
+          field: 'students',
+          message:
+            'Check at least one student or add a progress note before saving partial progress.',
+        };
+      }
+      return null;
+    }
+
+    if (checkedRows.length === 0) {
       return {
-        field: 'counts',
+        field: 'students',
         message:
-          'Add at least one rechecked item or a progress note before saving partial progress.',
+          mode === 'returned'
+            ? 'Check at least one student before returning this recheck.'
+            : 'Check at least one student before marking this recheck complete.',
       };
     }
-    return null;
+  } else {
+    const batchCount = QUALITY_FIELDS.reduce(
+      (sum, f) => sum + Math.max(0, Number(entry?.[f.key] || 0)),
+      0
+    );
+    if (mode === 'partial') {
+      if (batchCount === 0 && !notes && !(isRoutine && rawWeek !== '')) {
+        return {
+          field: 'counts',
+          message:
+            'Add at least one rechecked item or a progress note before saving partial progress.',
+        };
+      }
+      return null;
+    }
   }
 
   // mode === 'completed' || mode === 'returned'

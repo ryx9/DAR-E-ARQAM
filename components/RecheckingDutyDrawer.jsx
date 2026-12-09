@@ -4,19 +4,22 @@ import {
   BookOpen,
   Calendar,
   CheckCircle2,
+  CheckSquare,
   Clock,
+  Download,
   FileCheck2,
   History,
-  Minus,
   Plus,
   RotateCcw,
   Save,
+  Search,
   Trash2,
   UserCheck,
   X,
 } from 'lucide-react';
 import {
   DUTY_STATUS_META,
+  FORM_METRIC_FIELDS,
   MATERIAL_LABELS,
   QUALITY_FIELDS,
   formatDayHeading,
@@ -25,31 +28,16 @@ import {
   getDutyActionState,
   getDutyUrgency,
   logItemsCount,
+  mergeClassStudentRows,
   pktDate,
   shiftIsoDate,
   summarizeDutyProgress,
+  summarizeStudentRows,
   validateRecheckingSubmission,
 } from '../utils/recheckingProgress.mjs';
 
 const fieldClass =
   'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-900 dark:focus:ring-indigo-950';
-
-const ACCENT_CARD = {
-  emerald:
-    'border-emerald-200/80 bg-emerald-50/40 dark:border-emerald-900/60 dark:bg-emerald-950/20',
-  sky: 'border-sky-200/80 bg-sky-50/40 dark:border-sky-900/60 dark:bg-sky-950/20',
-  amber: 'border-amber-200/80 bg-amber-50/40 dark:border-amber-900/60 dark:bg-amber-950/20',
-  rose: 'border-rose-200/80 bg-rose-50/40 dark:border-rose-900/60 dark:bg-rose-950/20',
-  slate: 'border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900/40',
-};
-
-const ACCENT_LABEL = {
-  emerald: 'text-emerald-800 dark:text-emerald-300',
-  sky: 'text-sky-800 dark:text-sky-300',
-  amber: 'text-amber-800 dark:text-amber-300',
-  rose: 'text-rose-800 dark:text-rose-300',
-  slate: 'text-slate-700 dark:text-slate-300',
-};
 
 const ENTRY_TYPE_META = {
   progress: {
@@ -66,14 +54,9 @@ const ENTRY_TYPE_META = {
   },
 };
 
-function makeEmptyEntry(todayStr, defaultSyllabusWeek = '', defaultTotalItems = '') {
+function makeEmptyMeta(todayStr, defaultSyllabusWeek = '', defaultTotalItems = '') {
   return {
     worked_on: todayStr,
-    very_poor_count: 0,
-    poor_count: 0,
-    slightly_poor_count: 0,
-    satisfactory_count: 0,
-    incomplete_or_absent_count: 0,
     syllabus_week: defaultSyllabusWeek ? String(defaultSyllabusWeek) : '',
     total_items: defaultTotalItems ? String(defaultTotalItems) : '',
     notes: '',
@@ -84,6 +67,8 @@ export default function RecheckingDutyDrawer({
   duty,
   progressLogs,
   reviews,
+  studentEntries = [],
+  students = [],
   classes,
   staff,
   userId,
@@ -94,13 +79,57 @@ export default function RecheckingDutyDrawer({
   onLogProgress,
   onDeleteProgressLog,
   onSubmitReview,
+  onDownloadForm,
 }) {
   const today = pktDate();
   const yesterday = shiftIsoDate(today, -1);
   const syllabusWeekRef = useRef(null);
   const totalItemsRef = useRef(null);
+  const studentTableRef = useRef(null);
 
-  const progress = useMemo(() => summarizeDutyProgress(duty, progressLogs), [duty, progressLogs]);
+  const progress = useMemo(
+    () => summarizeDutyProgress(duty, progressLogs, studentEntries),
+    [duty, progressLogs, studentEntries]
+  );
+
+  const classStudents = useMemo(
+    () => (!duty ? [] : students.filter(s => String(s.class_id) === String(duty.class_id))),
+    [duty, students]
+  );
+
+  const dutyReviews = useMemo(
+    () =>
+      !duty
+        ? []
+        : reviews
+            .filter(r => r.duty_id === duty.id)
+            .sort((a, b) => Number(b.review_round || 0) - Number(a.review_round || 0)),
+    [duty, reviews]
+  );
+
+  const latestReview = dutyReviews[0] || null;
+
+  const savedRoundEntries = useMemo(() => {
+    if (!duty) return [];
+    const targetRound =
+      duty.status === 'completed' && latestReview
+        ? Number(latestReview.review_round)
+        : Number(duty.checking_round || 1);
+    return studentEntries.filter(
+      e => e.duty_id === duty.id && Number(e.review_round) === targetRound && e.is_checked !== false
+    );
+  }, [duty, latestReview, studentEntries]);
+
+  const savedEntriesSignature = useMemo(
+    () =>
+      savedRoundEntries
+        .map(
+          e =>
+            `${e.student_key}:${e.unchecked_count}:${e.no_correction_count}:${e.poor_checking_count}:${e.wrong_answer_count}:${e.remarks}:${e.updated_at}`
+        )
+        .join('|'),
+    [savedRoundEntries]
+  );
 
   const allDutyLogs = useMemo(
     () =>
@@ -116,19 +145,15 @@ export default function RecheckingDutyDrawer({
     [duty, progressLogs]
   );
 
-  const dutyReviews = useMemo(
-    () =>
-      !duty
-        ? []
-        : reviews
-            .filter(r => r.duty_id === duty.id)
-            .sort((a, b) => Number(b.review_round || 0) - Number(a.review_round || 0)),
-    [duty, reviews]
-  );
-
   const [entry, setEntry] = useState(() =>
-    makeEmptyEntry(today, progress.latestSyllabusWeek, duty?.total_items)
+    makeEmptyMeta(today, progress.latestSyllabusWeek, duty?.total_items)
   );
+  const [studentRows, setStudentRows] = useState(() =>
+    mergeClassStudentRows({ classStudents, savedEntries: savedRoundEntries })
+  );
+  const [studentQuery, setStudentQuery] = useState('');
+  const [studentFilter, setStudentFilter] = useState('all');
+  const [extraName, setExtraName] = useState('');
   const [checking, setChecking] = useState({
     total_items: '',
     completed_on: today,
@@ -141,7 +166,7 @@ export default function RecheckingDutyDrawer({
 
   useEffect(() => {
     if (!duty) return;
-    setEntry(makeEmptyEntry(today, progress.latestSyllabusWeek, duty.total_items));
+    setEntry(makeEmptyMeta(today, progress.latestSyllabusWeek, duty.total_items));
     setChecking({
       total_items: duty.total_items != null ? String(duty.total_items) : '',
       completed_on: today,
@@ -149,9 +174,17 @@ export default function RecheckingDutyDrawer({
       notes: '',
     });
     setDrawerTab('action');
+    setStudentQuery('');
+    setStudentFilter('all');
+    setExtraName('');
     setFormError(null);
     setSavedNotice('');
   }, [duty?.id, duty?.checking_round]);
+
+  useEffect(() => {
+    if (!duty) return;
+    setStudentRows(mergeClassStudentRows({ classStudents, savedEntries: savedRoundEntries }));
+  }, [duty?.id, duty?.checking_round, classStudents.length, savedEntriesSignature]);
 
   useEffect(() => {
     const onKey = e => {
@@ -169,24 +202,19 @@ export default function RecheckingDutyDrawer({
   const className = classes.get(String(duty.class_id)) || `Class ${duty.class_id}`;
   const checkerName = staff.get(String(duty.checker_id)) || 'Staff';
   const recheckerName = staff.get(String(duty.rechecker_id)) || 'Staff';
-  const isBusy = busy === duty.id || busy === 'log' || busy === 'delete-log';
+  const isBusy = busy === duty.id || busy === 'log' || busy === 'delete-log' || busy === 'pdf';
 
-  const currentBatchCount = QUALITY_FIELDS.reduce(
-    (sum, f) => sum + Math.max(0, Number(entry[f.key] || 0)),
-    0
-  );
-  const projectedTotal = progress.loggedItems + currentBatchCount;
+  const rowSummary = useMemo(() => summarizeStudentRows(studentRows), [studentRows]);
   const effectiveTarget =
     duty.duty_type === 'routine' && entry.total_items !== ''
       ? Number(entry.total_items)
-      : Number(duty.total_items || 0);
+      : Number(duty.total_items || classStudents.length || 0);
+  const savedCount = progress.studentsChecked || progress.loggedItems;
   const savedPercent =
-    effectiveTarget > 0
-      ? Math.min(100, Math.round((progress.loggedItems / effectiveTarget) * 100))
-      : null;
+    effectiveTarget > 0 ? Math.min(100, Math.round((savedCount / effectiveTarget) * 100)) : null;
   const projectedPercent =
     effectiveTarget > 0
-      ? Math.min(100, Math.round((projectedTotal / effectiveTarget) * 100))
+      ? Math.min(100, Math.round((rowSummary.checkedCount / effectiveTarget) * 100))
       : null;
   const addedPercent =
     savedPercent !== null && projectedPercent !== null
@@ -198,34 +226,142 @@ export default function RecheckingDutyDrawer({
     !progress.latestSyllabusWeek &&
     !String(entry.syllabus_week || '').trim();
 
+  const filteredStudentRows = useMemo(() => {
+    const q = studentQuery.trim().toLowerCase();
+    return studentRows.filter(row => {
+      if (q && !row.student_name.toLowerCase().includes(q)) return false;
+      if (studentFilter === 'remaining') return !row.is_checked;
+      if (studentFilter === 'checked') return row.is_checked;
+      if (studentFilter === 'issues') {
+        return (
+          row.is_checked &&
+          (Number(row.unchecked_count || 0) > 0 ||
+            Number(row.no_correction_count || 0) > 0 ||
+            Number(row.poor_checking_count || 0) > 0 ||
+            Number(row.wrong_answer_count || 0) > 0 ||
+            Boolean(String(row.remarks || '').trim()))
+        );
+      }
+      return true;
+    });
+  }, [studentRows, studentQuery, studentFilter]);
+
   const focusErrorField = field => {
     const targetRef =
-      field === 'syllabus_week' ? syllabusWeekRef : field === 'total_items' ? totalItemsRef : null;
+      field === 'syllabus_week'
+        ? syllabusWeekRef
+        : field === 'total_items'
+          ? totalItemsRef
+          : field === 'students'
+            ? studentTableRef
+            : null;
     if (targetRef?.current) {
       targetRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      targetRef.current.focus();
+      if (typeof targetRef.current.focus === 'function') {
+        targetRef.current.focus();
+      }
     }
   };
 
-  const bumpCount = (key, delta) => {
+  const updateStudentRow = (studentKey, updater) => {
     setFormError(null);
     setSavedNotice('');
-    setEntry(prev => ({
-      ...prev,
-      [key]: Math.max(0, Number(prev[key] || 0) + delta),
+    setStudentRows(prev => prev.map(row => (row.student_key === studentKey ? updater(row) : row)));
+  };
+
+  const toggleStudentChecked = studentKey => {
+    updateStudentRow(studentKey, row => {
+      if (row.is_checked) {
+        return {
+          ...row,
+          is_checked: false,
+          unchecked_count: 0,
+          no_correction_count: 0,
+          poor_checking_count: 0,
+          wrong_answer_count: 0,
+          remarks: '',
+        };
+      }
+      return { ...row, is_checked: true };
+    });
+  };
+
+  const setStudentMetric = (studentKey, fieldKey, rawValue) => {
+    const parsed = rawValue === '' ? 0 : Math.max(0, parseInt(rawValue, 10) || 0);
+    updateStudentRow(studentKey, row => {
+      const next = { ...row, [fieldKey]: parsed };
+      const hasContent =
+        Number(next.unchecked_count || 0) > 0 ||
+        Number(next.no_correction_count || 0) > 0 ||
+        Number(next.poor_checking_count || 0) > 0 ||
+        Number(next.wrong_answer_count || 0) > 0 ||
+        Boolean(String(next.remarks || '').trim());
+      return { ...next, is_checked: row.is_checked || hasContent };
+    });
+  };
+
+  const setStudentRemarks = (studentKey, value) => {
+    updateStudentRow(studentKey, row => ({
+      ...row,
+      remarks: value,
+      is_checked: row.is_checked || Boolean(value.trim()),
     }));
   };
 
-  const setExactCount = (key, raw) => {
+  const markVisibleClean = () => {
     setFormError(null);
     setSavedNotice('');
-    if (raw === '') {
-      setEntry(prev => ({ ...prev, [key]: '' }));
+    const visibleKeys = new Set(filteredStudentRows.map(r => r.student_key));
+    setStudentRows(prev =>
+      prev.map(row =>
+        visibleKeys.has(row.student_key) && !row.is_checked ? { ...row, is_checked: true } : row
+      )
+    );
+  };
+
+  const addExtraStudent = () => {
+    const name = extraName.trim();
+    if (!name) return;
+    const key = `m:${name.toLowerCase()}`;
+    if (studentRows.some(r => r.student_key === key)) {
+      setFormError({ field: 'students', message: `"${name}" is already in the list.` });
       return;
     }
-    const parsed = Math.max(0, parseInt(raw, 10) || 0);
-    setEntry(prev => ({ ...prev, [key]: parsed }));
+    setFormError(null);
+    setSavedNotice('');
+    setStudentRows(prev => [
+      ...prev,
+      {
+        student_id: null,
+        student_key: key,
+        student_name: name,
+        roll_order: prev.length + 1,
+        is_checked: true,
+        unchecked_count: 0,
+        no_correction_count: 0,
+        poor_checking_count: 0,
+        wrong_answer_count: 0,
+        remarks: '',
+        worked_on: null,
+        saved: false,
+      },
+    ]);
+    setExtraName('');
   };
+
+  const buildStudentEntriesPayload = () =>
+    studentRows.map((row, idx) => ({
+      student_id: row.student_id,
+      student_key: row.student_key,
+      student_name: row.student_name,
+      roll_order: row.roll_order || idx + 1,
+      is_checked: Boolean(row.is_checked),
+      unchecked_count: Math.max(0, Number(row.unchecked_count || 0)),
+      no_correction_count: Math.max(0, Number(row.no_correction_count || 0)),
+      poor_checking_count: Math.max(0, Number(row.poor_checking_count || 0)),
+      wrong_answer_count: Math.max(0, Number(row.wrong_answer_count || 0)),
+      remarks: String(row.remarks || '').trim(),
+    }));
 
   const handleHandoverSubmit = async () => {
     setFormError(null);
@@ -242,6 +378,7 @@ export default function RecheckingDutyDrawer({
       duty,
       entry,
       progress,
+      studentRows,
       mode: 'partial',
     });
     if (validationError) {
@@ -251,23 +388,16 @@ export default function RecheckingDutyDrawer({
     }
     const result = await onLogProgress(duty, {
       worked_on: entry.worked_on || today,
-      very_poor_count: Number(entry.very_poor_count || 0),
-      poor_count: Number(entry.poor_count || 0),
-      slightly_poor_count: Number(entry.slightly_poor_count || 0),
-      satisfactory_count: Number(entry.satisfactory_count || 0),
-      incomplete_or_absent_count: Number(entry.incomplete_or_absent_count || 0),
       syllabus_week: duty.duty_type === 'routine' ? entry.syllabus_week : '',
       total_items: duty.duty_type === 'routine' ? entry.total_items : '',
       notes: entry.notes,
+      student_entries: buildStudentEntriesPayload(),
     });
     if (result?.ok) {
       setSavedNotice(result.message || 'Partial progress saved.');
       setEntry(prev => ({
-        ...makeEmptyEntry(
-          prev.worked_on || today,
-          prev.syllabus_week || progress.latestSyllabusWeek,
-          prev.total_items || duty.total_items
-        ),
+        ...prev,
+        notes: '',
       }));
     } else if (result?.error) {
       setFormError({ field: 'general', message: result.error });
@@ -281,6 +411,7 @@ export default function RecheckingDutyDrawer({
       duty,
       entry,
       progress,
+      studentRows,
       mode: outcome,
     });
     if (validationError) {
@@ -297,31 +428,51 @@ export default function RecheckingDutyDrawer({
     }
     const result = await onSubmitReview(duty, outcome, {
       reviewed_on: entry.worked_on || today,
-      very_poor_count: Number(entry.very_poor_count || 0),
-      poor_count: Number(entry.poor_count || 0),
-      slightly_poor_count: Number(entry.slightly_poor_count || 0),
-      satisfactory_count: Number(entry.satisfactory_count || 0),
-      incomplete_or_absent_count: Number(entry.incomplete_or_absent_count || 0),
       syllabus_week: duty.duty_type === 'routine' ? entry.syllabus_week : '',
       total_items: duty.duty_type === 'routine' ? entry.total_items : '',
       notes_to_teacher: entry.notes,
+      student_entries: buildStudentEntriesPayload(),
     });
     if (result && !result.ok && result.error) {
-      const isWeekErr = result.error.toLowerCase().includes('syllabus week');
-      const field = isWeekErr ? 'syllabus_week' : 'general';
+      const lower = result.error.toLowerCase();
+      const field = lower.includes('syllabus week')
+        ? 'syllabus_week'
+        : lower.includes('student')
+          ? 'students'
+          : 'general';
       setFormError({ field, message: result.error });
       focusErrorField(field);
     }
   };
 
-  const latestReview = dutyReviews[0] || null;
-  const completedCounts = latestReview || progress.counts;
-  const completedTotal =
-    Number(completedCounts.very_poor_count || 0) +
-    Number(completedCounts.poor_count || 0) +
-    Number(completedCounts.slightly_poor_count || 0) +
-    Number(completedCounts.satisfactory_count || 0) +
-    Number(completedCounts.incomplete_or_absent_count || 0);
+  const completedFormTotals = {
+    students: Number(
+      latestReview?.students_checked_count ||
+        savedRoundEntries.length ||
+        progress.studentsChecked ||
+        0
+    ),
+    unchecked: Number(
+      latestReview?.unchecked_count ??
+        latestReview?.incomplete_or_absent_count ??
+        progress.formCounts.unchecked_count
+    ),
+    noCorrection: Number(
+      latestReview?.no_correction_count ??
+        latestReview?.slightly_poor_count ??
+        progress.formCounts.no_correction_count
+    ),
+    poorChecking: Number(
+      latestReview?.poor_checking_count ??
+        latestReview?.poor_count ??
+        progress.formCounts.poor_checking_count
+    ),
+    wrongAnswer: Number(
+      latestReview?.wrong_answer_count ??
+        latestReview?.very_poor_count ??
+        progress.formCounts.wrong_answer_count
+    ),
+  };
 
   return (
     <div
@@ -334,7 +485,7 @@ export default function RecheckingDutyDrawer({
         role="dialog"
         aria-modal="true"
         aria-label={`${duty.subject} rechecking workspace`}
-        className="flex h-full w-full max-w-2xl flex-col bg-white shadow-2xl dark:bg-slate-950"
+        className="flex h-full w-full max-w-4xl flex-col bg-white shadow-2xl dark:bg-slate-950"
       >
         {/* Sticky Drawer Header */}
         <header className="border-b border-slate-200 bg-slate-50/90 px-5 py-4 dark:border-slate-800 dark:bg-slate-900/70">
@@ -375,14 +526,28 @@ export default function RecheckingDutyDrawer({
                 <p className="text-xs text-slate-500 dark:text-slate-400">{duty.title}</p>
               )}
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close drawer"
-              className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800"
-            >
-              <X className="h-4 w-4" />
-            </button>
+
+            <div className="flex items-center gap-2">
+              {onDownloadForm && (
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => onDownloadForm(duty)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Form PDF
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close drawer"
+                className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
           {/* Meta Details Strip */}
@@ -420,9 +585,9 @@ export default function RecheckingDutyDrawer({
               }`}
             >
               {duty.status === 'completed'
-                ? 'Summary'
+                ? 'Form summary'
                 : action.kind === 'recheck'
-                  ? 'Log work & review'
+                  ? 'Rechecking form'
                   : action.kind === 'checker_handover'
                     ? 'Handover form'
                     : 'Status'}
@@ -566,7 +731,7 @@ export default function RecheckingDutyDrawer({
                 </div>
               )}
 
-              {/* CASE 2: Rechecker Workspace (Partial Progress + Finalize) */}
+              {/* CASE 2: Rechecker Workspace (Work Books Rechecking Report Per-Student Form) */}
               {action.kind === 'recheck' && (
                 <div className="space-y-5">
                   {/* Live Round Progress Card */}
@@ -574,20 +739,20 @@ export default function RecheckingDutyDrawer({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                          Round {duty.checking_round} progress
+                          Work Books Rechecking Report · Round {duty.checking_round}
                         </p>
                         <div className="mt-1 flex flex-wrap items-baseline gap-2">
                           <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
-                            {projectedTotal}
+                            {rowSummary.checkedCount}
                             {effectiveTarget > 0 ? ` / ${effectiveTarget}` : ''}
                           </span>
                           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                            items{' '}
-                            {progress.loggedItems > 0 && currentBatchCount > 0
-                              ? `(${progress.loggedItems} saved + ${currentBatchCount} now)`
-                              : progress.loggedItems > 0
-                                ? `saved across ${progress.entriesCount} update${progress.entriesCount === 1 ? '' : 's'}`
-                                : 'in this update'}
+                            students checked
+                            {rowSummary.unsavedCheckedCount > 0
+                              ? ` (${savedCount} saved + ${rowSummary.unsavedCheckedCount} unsaved)`
+                              : savedCount > 0
+                                ? ` · ${savedCount} saved`
+                                : ''}
                           </span>
                         </div>
                       </div>
@@ -600,12 +765,14 @@ export default function RecheckingDutyDrawer({
                               : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'
                           }`}
                         >
-                          <span className="text-slate-500 dark:text-slate-400">Bundle size</span>
+                          <span className="text-slate-500 dark:text-slate-400">Target</span>
                           <input
                             ref={totalItemsRef}
                             type="number"
                             min="0"
-                            placeholder="Opt."
+                            placeholder={
+                              classStudents.length ? String(classStudents.length) : 'Opt.'
+                            }
                             value={entry.total_items}
                             onChange={e => {
                               setFormError(null);
@@ -634,38 +801,38 @@ export default function RecheckingDutyDrawer({
                         </div>
                         <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                           <span>
-                            {projectedPercent}% of {effectiveTarget} items
+                            {projectedPercent}% of {effectiveTarget} students
                           </span>
-                          <span>{Math.max(0, effectiveTarget - projectedTotal)} remaining</span>
+                          <span>
+                            {Math.max(0, effectiveTarget - rowSummary.checkedCount)} remaining
+                          </span>
                         </div>
                       </div>
                     )}
 
-                    {/* Previously Saved Cumulative Counts Strip */}
-                    {progress.loggedItems > 0 && (
-                      <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-indigo-100 pt-2.5 text-[11px] dark:border-indigo-900/50">
-                        <span className="font-semibold text-slate-500 dark:text-slate-400">
-                          Saved so far:
+                    {/* Form Metric Totals Strip */}
+                    <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-indigo-100 pt-2.5 text-[11px] dark:border-indigo-900/50">
+                      <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:ring-emerald-900">
+                        Clean: {rowSummary.cleanCount}
+                      </span>
+                      <span className="rounded-md bg-white px-2 py-0.5 font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-700">
+                        Unchecked: {rowSummary.unchecked_count}
+                      </span>
+                      <span className="rounded-md bg-white px-2 py-0.5 font-semibold text-sky-700 shadow-sm ring-1 ring-sky-200 dark:bg-slate-900 dark:text-sky-300 dark:ring-sky-900">
+                        No correction: {rowSummary.no_correction_count}
+                      </span>
+                      <span className="rounded-md bg-white px-2 py-0.5 font-semibold text-amber-700 shadow-sm ring-1 ring-amber-200 dark:bg-slate-900 dark:text-amber-300 dark:ring-amber-900">
+                        Poor checking: {rowSummary.poor_checking_count}
+                      </span>
+                      <span className="rounded-md bg-white px-2 py-0.5 font-semibold text-rose-700 shadow-sm ring-1 ring-rose-200 dark:bg-slate-900 dark:text-rose-300 dark:ring-rose-900">
+                        Wrong answer: {rowSummary.wrong_answer_count}
+                      </span>
+                      {progress.latestSyllabusWeek && (
+                        <span className="rounded-md bg-indigo-100 px-2 py-0.5 font-bold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">
+                          Through Week {progress.latestSyllabusWeek}
                         </span>
-                        {QUALITY_FIELDS.map(f => {
-                          const count = progress.counts[f.key];
-                          if (!count) return null;
-                          return (
-                            <span
-                              key={f.key}
-                              className="rounded-md bg-white px-2 py-0.5 font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-700"
-                            >
-                              {f.shortLabel}: {count}
-                            </span>
-                          );
-                        })}
-                        {progress.latestSyllabusWeek && (
-                          <span className="rounded-md bg-indigo-100 px-2 py-0.5 font-bold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">
-                            Through Week {progress.latestSyllabusWeek}
-                          </span>
-                        )}
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
 
                   {/* Work Date Row */}
@@ -675,7 +842,7 @@ export default function RecheckingDutyDrawer({
                         Log work done on
                       </p>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        Enter only the new items checked in this session
+                        Tick students checked in this session and record any issues found
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -715,79 +882,227 @@ export default function RecheckingDutyDrawer({
                     </div>
                   </div>
 
-                  {/* Quality Stepper Cards */}
-                  <div>
-                    <div className="mb-2 flex items-center justify-between">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        Items checked in this update
-                      </h3>
-                      <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">
-                        +{currentBatchCount} item{currentBatchCount === 1 ? '' : 's'}
-                      </span>
-                    </div>
-                    <div className="grid gap-2.5 sm:grid-cols-2">
-                      {QUALITY_FIELDS.map(f => {
-                        const val = entry[f.key];
-                        const saved = progress.counts[f.key] || 0;
-                        return (
-                          <div
-                            key={f.key}
-                            className={`rounded-xl border p-3 transition ${ACCENT_CARD[f.accent]}`}
+                  {/* Per-Student Rechecking Form Table */}
+                  <div
+                    ref={studentTableRef}
+                    tabIndex={-1}
+                    className={`rounded-2xl border bg-white dark:bg-slate-950 ${
+                      formError?.field === 'students'
+                        ? 'border-rose-400 ring-2 ring-rose-100 dark:border-rose-700 dark:ring-rose-950/50'
+                        : 'border-slate-200 dark:border-slate-800'
+                    }`}
+                  >
+                    {/* Toolbar */}
+                    <div className="flex flex-col gap-2.5 border-b border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {[
+                          ['all', `All (${studentRows.length})`],
+                          [
+                            'remaining',
+                            `Remaining (${studentRows.length - rowSummary.checkedCount})`,
+                          ],
+                          ['checked', `Checked (${rowSummary.checkedCount})`],
+                          ['issues', `Issues (${rowSummary.issueStudentsCount})`],
+                        ].map(([id, label]) => (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => setStudentFilter(id)}
+                            className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                              studentFilter === id
+                                ? 'bg-indigo-600 text-white shadow-sm'
+                                : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'
+                            }`}
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <div>
-                                <p className={`text-xs font-bold ${ACCENT_LABEL[f.accent]}`}>
-                                  {f.label}
-                                </p>
-                                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                                  {f.description}
-                                </p>
-                              </div>
-                              {saved > 0 && (
-                                <span className="shrink-0 rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-900/80 dark:text-slate-300">
-                                  Saved: {saved}
-                                </span>
-                              )}
-                            </div>
+                            {label}
+                          </button>
+                        ))}
+                      </div>
 
-                            <div className="mt-2.5 flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                aria-label={`Decrease ${f.label}`}
-                                onClick={() => bumpCount(f.key, -1)}
-                                disabled={Number(val || 0) <= 0}
-                                className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                      <div className="flex flex-wrap items-center gap-2">
+                        <div className="relative flex-1 sm:w-44 sm:flex-none">
+                          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                          <input
+                            type="search"
+                            value={studentQuery}
+                            onChange={e => setStudentQuery(e.target.value)}
+                            placeholder="Search student…"
+                            className="w-full rounded-lg border border-slate-200 bg-white py-1 pl-8 pr-2 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={markVisibleClean}
+                          className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200"
+                        >
+                          <CheckSquare className="h-3.5 w-3.5" />
+                          Mark remaining clean
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Table */}
+                    <div className="max-h-[420px] overflow-auto">
+                      <table className="w-full border-collapse text-left text-xs">
+                        <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-100 text-[11px] font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+                          <tr>
+                            <th className="w-9 px-2.5 py-2 text-center">Chk</th>
+                            <th className="w-10 px-2 py-2 text-center">Sr.#</th>
+                            <th className="min-w-[140px] px-2.5 py-2">Students&apos; Name</th>
+                            <th className="w-20 px-1.5 py-2 text-center">Unchecked</th>
+                            <th className="w-20 px-1.5 py-2 text-center">No correction</th>
+                            <th className="w-20 px-1.5 py-2 text-center">Poor checking</th>
+                            <th className="w-24 px-1.5 py-2 text-center">
+                              Wrong answer by teacher
+                            </th>
+                            <th className="min-w-[130px] px-2.5 py-2">Remarks</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                          {filteredStudentRows.map(row => {
+                            const hasIssue =
+                              Number(row.unchecked_count || 0) > 0 ||
+                              Number(row.no_correction_count || 0) > 0 ||
+                              Number(row.poor_checking_count || 0) > 0 ||
+                              Number(row.wrong_answer_count || 0) > 0;
+                            return (
+                              <tr
+                                key={row.student_key}
+                                className={
+                                  row.is_checked
+                                    ? hasIssue
+                                      ? 'bg-amber-50/40 dark:bg-amber-950/10'
+                                      : 'bg-emerald-50/35 dark:bg-emerald-950/10'
+                                    : 'hover:bg-slate-50/70 dark:hover:bg-slate-900/40'
+                                }
                               >
-                                <Minus className="h-3.5 w-3.5" />
-                              </button>
-                              <input
-                                type="number"
-                                min="0"
-                                aria-label={f.label}
-                                value={val}
-                                onChange={e => setExactCount(f.key, e.target.value)}
-                                className="h-8 w-full rounded-lg border border-slate-200 bg-white px-2 text-center text-sm font-bold text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-                              />
-                              <button
-                                type="button"
-                                aria-label={`Increase ${f.label} by 1`}
-                                onClick={() => bumpCount(f.key, 1)}
-                                className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                                <td className="px-2.5 py-1.5 text-center">
+                                  <input
+                                    type="checkbox"
+                                    aria-label={`Mark ${row.student_name} checked`}
+                                    checked={row.is_checked}
+                                    onChange={() => toggleStudentChecked(row.student_key)}
+                                    className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                  />
+                                </td>
+                                <td className="px-2 py-1.5 text-center font-semibold text-slate-500">
+                                  {row.roll_order}
+                                </td>
+                                <td className="px-2.5 py-1.5">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="font-semibold text-slate-800 dark:text-slate-100">
+                                      {row.student_name}
+                                    </span>
+                                    {row.saved && (
+                                      <span className="rounded bg-indigo-100 px-1 py-0.5 text-[9px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                                        Saved
+                                      </span>
+                                    )}
+                                  </div>
+                                </td>
+                                {FORM_METRIC_FIELDS.map(metric => {
+                                  const val = Number(row[metric.key] || 0);
+                                  return (
+                                    <td key={metric.key} className="px-1 py-1.5 text-center">
+                                      <input
+                                        type="number"
+                                        min="0"
+                                        aria-label={`${row.student_name} ${metric.label}`}
+                                        value={val === 0 ? '' : val}
+                                        placeholder="0"
+                                        onChange={e =>
+                                          setStudentMetric(
+                                            row.student_key,
+                                            metric.key,
+                                            e.target.value
+                                          )
+                                        }
+                                        className={`h-7 w-14 rounded border px-1.5 text-center text-xs font-bold outline-none focus:border-indigo-500 ${
+                                          val > 0
+                                            ? 'border-amber-300 bg-white text-amber-900 dark:border-amber-700 dark:bg-slate-900 dark:text-amber-200'
+                                            : 'border-slate-200 bg-white/80 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+                                        }`}
+                                      />
+                                    </td>
+                                  );
+                                })}
+                                <td className="px-2 py-1.5">
+                                  <input
+                                    type="text"
+                                    aria-label={`${row.student_name} remarks`}
+                                    value={row.remarks}
+                                    placeholder="Optional note…"
+                                    onChange={e =>
+                                      setStudentRemarks(row.student_key, e.target.value)
+                                    }
+                                    className="h-7 w-full min-w-[110px] rounded border border-slate-200 bg-white px-2 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+                                  />
+                                </td>
+                              </tr>
+                            );
+                          })}
+                          {filteredStudentRows.length === 0 && (
+                            <tr>
+                              <td
+                                colSpan={8}
+                                className="px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400"
                               >
-                                <Plus className="h-3.5 w-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                aria-label={`Increase ${f.label} by 5`}
-                                onClick={() => bumpCount(f.key, 5)}
-                                className="flex h-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white px-2 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                              >
-                                +5
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
+                                {studentRows.length === 0
+                                  ? 'No active students found in this class. Add a student below to begin.'
+                                  : 'No students match this filter.'}
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                        <tfoot className="sticky bottom-0 border-t-2 border-slate-300 bg-slate-100 text-xs font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                          <tr>
+                            <td colSpan={3} className="px-3 py-2">
+                              Total ({rowSummary.checkedCount} checked)
+                            </td>
+                            <td className="px-1.5 py-2 text-center">
+                              {rowSummary.unchecked_count}
+                            </td>
+                            <td className="px-1.5 py-2 text-center">
+                              {rowSummary.no_correction_count}
+                            </td>
+                            <td className="px-1.5 py-2 text-center">
+                              {rowSummary.poor_checking_count}
+                            </td>
+                            <td className="px-1.5 py-2 text-center">
+                              {rowSummary.wrong_answer_count}
+                            </td>
+                            <td className="px-2.5 py-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                              {rowSummary.cleanCount} clean
+                            </td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+
+                    {/* Add Unlisted Student Strip */}
+                    <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 bg-slate-50/50 px-3 py-2 dark:border-slate-800 dark:bg-slate-900/30">
+                      <input
+                        type="text"
+                        value={extraName}
+                        onChange={e => setExtraName(e.target.value)}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            addExtraStudent();
+                          }
+                        }}
+                        placeholder="Add unlisted student name (optional)…"
+                        className="min-w-[180px] flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+                      />
+                      <button
+                        type="button"
+                        onClick={addExtraStudent}
+                        disabled={!extraName.trim()}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        Add student
+                      </button>
                     </div>
                   </div>
 
@@ -856,13 +1171,13 @@ export default function RecheckingDutyDrawer({
                     </div>
                   )}
 
-                  {/* Notes */}
+                  {/* Remarks / Corrective Actions */}
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                    Progress note / feedback to checker
+                    Remarks / Corrective Actions (prints on report form)
                     <textarea
                       rows={3}
                       className={`${fieldClass} mt-1.5 font-normal`}
-                      placeholder="e.g. Checked roll #1–15 today; Q3 working missing in 2 notebooks…"
+                      placeholder="e.g. Checker asked to verify page-by-page dates and ensure student corrections are completed…"
                       value={entry.notes}
                       onChange={e => {
                         setFormError(null);
@@ -871,18 +1186,6 @@ export default function RecheckingDutyDrawer({
                       }}
                     />
                   </label>
-
-                  {/* Incomplete Bundle Hint */}
-                  {effectiveTarget > 0 && projectedTotal < effectiveTarget && (
-                    <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-                      <span>
-                        <b>{projectedTotal}</b> of <b>{effectiveTarget}</b> items counted so far.
-                        Use <b>Save partial progress</b> if you plan to finish the rest on another
-                        day.
-                      </span>
-                    </div>
-                  )}
 
                   {/* Action Panel */}
                   <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-900/60">
@@ -915,13 +1218,18 @@ export default function RecheckingDutyDrawer({
                       <Save className="h-4 w-4" />
                       {isBusy
                         ? 'Saving progress…'
-                        : `Save partial progress${currentBatchCount > 0 ? ` (+${currentBatchCount} items)` : ''}`}
+                        : `Save partial progress${
+                            rowSummary.unsavedCheckedCount > 0
+                              ? ` (+${rowSummary.unsavedCheckedCount} student${rowSummary.unsavedCheckedCount === 1 ? '' : 's'})`
+                              : ''
+                          }`}
                     </button>
 
                     <div className="flex items-center gap-2 pt-1">
                       <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                        Or finish this round ({projectedTotal} total)
+                        Or finish this round ({rowSummary.checkedCount} student
+                        {rowSummary.checkedCount === 1 ? '' : 's'})
                       </span>
                       <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
                     </div>
@@ -978,7 +1286,7 @@ export default function RecheckingDutyDrawer({
                     {action.kind === 'waiting_handover'
                       ? 'You will be notified as soon as checking is marked complete and handed over.'
                       : progress.loggedItems > 0
-                        ? `Rechecking is in progress (${progress.loggedItems}${duty.total_items ? ` / ${duty.total_items}` : ''} items logged so far). Check the Daily timeline tab to see updates.`
+                        ? `Rechecking is in progress (${progress.loggedItems} students checked so far). Check the Daily timeline tab to see updates.`
                         : 'No rechecking progress has been logged yet.'}
                   </p>
                 </div>
@@ -988,12 +1296,24 @@ export default function RecheckingDutyDrawer({
               {duty.status === 'completed' && (
                 <div className="space-y-4">
                   <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/30">
-                    <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-200">
-                      <FileCheck2 className="h-5 w-5" />
-                      <h3 className="font-bold">Rechecking completed</h3>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-200">
+                        <FileCheck2 className="h-5 w-5" />
+                        <h3 className="font-bold">Work Books Rechecking Report · Completed</h3>
+                      </div>
+                      {onDownloadForm && (
+                        <button
+                          type="button"
+                          onClick={() => onDownloadForm(duty)}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          Download exact form PDF
+                        </button>
+                      )}
                     </div>
                     <p className="mt-1 text-xs text-emerald-700/90 dark:text-emerald-300/90">
-                      {completedTotal} total items reviewed
+                      {completedFormTotals.students} students checked
                       {latestReview?.syllabus_week
                         ? ` · Syllabus covered through Week ${latestReview.syllabus_week}`
                         : ''}
@@ -1002,17 +1322,22 @@ export default function RecheckingDutyDrawer({
                         : ''}
                     </p>
 
-                    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
-                      {QUALITY_FIELDS.map(f => (
+                    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {[
+                        ['Unchecked', completedFormTotals.unchecked],
+                        ['No correction', completedFormTotals.noCorrection],
+                        ['Poor checking', completedFormTotals.poorChecking],
+                        ['Wrong answer', completedFormTotals.wrongAnswer],
+                      ].map(([label, val]) => (
                         <div
-                          key={f.key}
+                          key={label}
                           className="rounded-xl bg-white/90 p-2.5 text-center shadow-sm dark:bg-slate-900/80"
                         >
                           <p className="text-lg font-extrabold text-slate-900 dark:text-white">
-                            {Number(completedCounts[f.key] || 0)}
+                            {val}
                           </p>
                           <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-                            {f.shortLabel}
+                            {label}
                           </p>
                         </div>
                       ))}
@@ -1021,18 +1346,83 @@ export default function RecheckingDutyDrawer({
                     {latestReview?.notes_to_teacher && (
                       <div className="mt-3 rounded-xl bg-white/80 p-3 text-xs text-slate-700 dark:bg-slate-900/70 dark:text-slate-200">
                         <p className="font-bold text-slate-500 dark:text-slate-400">
-                          Notes to checker
+                          Remarks / Corrective Actions
                         </p>
                         <p className="mt-1 whitespace-pre-wrap">{latestReview.notes_to_teacher}</p>
                       </div>
                     )}
                   </div>
+
+                  {savedRoundEntries.length > 0 && (
+                    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+                      <div className="max-h-80 overflow-auto">
+                        <table className="w-full border-collapse text-left text-xs">
+                          <thead className="sticky top-0 border-b border-slate-200 bg-slate-100 text-[11px] font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+                            <tr>
+                              <th className="w-10 px-2.5 py-2 text-center">Sr.#</th>
+                              <th className="px-2.5 py-2">Students&apos; Name</th>
+                              <th className="px-2 py-2 text-center">Unchecked</th>
+                              <th className="px-2 py-2 text-center">No corr.</th>
+                              <th className="px-2 py-2 text-center">Poor chk.</th>
+                              <th className="px-2 py-2 text-center">Wrong ans.</th>
+                              <th className="px-2.5 py-2">Remarks</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                            {savedRoundEntries.map((row, idx) => (
+                              <tr key={row.id || row.student_key}>
+                                <td className="px-2.5 py-1.5 text-center text-slate-500">
+                                  {idx + 1}
+                                </td>
+                                <td className="px-2.5 py-1.5 font-semibold">{row.student_name}</td>
+                                <td className="px-2 py-1.5 text-center">
+                                  {row.unchecked_count || ''}
+                                </td>
+                                <td className="px-2 py-1.5 text-center">
+                                  {row.no_correction_count || ''}
+                                </td>
+                                <td className="px-2 py-1.5 text-center">
+                                  {row.poor_checking_count || ''}
+                                </td>
+                                <td className="px-2 py-1.5 text-center">
+                                  {row.wrong_answer_count || ''}
+                                </td>
+                                <td className="px-2.5 py-1.5 text-slate-600 dark:text-slate-300">
+                                  {row.remarks}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                          <tfoot className="border-t-2 border-slate-300 bg-slate-50 font-bold dark:border-slate-700 dark:bg-slate-900">
+                            <tr>
+                              <td colSpan={2} className="px-2.5 py-2">
+                                Total ({savedRoundEntries.length} students)
+                              </td>
+                              <td className="px-2 py-2 text-center">
+                                {completedFormTotals.unchecked}
+                              </td>
+                              <td className="px-2 py-2 text-center">
+                                {completedFormTotals.noCorrection}
+                              </td>
+                              <td className="px-2 py-2 text-center">
+                                {completedFormTotals.poorChecking}
+                              </td>
+                              <td className="px-2 py-2 text-center">
+                                {completedFormTotals.wrongAnswer}
+                              </td>
+                              <td />
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </>
           )}
 
-          {/* Daily Timeline (Always shown in timeline tab, and previewed below action when entries exist) */}
+          {/* Daily Timeline */}
           {(drawerTab === 'timeline' || (drawerTab === 'action' && allDutyLogs.length > 0)) && (
             <section className="space-y-3 border-t border-slate-200 pt-4 dark:border-slate-800">
               <div className="flex items-center justify-between">
@@ -1051,6 +1441,12 @@ export default function RecheckingDutyDrawer({
                   {allDutyLogs.map(log => {
                     const meta = ENTRY_TYPE_META[log.entry_type] || ENTRY_TYPE_META.progress;
                     const count = logItemsCount(log);
+                    const hasFormCols =
+                      Number(log.students_checked_count || 0) > 0 ||
+                      Number(log.unchecked_count || 0) > 0 ||
+                      Number(log.no_correction_count || 0) > 0 ||
+                      Number(log.poor_checking_count || 0) > 0 ||
+                      Number(log.wrong_answer_count || 0) > 0;
                     const canUndo =
                       log.entry_type === 'progress' &&
                       ['awaiting_recheck', 'in_progress'].includes(duty.status) &&
@@ -1114,7 +1510,9 @@ export default function RecheckingDutyDrawer({
                           </span>
                           <span className="text-slate-300 dark:text-slate-700">·</span>
                           <span className="font-bold text-indigo-700 dark:text-indigo-300">
-                            {count > 0 ? `+${count} items` : 'Status update'}
+                            {count > 0
+                              ? `+${count} student${count === 1 ? '' : 's'}`
+                              : 'Status update'}
                           </span>
                           {log.syllabus_week && (
                             <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
@@ -1125,7 +1523,7 @@ export default function RecheckingDutyDrawer({
 
                         {count > 0 && (
                           <div className="mt-2 flex flex-wrap gap-1.5">
-                            {QUALITY_FIELDS.map(f => {
+                            {(hasFormCols ? FORM_METRIC_FIELDS : QUALITY_FIELDS).map(f => {
                               const n = Number(log[f.key] || 0);
                               if (!n) return null;
                               return (
