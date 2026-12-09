@@ -426,45 +426,57 @@ function computeClassBaselineRatings(visits = []) {
 }
 
 function optimisticMark(rating, maxMarks, seed) {
-  // Rating is on a 1..5 scale. Extrapolate with a realistic optimistic bias so
-  // typical classes land around 47-52/55 rather than a flat 55/55.
+  // Rating is on a 1..5 scale. Spread marks realistically with a slight
+  // optimistic lean and per-row randomness so weeks don't saturate at 55/55.
   const u = seededUnit(seed);
-  if (rating >= 4.85) return maxMarks;
-  if (rating >= 4.35) {
-    return u < 0.84 ? maxMarks : Math.max(1, maxMarks - 1);
+  if (rating >= 4.75) {
+    return u < 0.78 ? maxMarks : Math.max(1, maxMarks - 1);
   }
-  if (rating >= 3.8) {
-    return u < 0.72 ? maxMarks : Math.max(1, maxMarks - 1);
+  if (rating >= 4.25) {
+    return u < 0.68 ? maxMarks : Math.max(1, maxMarks - 1);
+  }
+  if (rating >= 3.75) {
+    return u < 0.58 ? maxMarks : Math.max(1, maxMarks - 1);
   }
   if (rating >= 3.0) {
-    if (maxMarks === 3) return u < 0.55 ? 2 : 3;
-    return u < 0.52 ? 2 : 1;
+    if (maxMarks === 3) return u < 0.45 ? 3 : 2;
+    return u < 0.44 ? 2 : 1;
   }
   if (rating >= 2.0) {
-    if (maxMarks === 3) return u < 0.45 ? 2 : 1;
-    return u < 0.25 ? 2 : 1;
+    if (maxMarks === 3) return u < 0.4 ? 2 : 1;
+    return u < 0.22 ? 2 : 1;
   }
-  return u < 0.65 ? 1 : 0;
+  return u < 0.6 ? 1 : 0;
 }
 
-function buildMarksForWeek({ visit, baseline, classId, monthKey, weekIndex }) {
+function buildMarksForWeek({ visit, baseline, classId, monthKey, weekIndex, randomSeed = 0 }) {
   const ratings = visit?.ratings || null;
   const visitOverall =
     visit?.score != null && Number.isFinite(Number(visit.score)) ? Number(visit.score) : null;
-  const marksByKey = {};
-  let weekTotal = 0;
+  const seedPrefix = randomSeed ? `${randomSeed}:` : '';
 
-  // Give each extrapolated week a gentle natural variance around 4.1..4.5
-  const weekVariance = (seededUnit(`${classId}:${monthKey}:w${weekIndex}:var`) - 0.5) * 0.35;
+  // Mostly 42-50 (with cap 45..50), and ~18% of weeks landing in 50-52
+  const capRoll = seededUnit(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:caproll`);
+  const allowHighWeek = capRoll >= 0.82;
+  const weekCap = allowHighWeek
+    ? 50 + (hashSeed(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:cap`) % 3)
+    : 45 + (hashSeed(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:cap`) % 6);
+  const weekVariance =
+    (seededUnit(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:var`) - 0.5) * 0.6;
 
-  for (const row of DAILY_ROUND_FORM_ROWS) {
+  const rowEntries = DAILY_ROUND_FORM_ROWS.map(row => {
+    const rowJitter =
+      (seededUnit(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:${row.key}:jit`) - 0.5) * 0.55;
     let rating = null;
     if (ratings) {
       const vals = row.sources.map(src => numericRating(ratings[src])).filter(v => v !== null);
       if (vals.length) {
-        rating = Math.min(5, vals.reduce((a, b) => a + b, 0) / vals.length + 0.3);
+        rating = Math.max(
+          1,
+          Math.min(5, vals.reduce((a, b) => a + b, 0) / vals.length + 0.1 + rowJitter)
+        );
       } else if (visitOverall !== null) {
-        rating = Math.min(5, visitOverall + 0.35);
+        rating = Math.max(1, Math.min(5, visitOverall + 0.1 + rowJitter));
       }
     }
     if (rating === null) {
@@ -473,24 +485,80 @@ function buildMarksForWeek({ visit, baseline, classId, monthKey, weekIndex }) {
         .filter(v => typeof v === 'number' && Number.isFinite(v));
       const base = baseVals.length
         ? baseVals.reduce((a, b) => a + b, 0) / baseVals.length
-        : (baseline.overall ?? 4.05);
-      // Extrapolate on the optimistic side without capping everything to max
-      rating = Math.max(3.4, Math.min(4.75, base + 0.35 + weekVariance));
+        : (baseline.overall ?? 3.9);
+      rating = Math.max(2.8, Math.min(4.8, base + 0.1 + weekVariance + rowJitter));
     }
 
     const mark = optimisticMark(
       rating,
       row.maxMarks,
-      `${classId}:${monthKey}:w${weekIndex}:${row.key}`
+      `${seedPrefix}${classId}:${monthKey}:w${weekIndex}:${row.key}`
     );
-    marksByKey[row.key] = mark;
-    weekTotal += mark;
+    const tie = seededUnit(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:${row.key}:ord`);
+    return { row, rating, mark, tie };
+  });
+
+  let weekTotal = rowEntries.reduce((sum, entry) => sum + entry.mark, 0);
+
+  // Enforce the per-week ceiling (45-50 mostly, 50-52 occasionally)
+  if (weekTotal > weekCap) {
+    const trimOrder = [...rowEntries].sort((a, b) => a.rating - b.rating || a.tie - b.tie);
+    let safety = 0;
+    while (weekTotal > weekCap && safety < 100) {
+      let changed = false;
+      for (const entry of trimOrder) {
+        if (weekTotal <= weekCap) break;
+        const minAllowed = entry.rating >= 2.2 ? 1 : 0;
+        if (entry.mark > minAllowed) {
+          entry.mark -= 1;
+          weekTotal -= 1;
+          changed = true;
+        }
+      }
+      if (!changed) break;
+      safety += 1;
+    }
+  }
+
+  // Keep healthy/extrapolated sheets mostly in 42-50, with occasional 50-52 standout weeks
+  const avgEffectiveRating =
+    rowEntries.reduce((sum, entry) => sum + entry.rating, 0) / rowEntries.length;
+  const optimisticFloor = Math.min(
+    weekCap,
+    allowHighWeek && avgEffectiveRating >= 3.4
+      ? 50 + (hashSeed(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:flr`) % (weekCap - 49))
+      : avgEffectiveRating >= 3.2
+        ? 42 + (hashSeed(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:flr`) % 5)
+        : 39 + (hashSeed(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:flr`) % 4)
+  );
+
+  if (weekTotal < optimisticFloor) {
+    const boostOrder = [...rowEntries].sort((a, b) => b.rating - a.rating || a.tie - b.tie);
+    let safety = 0;
+    while (weekTotal < optimisticFloor && safety < 100) {
+      let changed = false;
+      for (const entry of boostOrder) {
+        if (weekTotal >= optimisticFloor) break;
+        if (entry.mark < entry.row.maxMarks) {
+          entry.mark += 1;
+          weekTotal += 1;
+          changed = true;
+        }
+      }
+      if (!changed) break;
+      safety += 1;
+    }
+  }
+
+  const marksByKey = {};
+  for (const entry of rowEntries) {
+    marksByKey[entry.row.key] = entry.mark;
   }
 
   const modelLecture =
-    weekTotal >= 47
-      ? seededUnit(`${classId}:${monthKey}:w${weekIndex}:model`) < 0.8
-      : seededUnit(`${classId}:${monthKey}:w${weekIndex}:model`) < 0.45;
+    weekTotal >= 46
+      ? seededUnit(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:model`) < 0.72
+      : seededUnit(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:model`) < 0.42;
 
   return { marksByKey, weekTotal, modelLecture };
 }
@@ -504,6 +572,7 @@ function pickSubjectForWeek({
   visitDate,
   monthKey,
   weekIndex,
+  randomSeed = 0,
 }) {
   if (visit?.subject && !isExcludedSubject(visit.subject)) {
     return String(visit.subject).trim();
@@ -517,7 +586,8 @@ function pickSubjectForWeek({
     .filter(name => assignedSubjects.some(s => s.toLowerCase() === name.toLowerCase()));
 
   const pool = scheduledNames.length ? [...new Set(scheduledNames)] : assignedSubjects;
-  const offset = hashSeed(`${classId}:${monthKey}`) % pool.length;
+  const seedPrefix = randomSeed ? `${randomSeed}:` : '';
+  const offset = hashSeed(`${seedPrefix}${classId}:${monthKey}`) % pool.length;
   return pool[(offset + weekIndex) % pool.length];
 }
 
@@ -555,10 +625,12 @@ export function buildAdminDailyRoundSheets({
   session,
   observerName = '',
   defaultSection = '',
+  randomSeed = 0,
 }) {
   const monthPlans = getMonthWeekPlan(startDate, endDate);
   if (!monthPlans.length || !classes.length) return [];
 
+  const seedPrefix = randomSeed ? `${randomSeed}:` : '';
   const resolvedSession = session || defaultAcademicSession(endDate);
   const subjectsById = new Map(
     (subjectsCatalog || []).map(item => [String(item.id), String(item.name || '').trim()])
@@ -606,7 +678,7 @@ export function buildAdminDailyRoundSheets({
           : pickWorkingDate(
               slot.effStart,
               slot.effEnd,
-              `${cid}:${monthPlan.monthKey}:w${slot.weekIndex}`
+              `${seedPrefix}${cid}:${monthPlan.monthKey}:w${slot.weekIndex}`
             );
 
         const subject = pickSubjectForWeek({
@@ -618,6 +690,7 @@ export function buildAdminDailyRoundSheets({
           visitDate,
           monthKey: monthPlan.monthKey,
           weekIndex: slot.weekIndex,
+          randomSeed,
         });
 
         const { marksByKey, weekTotal, modelLecture } = buildMarksForWeek({
@@ -626,6 +699,7 @@ export function buildAdminDailyRoundSheets({
           classId: cid,
           monthKey: monthPlan.monthKey,
           weekIndex: slot.weekIndex,
+          randomSeed,
         });
 
         return {

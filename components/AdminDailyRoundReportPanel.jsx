@@ -24,6 +24,7 @@ import {
   ClipboardCheck,
   Download,
   Loader2,
+  Shuffle,
   Sparkles,
 } from 'lucide-react';
 
@@ -97,11 +98,16 @@ export default function AdminDailyRoundReportPanel() {
   });
   const [edits, setEdits] = useState({});
   const [expandedId, setExpandedId] = useState(null);
+  const [randomSeed, setRandomSeed] = useState(1);
   const [loadingVisits, setLoadingVisits] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState('');
 
   const isAdmin = role === 'admin' || role === 'superadmin';
+
+  useEffect(() => {
+    setRandomSeed(Math.floor(Math.random() * 1_000_000_000) + 1);
+  }, []);
 
   useEffect(() => {
     if (access?.name && !filters.observerName) {
@@ -209,6 +215,7 @@ export default function AdminDailyRoundReportPanel() {
       session: filters.session,
       observerName: filters.observerName,
       defaultSection: filters.defaultSection,
+      randomSeed,
     });
   }, [
     invalidRange,
@@ -220,6 +227,7 @@ export default function AdminDailyRoundReportPanel() {
     filters.observerName,
     filters.defaultSection,
     rangeVisits,
+    randomSeed,
   ]);
 
   const sheets = useMemo(
@@ -351,6 +359,18 @@ export default function AdminDailyRoundReportPanel() {
             >
               Daily Rounds Log
             </Link>
+            <button
+              type="button"
+              disabled={loadingVisits || !sheets.length}
+              onClick={() => {
+                setEdits({});
+                setRandomSeed(Math.floor(Math.random() * 1_000_000_000) + 1);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-semibold hover:bg-muted disabled:opacity-50"
+            >
+              <Shuffle className="h-3.5 w-3.5" />
+              Randomize
+            </button>
             <button
               type="button"
               disabled={exporting || loadingVisits || !sheets.length}

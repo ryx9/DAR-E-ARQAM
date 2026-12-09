@@ -139,8 +139,8 @@ test('buildAdminDailyRoundSheets covers all classes, extrapolates optimistically
   assert.ok(['Mathematics', 'English'].includes(s1.weeks[1].subject));
   assert.equal(s1.weeks[2], null);
   assert.equal(s1.weeks[3], null);
-  assert.ok(s1.weeks[0].weekTotal >= 44 && s1.weeks[0].weekTotal <= 55);
-  assert.ok(s1.weeks[1].weekTotal >= 44 && s1.weeks[1].weekTotal <= 55);
+  assert.ok(s1.weeks[0].weekTotal >= 42 && s1.weeks[0].weekTotal <= 52);
+  assert.ok(s1.weeks[1].weekTotal >= 42 && s1.weeks[1].weekTotal <= 52);
 
   // Class 2: both weeks extrapolated, never SVT
   const s2 = sheets[1];
@@ -156,6 +156,45 @@ test('buildAdminDailyRoundSheets covers all classes, extrapolates optimistically
   edited.weeks[0].marksByKey.greetings = 0;
   const recalc = recalculateSheetTotals(edited);
   assert.equal(recalc.weeks[0].weekTotal, s1.weeks[0].weekTotal - s1.weeks[0].marksByKey.greetings);
+});
+
+test('weekly scores stay mostly in 42-50, occasionally 50-52, never above 52, and vary with randomSeed', () => {
+  const classes = Array.from({ length: 15 }, (_, idx) => ({
+    id: idx + 1,
+    name: `Class ${idx + 1}`,
+  }));
+  const sheetsA = buildAdminDailyRoundSheets({
+    classes,
+    startDate: '2026-11-01',
+    endDate: '2026-11-30',
+    randomSeed: 101,
+  });
+  const sheetsB = buildAdminDailyRoundSheets({
+    classes,
+    startDate: '2026-11-01',
+    endDate: '2026-11-30',
+    randomSeed: 202,
+  });
+
+  const totalsA = sheetsA.flatMap(s => s.weeks.filter(Boolean).map(w => w.weekTotal));
+  const totalsB = sheetsB.flatMap(s => s.weeks.filter(Boolean).map(w => w.weekTotal));
+
+  assert.equal(totalsA.length, 60);
+  for (const total of [...totalsA, ...totalsB]) {
+    assert.ok(total >= 42 && total <= 52, `Expected total in 42..52, got ${total}`);
+  }
+
+  const inCoreRange = totalsA.filter(t => t >= 42 && t <= 50).length;
+  const inHighRange = totalsA.filter(t => t > 50 && t <= 52).length;
+  assert.ok(
+    inCoreRange > inHighRange,
+    `Expected mostly 42-50, got ${inCoreRange} vs ${inHighRange}`
+  );
+  assert.ok(
+    totalsA.some(t => t >= 50),
+    'Expected at least occasional 50-52 totals'
+  );
+  assert.notDeepEqual(totalsA, totalsB);
 });
 
 test('splitClassAndSection and defaultAcademicSession handle common formats', () => {
