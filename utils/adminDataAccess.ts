@@ -168,6 +168,11 @@ export const ADMIN_MODULES = [
         routes: ['/reports'],
       },
       {
+        key: 'academics.admin-reports',
+        label: 'Admin academic reports',
+        routes: ['/admin/academic-reports'],
+      },
+      {
         key: 'academics.attendance',
         label: 'Class attendance',
         routes: ['/attendance-record/:id'],

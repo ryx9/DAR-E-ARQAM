@@ -103,3 +103,21 @@ test('configured administration page denials reject their exact routes', () => {
   assert.equal(adminCanOpen('/admin/complaint', access), false);
   assert.equal(adminCanOpen('/admin/datesheet-builder', access), false);
 });
+
+test('admin academic reports page respects academics module and page permissions', () => {
+  assert.equal(adminCanOpen('/admin/academic-reports', adminAccess), true);
+  assert.equal(
+    adminCanOpen('/admin/academic-reports', {
+      ...adminAccess,
+      admin_academics_access: false,
+    }),
+    false
+  );
+  assert.equal(
+    adminCanOpen('/admin/academic-reports', {
+      ...adminAccess,
+      admin_page_access: { 'academics.admin-reports': false },
+    }),
+    false
+  );
+});

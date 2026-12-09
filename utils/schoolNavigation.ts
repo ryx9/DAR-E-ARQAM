@@ -110,6 +110,7 @@ const studentRecords: Section = {
 };
 const operations: SchoolLink[] = [
   { href: '/admin/datesheet-builder', label: 'Datesheet builder', icon: CalendarDays, hue: 210 },
+  { href: '/admin/academic-reports', label: 'Admin academic reports', icon: BarChart2, hue: 250 },
   { href: '/admin/complaint', label: 'Manage complaints', icon: MessageSquareWarning, hue: 347 },
   { href: '/admin/advances', label: 'Staff advances', icon: Banknote, hue: 275 },
 ];
@@ -208,6 +209,7 @@ export function drawerSchoolNavigation(access: SchoolAccess | null): Section[] {
         '/marks',
         '/admin/datesheet-builder',
         '/reports',
+        '/admin/academic-reports',
         '/activities',
       ],
     },

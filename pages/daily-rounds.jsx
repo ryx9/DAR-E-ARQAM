@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import Head from 'next/head';
+import Link from 'next/link';
 import Navbar from '../components/Navbar';
 import DailyRoundEditor from '../components/DailyRoundEditor';
 import { getClassAccess } from '../utils/classAccess';
@@ -340,16 +341,21 @@ export default function DailyRounds() {
               </p>
             </div>
             {canEdit && panelMode !== 'editor' && (
-              <button
-                className={primary}
-                onClick={() => {
-                  setNotice('');
-                  setSelectedVisit(null);
-                  setPanelMode('editor');
-                }}
-              >
-                Record visit
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link href="/admin/academic-reports" className={secondary}>
+                  HR Daily Round Report
+                </Link>
+                <button
+                  className={primary}
+                  onClick={() => {
+                    setNotice('');
+                    setSelectedVisit(null);
+                    setPanelMode('editor');
+                  }}
+                >
+                  Record visit
+                </button>
+              </div>
             )}
           </header>
           {error && (
