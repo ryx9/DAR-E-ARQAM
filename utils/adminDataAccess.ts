@@ -16,7 +16,11 @@ export type SchoolAccess = {
 export const STUDENT_REPORT_DETAILS_ACCESS = 'students.report-contact-fee';
 
 export function canSeeStudentReportDetails(access: SchoolAccess | null) {
-  return Boolean(access) && (access?.role !== 'admin' || access.admin_page_access?.[STUDENT_REPORT_DETAILS_ACCESS] !== false);
+  return (
+    Boolean(access) &&
+    (access?.role !== 'admin' ||
+      access.admin_page_access?.[STUDENT_REPORT_DETAILS_ACCESS] !== false)
+  );
 }
 
 export const ADMIN_MODULES = [
@@ -165,12 +169,7 @@ export const ADMIN_MODULES = [
       {
         key: 'academics.reports',
         label: 'Academic reports',
-        routes: ['/reports'],
-      },
-      {
-        key: 'academics.admin-reports',
-        label: 'Admin academic reports',
-        routes: ['/admin/academic-reports'],
+        routes: ['/reports', '/admin/academic-reports'],
       },
       {
         key: 'academics.attendance',
@@ -324,7 +323,10 @@ const matchesRoute = (pathname: string, route: string) => {
 };
 
 const routeSpecificity = (route: string) =>
-  route.split('/').filter(Boolean).reduce((score, segment) => score + (segment.startsWith(':') ? 1 : 2), 0);
+  route
+    .split('/')
+    .filter(Boolean)
+    .reduce((score, segment) => score + (segment.startsWith(':') ? 1 : 2), 0);
 
 function moduleEnabled(moduleKey: AdminModuleKey, access: SchoolAccess) {
   const definition = ADMIN_MODULES.find(candidate => candidate.key === moduleKey);
@@ -340,9 +342,7 @@ export function adminCanOpen(pathname: string, access: SchoolAccess | null) {
         .filter(route => matchesRoute(pathname, route))
         .map(route => ({ ...candidate, route }))
     )
-    .sort(
-      (a, b) => routeSpecificity(b.route) - routeSpecificity(a.route)
-    )[0];
+    .sort((a, b) => routeSpecificity(b.route) - routeSpecificity(a.route))[0];
   if (!page) return !pathname.startsWith('/admin/');
 
   const pageAccess = access.admin_page_access?.[page.key] !== false;

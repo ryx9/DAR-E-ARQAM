@@ -68,7 +68,9 @@ import {
   ArrowUpDown,
   Copy,
   Loader2,
+  ClipboardCheck,
 } from 'lucide-react';
+import AdminDailyRoundReportPanel from '../../components/AdminDailyRoundReportPanel';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared helpers & design tokens (light + dark)
@@ -2894,12 +2896,20 @@ const TABS = [
   { id: 'sheet', label: 'Grade Sheet', icon: School, needsData: true },
   { id: 'student', label: 'Students', icon: Users, needsData: true },
   { id: 'compare', label: 'Compare', icon: Layers, needsData: false },
+  {
+    id: 'daily-rounds',
+    label: 'Daily Rounds',
+    icon: ClipboardCheck,
+    needsData: false,
+    adminOnly: true,
+  },
 ];
 
 export default function ResultCenterPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [tab, setTab] = useState('overview');
+  const [isAdmin, setIsAdmin] = useState(false);
   const [classes, setClasses] = useState([]);
   const [datesheets, setDatesheets] = useState([]);
   const [datesheetId, setDatesheetId] = useState('');
@@ -2913,6 +2923,8 @@ export default function ResultCenterPage() {
   const [data, setData] = useState(null);
   const [studentId, setStudentId] = useState(null);
 
+  const visibleTabs = useMemo(() => TABS.filter(t => !t.adminOnly || isAdmin), [isAdmin]);
+
   // restore saved filters + tab from URL
   useEffect(() => {
     try {
@@ -2925,6 +2937,7 @@ export default function ResultCenterPage() {
     }
     const loadClasses = async () => {
       const access = await getClassAccess();
+      setIsAdmin(['admin', 'superadmin'].includes(access.role || ''));
       if (access.role === 'teacher' && !access.classIds?.length) {
         setClasses([]);
         setClassId('');
@@ -2971,8 +2984,10 @@ export default function ResultCenterPage() {
     loadClasses();
   }, []);
   useEffect(() => {
-    if (router.isReady && TABS.some(t => t.id === router.query.tab)) setTab(router.query.tab);
-  }, [router.isReady, router.query.tab]);
+    if (router.isReady && visibleTabs.some(t => t.id === router.query.tab)) {
+      setTab(router.query.tab);
+    }
+  }, [router.isReady, router.query.tab, visibleTabs]);
   useEffect(() => {
     try {
       localStorage.setItem('reports:filters', JSON.stringify({ classId, start, end }));
@@ -3231,7 +3246,7 @@ export default function ResultCenterPage() {
     changeTab('student');
   };
 
-  const active = TABS.find(t => t.id === tab);
+  const active = visibleTabs.find(t => t.id === tab) || visibleTabs[0];
   const hasData = data && !data.empty && data.classStats.testedCount > 0;
 
   return (
@@ -3258,163 +3273,10 @@ export default function ResultCenterPage() {
             </p>
           </header>
 
-          {/* Filter bar */}
-          <section className={cx(CARD, 'mb-6 p-5')}>
-            <div className="mb-4 rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 dark:border-indigo-500/20 dark:bg-indigo-500/5">
-              <label className={cx(LABEL, 'text-indigo-700 dark:text-indigo-300')}>
-                Assessment source
-              </label>
-              <div className="mt-1.5 flex flex-col gap-2 sm:flex-row sm:items-center">
-                <select
-                  value={datesheetId}
-                  onChange={e => applyDatesheet(e.target.value)}
-                  className="h-10 flex-1 rounded-lg border border-indigo-200 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500 dark:border-indigo-500/30 dark:bg-slate-950 dark:text-slate-100"
-                >
-                  <option value="">Manual date range / standalone tests</option>
-                  {datesheets.map(batch => (
-                    <option key={batch.id} value={batch.id}>
-                      {batch.title}
-                      {batch.is_active ? ' · published' : ' · draft'} · {batch.exam_start_date} to{' '}
-                      {batch.exam_end_date}
-                    </option>
-                  ))}
-                </select>
-                {datesheetId && (
-                  <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
-                    Dates and class loaded from the saved datesheet.
-                  </span>
-                )}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_auto]">
-              <div className="space-y-1.5">
-                <label className={LABEL}>Class</label>
-                <Select onValueChange={setClassId} value={classId}>
-                  <SelectTrigger className={FIELD}>
-                    <SelectValue placeholder="Select class" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {classes
-                      .filter(
-                        c =>
-                          !selectedDatesheet ||
-                          selectedDatesheet.datesheet_batch_classes.some(
-                            row => String(row.class_id) === String(c.id)
-                          )
-                      )
-                      .map(c => (
-                        <SelectItem key={c.id} value={String(c.id)}>
-                          {c.name}
-                        </SelectItem>
-                      ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <label className={cx(LABEL, 'flex items-center gap-1')}>
-                  <Calendar className="h-3 w-3" />
-                  From
-                </label>
-                <Input
-                  type="date"
-                  value={start}
-                  disabled={!!selectedDatesheet}
-                  onChange={e => setStart(e.target.value)}
-                  className={FIELD}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className={cx(LABEL, 'flex items-center gap-1')}>
-                  <Calendar className="h-3 w-3" />
-                  To
-                </label>
-                <Input
-                  type="date"
-                  value={end}
-                  disabled={!!selectedDatesheet}
-                  onChange={e => setEnd(e.target.value)}
-                  className={FIELD}
-                />
-              </div>
-              <div className="flex items-end">
-                <Button
-                  onClick={run}
-                  disabled={!canRun}
-                  className={cx(BTN_PRIMARY, 'w-full px-6 lg:w-auto')}
-                >
-                  {loading ? (
-                    <>
-                      <Spinner className="mr-2" />
-                      Loading…
-                    </>
-                  ) : (
-                    <>
-                      <Search className="mr-2 h-4 w-4" />
-                      Generate
-                    </>
-                  )}
-                </Button>
-              </div>
-            </div>
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="text-xs text-muted-foreground">Quick range:</span>
-              {!selectedDatesheet &&
-                PRESETS.map(p => (
-                  <button
-                    key={p.id}
-                    onClick={() => applyPreset(p)}
-                    className="rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted-foreground transition hover:border-indigo-500 hover:text-indigo-600 dark:hover:border-indigo-400 dark:hover:text-indigo-300"
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              <label className="ml-auto flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
-                <input
-                  type="checkbox"
-                  checked={sepAttn}
-                  onChange={e => setSepAttn(e.target.checked)}
-                  className="h-3.5 w-3.5 accent-indigo-600"
-                />
-                Separate attendance range
-              </label>
-            </div>
-            {sepAttn && (
-              <div className="mt-3 grid gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 sm:grid-cols-2 dark:border-emerald-500/20 dark:bg-emerald-500/5">
-                <div>
-                  <label className={cx(LABEL, 'text-emerald-700 dark:text-emerald-400')}>
-                    Attendance from
-                  </label>
-                  <Input
-                    type="date"
-                    value={aStart}
-                    onChange={e => setAStart(e.target.value)}
-                    className={cx(FIELD, 'mt-1')}
-                  />
-                </div>
-                <div>
-                  <label className={cx(LABEL, 'text-emerald-700 dark:text-emerald-400')}>
-                    Attendance to
-                  </label>
-                  <Input
-                    type="date"
-                    value={aEnd}
-                    onChange={e => setAEnd(e.target.value)}
-                    className={cx(FIELD, 'mt-1')}
-                  />
-                </div>
-              </div>
-            )}
-            {invalidRange && (
-              <p className="mt-3 text-sm font-medium text-rose-600 dark:text-rose-400">
-                “From” date must be before “To” date.
-              </p>
-            )}
-          </section>
-
           {/* Tabs */}
           <nav className="sticky top-20 z-30 -mx-1 mb-6 overflow-x-auto px-1 py-2">
             <div className="inline-flex gap-1 rounded-2xl border border-slate-200 bg-card/90 p-1 shadow-sm backdrop-blur-xl">
-              {TABS.map(t => {
+              {visibleTabs.map(t => {
                 const Icon = t.icon;
                 const on = tab === t.id;
                 return (
@@ -3436,8 +3298,165 @@ export default function ResultCenterPage() {
             </div>
           </nav>
 
+          {/* Filter bar */}
+          {tab !== 'daily-rounds' && (
+            <section className={cx(CARD, 'mb-6 p-5')}>
+              <div className="mb-4 rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 dark:border-indigo-500/20 dark:bg-indigo-500/5">
+                <label className={cx(LABEL, 'text-indigo-700 dark:text-indigo-300')}>
+                  Assessment source
+                </label>
+                <div className="mt-1.5 flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <select
+                    value={datesheetId}
+                    onChange={e => applyDatesheet(e.target.value)}
+                    className="h-10 flex-1 rounded-lg border border-indigo-200 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500 dark:border-indigo-500/30 dark:bg-slate-950 dark:text-slate-100"
+                  >
+                    <option value="">Manual date range / standalone tests</option>
+                    {datesheets.map(batch => (
+                      <option key={batch.id} value={batch.id}>
+                        {batch.title}
+                        {batch.is_active ? ' · published' : ' · draft'} · {batch.exam_start_date} to{' '}
+                        {batch.exam_end_date}
+                      </option>
+                    ))}
+                  </select>
+                  {datesheetId && (
+                    <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                      Dates and class loaded from the saved datesheet.
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_auto]">
+                <div className="space-y-1.5">
+                  <label className={LABEL}>Class</label>
+                  <Select onValueChange={setClassId} value={classId}>
+                    <SelectTrigger className={FIELD}>
+                      <SelectValue placeholder="Select class" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {classes
+                        .filter(
+                          c =>
+                            !selectedDatesheet ||
+                            selectedDatesheet.datesheet_batch_classes.some(
+                              row => String(row.class_id) === String(c.id)
+                            )
+                        )
+                        .map(c => (
+                          <SelectItem key={c.id} value={String(c.id)}>
+                            {c.name}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <label className={cx(LABEL, 'flex items-center gap-1')}>
+                    <Calendar className="h-3 w-3" />
+                    From
+                  </label>
+                  <Input
+                    type="date"
+                    value={start}
+                    disabled={!!selectedDatesheet}
+                    onChange={e => setStart(e.target.value)}
+                    className={FIELD}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className={cx(LABEL, 'flex items-center gap-1')}>
+                    <Calendar className="h-3 w-3" />
+                    To
+                  </label>
+                  <Input
+                    type="date"
+                    value={end}
+                    disabled={!!selectedDatesheet}
+                    onChange={e => setEnd(e.target.value)}
+                    className={FIELD}
+                  />
+                </div>
+                <div className="flex items-end">
+                  <Button
+                    onClick={run}
+                    disabled={!canRun}
+                    className={cx(BTN_PRIMARY, 'w-full px-6 lg:w-auto')}
+                  >
+                    {loading ? (
+                      <>
+                        <Spinner className="mr-2" />
+                        Loading…
+                      </>
+                    ) : (
+                      <>
+                        <Search className="mr-2 h-4 w-4" />
+                        Generate
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="text-xs text-muted-foreground">Quick range:</span>
+                {!selectedDatesheet &&
+                  PRESETS.map(p => (
+                    <button
+                      key={p.id}
+                      onClick={() => applyPreset(p)}
+                      className="rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted-foreground transition hover:border-indigo-500 hover:text-indigo-600 dark:hover:border-indigo-400 dark:hover:text-indigo-300"
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                <label className="ml-auto flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    checked={sepAttn}
+                    onChange={e => setSepAttn(e.target.checked)}
+                    className="h-3.5 w-3.5 accent-indigo-600"
+                  />
+                  Separate attendance range
+                </label>
+              </div>
+              {sepAttn && (
+                <div className="mt-3 grid gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 sm:grid-cols-2 dark:border-emerald-500/20 dark:bg-emerald-500/5">
+                  <div>
+                    <label className={cx(LABEL, 'text-emerald-700 dark:text-emerald-400')}>
+                      Attendance from
+                    </label>
+                    <Input
+                      type="date"
+                      value={aStart}
+                      onChange={e => setAStart(e.target.value)}
+                      className={cx(FIELD, 'mt-1')}
+                    />
+                  </div>
+                  <div>
+                    <label className={cx(LABEL, 'text-emerald-700 dark:text-emerald-400')}>
+                      Attendance to
+                    </label>
+                    <Input
+                      type="date"
+                      value={aEnd}
+                      onChange={e => setAEnd(e.target.value)}
+                      className={cx(FIELD, 'mt-1')}
+                    />
+                  </div>
+                </div>
+              )}
+              {invalidRange && (
+                <p className="mt-3 text-sm font-medium text-rose-600 dark:text-rose-400">
+                  “From” date must be before “To” date.
+                </p>
+              )}
+            </section>
+          )}
+
           {/* Content */}
-          {active.needsData ? (
+          {tab === 'daily-rounds' && isAdmin ? (
+            <AdminDailyRoundReportPanel />
+          ) : active.needsData ? (
             loading ? (
               <SkeletonBlock />
             ) : !data ? (

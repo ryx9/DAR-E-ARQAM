@@ -342,7 +342,7 @@ export default function DailyRounds() {
             </div>
             {canEdit && panelMode !== 'editor' && (
               <div className="flex flex-wrap items-center gap-2">
-                <Link href="/admin/academic-reports" className={secondary}>
+                <Link href="/reports?tab=daily-rounds" className={secondary}>
                   HR Daily Round Report
                 </Link>
                 <button

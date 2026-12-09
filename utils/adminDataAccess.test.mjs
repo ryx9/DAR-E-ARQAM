@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { adminCanOpen, canSeeStudentReportDetails, STUDENT_REPORT_DETAILS_ACCESS } from './adminDataAccess.ts';
+import {
+  adminCanOpen,
+  canSeeStudentReportDetails,
+  STUDENT_REPORT_DETAILS_ACCESS,
+} from './adminDataAccess.ts';
 
 const adminAccess = {
   role: 'admin',
@@ -55,8 +59,17 @@ test('invoice printing and fee reports have independent page permissions', () =>
   };
   assert.equal(adminCanOpen('/admin/report', access), true);
   assert.equal(adminCanOpen('/admin/invoice/print', access), false);
-  assert.equal(adminCanOpen('/admin/invoice/print', { ...access, admin_page_access: { 'fees.invoice-print': true } }), true);
-  assert.equal(adminCanOpen('/admin/invoice/print', { ...access, admin_student_access: false }), false);
+  assert.equal(
+    adminCanOpen('/admin/invoice/print', {
+      ...access,
+      admin_page_access: { 'fees.invoice-print': true },
+    }),
+    true
+  );
+  assert.equal(
+    adminCanOpen('/admin/invoice/print', { ...access, admin_student_access: false }),
+    false
+  );
 });
 
 test('only admins are restricted by admin module permissions', () => {
@@ -104,7 +117,8 @@ test('configured administration page denials reject their exact routes', () => {
   assert.equal(adminCanOpen('/admin/datesheet-builder', access), false);
 });
 
-test('admin academic reports page respects academics module and page permissions', () => {
+test('academic reports routes respect academics module and page permissions', () => {
+  assert.equal(adminCanOpen('/reports', adminAccess), true);
   assert.equal(adminCanOpen('/admin/academic-reports', adminAccess), true);
   assert.equal(
     adminCanOpen('/admin/academic-reports', {
@@ -116,7 +130,7 @@ test('admin academic reports page respects academics module and page permissions
   assert.equal(
     adminCanOpen('/admin/academic-reports', {
       ...adminAccess,
-      admin_page_access: { 'academics.admin-reports': false },
+      admin_page_access: { 'academics.reports': false },
     }),
     false
   );
