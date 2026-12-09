@@ -487,10 +487,18 @@ export default function RecheckingDailyLog({
                         <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
                           {Number(entry.students_checked_count || 0) > 0
                             ? `+${entry.students_checked_count} student${Number(entry.students_checked_count) === 1 ? '' : 's'}`
-                            : entry.items > 0
-                              ? `+${entry.items} items`
-                              : 'Finalized'}
+                            : Number(entry.students_not_present_count || 0) > 0
+                              ? `${entry.students_not_present_count} book${Number(entry.students_not_present_count) === 1 ? '' : 's'} not present`
+                              : entry.items > 0
+                                ? `+${entry.items} items`
+                                : 'Finalized'}
                         </span>
+                        {Number(entry.students_not_present_count || 0) > 0 &&
+                          Number(entry.students_checked_count || 0) > 0 && (
+                            <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[11px] font-semibold text-orange-800 dark:bg-orange-950 dark:text-orange-200">
+                              +{entry.students_not_present_count} not present
+                            </span>
+                          )}
                         {entry.syllabus_week && (
                           <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
                             Through Week {entry.syllabus_week}
@@ -522,14 +530,20 @@ export default function RecheckingDailyLog({
                         </div>
                       )}
 
-                      {entry.items > 0 && (
+                      {(entry.items > 0 || Number(entry.students_not_present_count || 0) > 0) && (
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           {Number(entry.students_checked_count || 0) > 0 ||
+                          Number(entry.students_not_present_count || 0) > 0 ||
                           FORM_METRIC_FIELDS.some(f => Number(entry[f.key] || 0) > 0) ? (
                             <>
                               {Number(entry.satisfactory_count || 0) > 0 && (
                                 <span className="rounded bg-emerald-100/80 px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
                                   Clean: <b>{entry.satisfactory_count}</b>
+                                </span>
+                              )}
+                              {Number(entry.students_not_present_count || 0) > 0 && (
+                                <span className="rounded bg-orange-100/80 px-2 py-0.5 text-[11px] font-medium text-orange-800 dark:bg-orange-950 dark:text-orange-200">
+                                  Not present: <b>{entry.students_not_present_count}</b>
                                 </span>
                               )}
                               {FORM_METRIC_FIELDS.map(f => {

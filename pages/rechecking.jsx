@@ -320,10 +320,20 @@ export default function RecheckingPage() {
       });
       if (error) throw error;
       const studentsLogged = Number(data?.students_checked || 0);
+      const studentsNotPresent = Number(data?.students_not_present || 0);
       const checked = Number(data?.items_checked || 0);
       const description =
-        studentsLogged > 0
-          ? `Saved ${studentsLogged} student${studentsLogged === 1 ? '' : 's'} for ${progressPayload.worked_on}.`
+        studentsLogged > 0 || studentsNotPresent > 0
+          ? `Saved ${[
+              studentsLogged > 0
+                ? `${studentsLogged} checked student${studentsLogged === 1 ? '' : 's'}`
+                : '',
+              studentsNotPresent > 0
+                ? `${studentsNotPresent} book${studentsNotPresent === 1 ? '' : 's'} not present`
+                : '',
+            ]
+              .filter(Boolean)
+              .join(' and ')} for ${progressPayload.worked_on}.`
           : Array.isArray(progressPayload.student_entries)
             ? `Updated student entries for ${progressPayload.worked_on}.`
             : checked > 0
@@ -1023,7 +1033,7 @@ export default function RecheckingPage() {
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {duty.status === 'in_progress'
-                          ? `In progress (${prog.loggedItems}${duty.total_items ? `/${duty.total_items}` : ''} logged)`
+                          ? `In progress (${prog.loggedItems}${duty.total_items ? `/${duty.total_items}` : ''} logged${prog.studentsNotPresent > 0 ? `, ${prog.studentsNotPresent} not present` : ''})`
                           : duty.duty_type === 'routine'
                             ? 'Awaiting recheck'
                             : 'Exam duty'}{' '}

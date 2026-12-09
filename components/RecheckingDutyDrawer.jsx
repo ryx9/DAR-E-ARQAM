@@ -3,6 +3,7 @@ import {
   AlertCircle,
   BookOpen,
   Calendar,
+  Check,
   CheckCircle2,
   CheckSquare,
   Clock,
@@ -15,6 +16,7 @@ import {
   Search,
   Trash2,
   UserCheck,
+  UserX,
   X,
 } from 'lucide-react';
 import {
@@ -30,6 +32,7 @@ import {
   logItemsCount,
   mergeClassStudentRows,
   pktDate,
+  resolveStudentEntryStatus,
   shiftIsoDate,
   summarizeDutyProgress,
   summarizeStudentRows,
@@ -115,9 +118,11 @@ export default function RecheckingDutyDrawer({
       duty.status === 'completed' && latestReview
         ? Number(latestReview.review_round)
         : Number(duty.checking_round || 1);
-    return studentEntries.filter(
-      e => e.duty_id === duty.id && Number(e.review_round) === targetRound && e.is_checked !== false
-    );
+    return studentEntries.filter(e => {
+      if (e.duty_id !== duty.id || Number(e.review_round) !== targetRound) return false;
+      const status = resolveStudentEntryStatus(e);
+      return status === 'checked' || status === 'not_present';
+    });
   }, [duty, latestReview, studentEntries]);
 
   const savedEntriesSignature = useMemo(
@@ -125,7 +130,7 @@ export default function RecheckingDutyDrawer({
       savedRoundEntries
         .map(
           e =>
-            `${e.student_key}:${e.unchecked_count}:${e.no_correction_count}:${e.poor_checking_count}:${e.wrong_answer_count}:${e.remarks}:${e.updated_at}`
+            `${e.student_key}:${resolveStudentEntryStatus(e)}:${e.unchecked_count}:${e.no_correction_count}:${e.poor_checking_count}:${e.wrong_answer_count}:${e.remarks}:${e.updated_at}`
         )
         .join('|'),
     [savedRoundEntries]
@@ -209,12 +214,14 @@ export default function RecheckingDutyDrawer({
     duty.duty_type === 'routine' && entry.total_items !== ''
       ? Number(entry.total_items)
       : Number(duty.total_items || classStudents.length || 0);
-  const savedCount = progress.studentsChecked || progress.loggedItems;
+  const savedCheckedCount = progress.studentsChecked || progress.loggedItems;
+  const savedNotPresentCount = progress.studentsNotPresent || 0;
+  const savedCount = savedCheckedCount + savedNotPresentCount;
   const savedPercent =
     effectiveTarget > 0 ? Math.min(100, Math.round((savedCount / effectiveTarget) * 100)) : null;
   const projectedPercent =
     effectiveTarget > 0
-      ? Math.min(100, Math.round((rowSummary.checkedCount / effectiveTarget) * 100))
+      ? Math.min(100, Math.round((rowSummary.accountedCount / effectiveTarget) * 100))
       : null;
   const addedPercent =
     savedPercent !== null && projectedPercent !== null
@@ -230,18 +237,16 @@ export default function RecheckingDutyDrawer({
     const q = studentQuery.trim().toLowerCase();
     return studentRows.filter(row => {
       if (q && !row.student_name.toLowerCase().includes(q)) return false;
-      if (studentFilter === 'remaining') return !row.is_checked;
-      if (studentFilter === 'checked') return row.is_checked;
-      if (studentFilter === 'issues') {
-        return (
-          row.is_checked &&
-          (Number(row.unchecked_count || 0) > 0 ||
-            Number(row.no_correction_count || 0) > 0 ||
-            Number(row.poor_checking_count || 0) > 0 ||
-            Number(row.wrong_answer_count || 0) > 0 ||
-            Boolean(String(row.remarks || '').trim()))
-        );
-      }
+      const status = resolveStudentEntryStatus(row);
+      const hasIssue =
+        Number(row.unchecked_count || 0) > 0 ||
+        Number(row.no_correction_count || 0) > 0 ||
+        Number(row.poor_checking_count || 0) > 0 ||
+        Number(row.wrong_answer_count || 0) > 0;
+      if (studentFilter === 'pending') return status === 'pending';
+      if (studentFilter === 'clean') return status === 'checked' && !hasIssue;
+      if (studentFilter === 'issues') return status === 'checked' && hasIssue;
+      if (studentFilter === 'not_present') return status === 'not_present';
       return true;
     });
   }, [studentRows, studentQuery, studentFilter]);
@@ -269,11 +274,18 @@ export default function RecheckingDutyDrawer({
     setStudentRows(prev => prev.map(row => (row.student_key === studentKey ? updater(row) : row)));
   };
 
-  const toggleStudentChecked = studentKey => {
+  const markStudentClean = studentKey => {
     updateStudentRow(studentKey, row => {
-      if (row.is_checked) {
+      const status = resolveStudentEntryStatus(row);
+      const hasIssue =
+        Number(row.unchecked_count || 0) > 0 ||
+        Number(row.no_correction_count || 0) > 0 ||
+        Number(row.poor_checking_count || 0) > 0 ||
+        Number(row.wrong_answer_count || 0) > 0;
+      if (status === 'checked' && !hasIssue) {
         return {
           ...row,
+          entry_status: 'pending',
           is_checked: false,
           unchecked_count: 0,
           no_correction_count: 0,
@@ -282,7 +294,42 @@ export default function RecheckingDutyDrawer({
           remarks: '',
         };
       }
-      return { ...row, is_checked: true };
+      return {
+        ...row,
+        entry_status: 'checked',
+        is_checked: true,
+        unchecked_count: 0,
+        no_correction_count: 0,
+        poor_checking_count: 0,
+        wrong_answer_count: 0,
+      };
+    });
+  };
+
+  const markStudentNotPresent = studentKey => {
+    updateStudentRow(studentKey, row => {
+      const status = resolveStudentEntryStatus(row);
+      if (status === 'not_present') {
+        return {
+          ...row,
+          entry_status: 'pending',
+          is_checked: false,
+          unchecked_count: 0,
+          no_correction_count: 0,
+          poor_checking_count: 0,
+          wrong_answer_count: 0,
+          remarks: '',
+        };
+      }
+      return {
+        ...row,
+        entry_status: 'not_present',
+        is_checked: false,
+        unchecked_count: 0,
+        no_correction_count: 0,
+        poor_checking_count: 0,
+        wrong_answer_count: 0,
+      };
     });
   };
 
@@ -290,22 +337,44 @@ export default function RecheckingDutyDrawer({
     const parsed = rawValue === '' ? 0 : Math.max(0, parseInt(rawValue, 10) || 0);
     updateStudentRow(studentKey, row => {
       const next = { ...row, [fieldKey]: parsed };
-      const hasContent =
+      const currentStatus = resolveStudentEntryStatus(row);
+      const hasMetrics =
         Number(next.unchecked_count || 0) > 0 ||
         Number(next.no_correction_count || 0) > 0 ||
         Number(next.poor_checking_count || 0) > 0 ||
-        Number(next.wrong_answer_count || 0) > 0 ||
-        Boolean(String(next.remarks || '').trim());
-      return { ...next, is_checked: row.is_checked || hasContent };
+        Number(next.wrong_answer_count || 0) > 0;
+      const nextStatus =
+        hasMetrics || currentStatus === 'checked'
+          ? 'checked'
+          : currentStatus === 'not_present'
+            ? 'not_present'
+            : Boolean(String(next.remarks || '').trim())
+              ? 'checked'
+              : 'pending';
+      return {
+        ...next,
+        entry_status: nextStatus,
+        is_checked: nextStatus === 'checked',
+      };
     });
   };
 
   const setStudentRemarks = (studentKey, value) => {
-    updateStudentRow(studentKey, row => ({
-      ...row,
-      remarks: value,
-      is_checked: row.is_checked || Boolean(value.trim()),
-    }));
+    updateStudentRow(studentKey, row => {
+      const currentStatus = resolveStudentEntryStatus(row);
+      const nextStatus =
+        currentStatus === 'not_present'
+          ? 'not_present'
+          : currentStatus === 'checked' || Boolean(value.trim())
+            ? 'checked'
+            : 'pending';
+      return {
+        ...row,
+        remarks: value,
+        entry_status: nextStatus,
+        is_checked: nextStatus === 'checked',
+      };
+    });
   };
 
   const markVisibleClean = () => {
@@ -314,7 +383,38 @@ export default function RecheckingDutyDrawer({
     const visibleKeys = new Set(filteredStudentRows.map(r => r.student_key));
     setStudentRows(prev =>
       prev.map(row =>
-        visibleKeys.has(row.student_key) && !row.is_checked ? { ...row, is_checked: true } : row
+        visibleKeys.has(row.student_key) && resolveStudentEntryStatus(row) === 'pending'
+          ? {
+              ...row,
+              entry_status: 'checked',
+              is_checked: true,
+              unchecked_count: 0,
+              no_correction_count: 0,
+              poor_checking_count: 0,
+              wrong_answer_count: 0,
+            }
+          : row
+      )
+    );
+  };
+
+  const markVisibleNotPresent = () => {
+    setFormError(null);
+    setSavedNotice('');
+    const visibleKeys = new Set(filteredStudentRows.map(r => r.student_key));
+    setStudentRows(prev =>
+      prev.map(row =>
+        visibleKeys.has(row.student_key) && resolveStudentEntryStatus(row) === 'pending'
+          ? {
+              ...row,
+              entry_status: 'not_present',
+              is_checked: false,
+              unchecked_count: 0,
+              no_correction_count: 0,
+              poor_checking_count: 0,
+              wrong_answer_count: 0,
+            }
+          : row
       )
     );
   };
@@ -336,6 +436,7 @@ export default function RecheckingDutyDrawer({
         student_key: key,
         student_name: name,
         roll_order: prev.length + 1,
+        entry_status: 'checked',
         is_checked: true,
         unchecked_count: 0,
         no_correction_count: 0,
@@ -350,18 +451,23 @@ export default function RecheckingDutyDrawer({
   };
 
   const buildStudentEntriesPayload = () =>
-    studentRows.map((row, idx) => ({
-      student_id: row.student_id,
-      student_key: row.student_key,
-      student_name: row.student_name,
-      roll_order: row.roll_order || idx + 1,
-      is_checked: Boolean(row.is_checked),
-      unchecked_count: Math.max(0, Number(row.unchecked_count || 0)),
-      no_correction_count: Math.max(0, Number(row.no_correction_count || 0)),
-      poor_checking_count: Math.max(0, Number(row.poor_checking_count || 0)),
-      wrong_answer_count: Math.max(0, Number(row.wrong_answer_count || 0)),
-      remarks: String(row.remarks || '').trim(),
-    }));
+    studentRows.map((row, idx) => {
+      const entryStatus = resolveStudentEntryStatus(row);
+      const isChecked = entryStatus === 'checked';
+      return {
+        student_id: row.student_id,
+        student_key: row.student_key,
+        student_name: row.student_name,
+        roll_order: row.roll_order || idx + 1,
+        entry_status: entryStatus,
+        is_checked: isChecked,
+        unchecked_count: isChecked ? Math.max(0, Number(row.unchecked_count || 0)) : 0,
+        no_correction_count: isChecked ? Math.max(0, Number(row.no_correction_count || 0)) : 0,
+        poor_checking_count: isChecked ? Math.max(0, Number(row.poor_checking_count || 0)) : 0,
+        wrong_answer_count: isChecked ? Math.max(0, Number(row.wrong_answer_count || 0)) : 0,
+        remarks: String(row.remarks || '').trim(),
+      };
+    });
 
   const handleHandoverSubmit = async () => {
     setFormError(null);
@@ -445,11 +551,24 @@ export default function RecheckingDutyDrawer({
     }
   };
 
+  const completedCheckedFallback = savedRoundEntries.filter(
+    r => resolveStudentEntryStatus(r) === 'checked'
+  ).length;
+  const completedNotPresentFallback = savedRoundEntries.filter(
+    r => resolveStudentEntryStatus(r) === 'not_present'
+  ).length;
+
   const completedFormTotals = {
     students: Number(
-      latestReview?.students_checked_count ||
-        savedRoundEntries.length ||
-        progress.studentsChecked ||
+      latestReview?.students_checked_count ??
+        (savedRoundEntries.length > 0 ? completedCheckedFallback : progress.studentsChecked) ??
+        0
+    ),
+    notPresent: Number(
+      latestReview?.students_not_present_count ??
+        (savedRoundEntries.length > 0
+          ? completedNotPresentFallback
+          : progress.studentsNotPresent) ??
         0
     ),
     unchecked: Number(
@@ -748,8 +867,11 @@ export default function RecheckingDutyDrawer({
                           </span>
                           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                             students checked
-                            {rowSummary.unsavedCheckedCount > 0
-                              ? ` (${savedCount} saved + ${rowSummary.unsavedCheckedCount} unsaved)`
+                            {rowSummary.notPresentCount > 0
+                              ? ` · ${rowSummary.notPresentCount} book${rowSummary.notPresentCount === 1 ? '' : 's'} not present`
+                              : ''}
+                            {rowSummary.unsavedCount > 0
+                              ? ` (${savedCount} saved + ${rowSummary.unsavedCount} unsaved)`
                               : savedCount > 0
                                 ? ` · ${savedCount} saved`
                                 : ''}
@@ -801,10 +923,14 @@ export default function RecheckingDutyDrawer({
                         </div>
                         <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                           <span>
-                            {projectedPercent}% of {effectiveTarget} students
+                            {projectedPercent}% accounted ({rowSummary.checkedCount} checked
+                            {rowSummary.notPresentCount > 0
+                              ? `, ${rowSummary.notPresentCount} not present`
+                              : ''}
+                            )
                           </span>
                           <span>
-                            {Math.max(0, effectiveTarget - rowSummary.checkedCount)} remaining
+                            {Math.max(0, effectiveTarget - rowSummary.accountedCount)} remaining
                           </span>
                         </div>
                       </div>
@@ -814,6 +940,15 @@ export default function RecheckingDutyDrawer({
                     <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-indigo-100 pt-2.5 text-[11px] dark:border-indigo-900/50">
                       <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:ring-emerald-900">
                         Clean: {rowSummary.cleanCount}
+                      </span>
+                      <span
+                        className={`rounded-md px-2 py-0.5 font-semibold ring-1 ${
+                          rowSummary.notPresentCount > 0
+                            ? 'bg-orange-50 text-orange-800 ring-orange-200 dark:bg-orange-950/50 dark:text-orange-200 dark:ring-orange-900'
+                            : 'bg-white text-slate-600 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'
+                        }`}
+                      >
+                        Not present: {rowSummary.notPresentCount}
                       </span>
                       <span className="rounded-md bg-white px-2 py-0.5 font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-700">
                         Unchecked: {rowSummary.unchecked_count}
@@ -842,7 +977,7 @@ export default function RecheckingDutyDrawer({
                         Log work done on
                       </p>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        Tick students checked in this session and record any issues found
+                        Mark each student Clean, record issues found, or mark Book not present
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -893,34 +1028,32 @@ export default function RecheckingDutyDrawer({
                     }`}
                   >
                     {/* Toolbar */}
-                    <div className="flex flex-col gap-2.5 border-b border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {[
-                          ['all', `All (${studentRows.length})`],
-                          [
-                            'remaining',
-                            `Remaining (${studentRows.length - rowSummary.checkedCount})`,
-                          ],
-                          ['checked', `Checked (${rowSummary.checkedCount})`],
-                          ['issues', `Issues (${rowSummary.issueStudentsCount})`],
-                        ].map(([id, label]) => (
-                          <button
-                            key={id}
-                            type="button"
-                            onClick={() => setStudentFilter(id)}
-                            className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                              studentFilter === id
-                                ? 'bg-indigo-600 text-white shadow-sm'
-                                : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        ))}
-                      </div>
+                    <div className="flex flex-col gap-2.5 border-b border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {[
+                            ['all', `All (${studentRows.length})`],
+                            ['pending', `Pending (${rowSummary.pendingCount})`],
+                            ['clean', `Clean (${rowSummary.cleanCount})`],
+                            ['issues', `Issues (${rowSummary.issueStudentsCount})`],
+                            ['not_present', `Not present (${rowSummary.notPresentCount})`],
+                          ].map(([id, label]) => (
+                            <button
+                              key={id}
+                              type="button"
+                              onClick={() => setStudentFilter(id)}
+                              className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                                studentFilter === id
+                                  ? 'bg-indigo-600 text-white shadow-sm'
+                                  : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'
+                              }`}
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
 
-                      <div className="flex flex-wrap items-center gap-2">
-                        <div className="relative flex-1 sm:w-44 sm:flex-none">
+                        <div className="relative w-full sm:w-48">
                           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                           <input
                             type="search"
@@ -930,6 +1063,9 @@ export default function RecheckingDutyDrawer({
                             className="w-full rounded-lg border border-slate-200 bg-white py-1 pl-8 pr-2 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
                           />
                         </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={markVisibleClean}
@@ -937,6 +1073,14 @@ export default function RecheckingDutyDrawer({
                         >
                           <CheckSquare className="h-3.5 w-3.5" />
                           Mark remaining clean
+                        </button>
+                        <button
+                          type="button"
+                          onClick={markVisibleNotPresent}
+                          className="inline-flex items-center gap-1 rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-1 text-[11px] font-bold text-orange-800 hover:bg-orange-100 dark:border-orange-900 dark:bg-orange-950/50 dark:text-orange-200"
+                        >
+                          <UserX className="h-3.5 w-3.5" />
+                          Mark remaining not present
                         </button>
                       </div>
                     </div>
@@ -946,7 +1090,7 @@ export default function RecheckingDutyDrawer({
                       <table className="w-full border-collapse text-left text-xs">
                         <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-100 text-[11px] font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
                           <tr>
-                            <th className="w-9 px-2.5 py-2 text-center">Chk</th>
+                            <th className="w-40 px-2.5 py-2 text-center">Status</th>
                             <th className="w-10 px-2 py-2 text-center">Sr.#</th>
                             <th className="min-w-[140px] px-2.5 py-2">Students&apos; Name</th>
                             <th className="w-20 px-1.5 py-2 text-center">Unchecked</th>
@@ -960,39 +1104,90 @@ export default function RecheckingDutyDrawer({
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                           {filteredStudentRows.map(row => {
+                            const status = resolveStudentEntryStatus(row);
+                            const isChecked = status === 'checked';
+                            const isNotPresent = status === 'not_present';
                             const hasIssue =
-                              Number(row.unchecked_count || 0) > 0 ||
-                              Number(row.no_correction_count || 0) > 0 ||
-                              Number(row.poor_checking_count || 0) > 0 ||
-                              Number(row.wrong_answer_count || 0) > 0;
+                              isChecked &&
+                              (Number(row.unchecked_count || 0) > 0 ||
+                                Number(row.no_correction_count || 0) > 0 ||
+                                Number(row.poor_checking_count || 0) > 0 ||
+                                Number(row.wrong_answer_count || 0) > 0);
+                            const isClean = isChecked && !hasIssue;
                             return (
                               <tr
                                 key={row.student_key}
                                 className={
-                                  row.is_checked
-                                    ? hasIssue
-                                      ? 'bg-amber-50/40 dark:bg-amber-950/10'
-                                      : 'bg-emerald-50/35 dark:bg-emerald-950/10'
-                                    : 'hover:bg-slate-50/70 dark:hover:bg-slate-900/40'
+                                  isNotPresent
+                                    ? 'bg-orange-50/45 text-slate-500 dark:bg-orange-950/15 dark:text-slate-400'
+                                    : isChecked
+                                      ? hasIssue
+                                        ? 'bg-amber-50/40 dark:bg-amber-950/10'
+                                        : 'bg-emerald-50/35 dark:bg-emerald-950/10'
+                                      : 'hover:bg-slate-50/70 dark:hover:bg-slate-900/40'
                                 }
                               >
-                                <td className="px-2.5 py-1.5 text-center">
-                                  <input
-                                    type="checkbox"
-                                    aria-label={`Mark ${row.student_name} checked`}
-                                    checked={row.is_checked}
-                                    onChange={() => toggleStudentChecked(row.student_key)}
-                                    className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-                                  />
+                                <td className="px-2 py-1.5">
+                                  <div className="flex items-center justify-center gap-1">
+                                    <button
+                                      type="button"
+                                      aria-label={`Mark ${row.student_name} clean`}
+                                      aria-pressed={isClean}
+                                      title={
+                                        isClean
+                                          ? 'Marked clean (click to clear)'
+                                          : 'Mark clean (0 issues)'
+                                      }
+                                      onClick={() => markStudentClean(row.student_key)}
+                                      className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold transition ${
+                                        isClean
+                                          ? 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700'
+                                          : 'border border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50 dark:border-emerald-900 dark:bg-slate-900 dark:text-emerald-300 dark:hover:bg-emerald-950/40'
+                                      }`}
+                                    >
+                                      <Check className="h-3 w-3" />
+                                      Clean
+                                    </button>
+                                    <button
+                                      type="button"
+                                      aria-label={`Mark ${row.student_name} book not present`}
+                                      aria-pressed={isNotPresent}
+                                      title={
+                                        isNotPresent
+                                          ? 'Book not present / not rechecked (click to clear)'
+                                          : 'Mark book not present / not rechecked'
+                                      }
+                                      onClick={() => markStudentNotPresent(row.student_key)}
+                                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-bold transition ${
+                                        isNotPresent
+                                          ? 'bg-orange-600 text-white shadow-sm hover:bg-orange-700'
+                                          : 'border border-slate-200 bg-white text-slate-600 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-orange-950/30'
+                                      }`}
+                                    >
+                                      <UserX className="h-3 w-3" />
+                                      Not present
+                                    </button>
+                                  </div>
                                 </td>
                                 <td className="px-2 py-1.5 text-center font-semibold text-slate-500">
                                   {row.roll_order}
                                 </td>
                                 <td className="px-2.5 py-1.5">
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="font-semibold text-slate-800 dark:text-slate-100">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span
+                                      className={`font-semibold ${
+                                        isNotPresent
+                                          ? 'text-slate-500 line-through decoration-slate-300 dark:text-slate-400'
+                                          : 'text-slate-800 dark:text-slate-100'
+                                      }`}
+                                    >
                                       {row.student_name}
                                     </span>
+                                    {isNotPresent && (
+                                      <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[9px] font-bold text-orange-800 dark:bg-orange-950 dark:text-orange-200">
+                                        Book not present
+                                      </span>
+                                    )}
                                     {row.saved && (
                                       <span className="rounded bg-indigo-100 px-1 py-0.5 text-[9px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
                                         Saved
@@ -1007,9 +1202,10 @@ export default function RecheckingDutyDrawer({
                                       <input
                                         type="number"
                                         min="0"
+                                        disabled={isNotPresent}
                                         aria-label={`${row.student_name} ${metric.label}`}
-                                        value={val === 0 ? '' : val}
-                                        placeholder="0"
+                                        value={isNotPresent || val === 0 ? '' : val}
+                                        placeholder={isNotPresent ? '—' : '0'}
                                         onChange={e =>
                                           setStudentMetric(
                                             row.student_key,
@@ -1017,8 +1213,8 @@ export default function RecheckingDutyDrawer({
                                             e.target.value
                                           )
                                         }
-                                        className={`h-7 w-14 rounded border px-1.5 text-center text-xs font-bold outline-none focus:border-indigo-500 ${
-                                          val > 0
+                                        className={`h-7 w-14 rounded border px-1.5 text-center text-xs font-bold outline-none focus:border-indigo-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 dark:disabled:bg-slate-900/60 ${
+                                          val > 0 && !isNotPresent
                                             ? 'border-amber-300 bg-white text-amber-900 dark:border-amber-700 dark:bg-slate-900 dark:text-amber-200'
                                             : 'border-slate-200 bg-white/80 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
                                         }`}
@@ -1031,7 +1227,9 @@ export default function RecheckingDutyDrawer({
                                     type="text"
                                     aria-label={`${row.student_name} remarks`}
                                     value={row.remarks}
-                                    placeholder="Optional note…"
+                                    placeholder={
+                                      isNotPresent ? 'Book not present / reason…' : 'Optional note…'
+                                    }
                                     onChange={e =>
                                       setStudentRemarks(row.student_key, e.target.value)
                                     }
@@ -1057,7 +1255,11 @@ export default function RecheckingDutyDrawer({
                         <tfoot className="sticky bottom-0 border-t-2 border-slate-300 bg-slate-100 text-xs font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                           <tr>
                             <td colSpan={3} className="px-3 py-2">
-                              Total ({rowSummary.checkedCount} checked)
+                              Total ({rowSummary.checkedCount} checked
+                              {rowSummary.notPresentCount > 0
+                                ? ` · ${rowSummary.notPresentCount} not present`
+                                : ''}
+                              )
                             </td>
                             <td className="px-1.5 py-2 text-center">
                               {rowSummary.unchecked_count}
@@ -1219,8 +1421,8 @@ export default function RecheckingDutyDrawer({
                       {isBusy
                         ? 'Saving progress…'
                         : `Save partial progress${
-                            rowSummary.unsavedCheckedCount > 0
-                              ? ` (+${rowSummary.unsavedCheckedCount} student${rowSummary.unsavedCheckedCount === 1 ? '' : 's'})`
+                            rowSummary.unsavedCount > 0
+                              ? ` (+${rowSummary.unsavedCount} student${rowSummary.unsavedCount === 1 ? '' : 's'})`
                               : ''
                           }`}
                     </button>
@@ -1228,8 +1430,11 @@ export default function RecheckingDutyDrawer({
                     <div className="flex items-center gap-2 pt-1">
                       <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                        Or finish this round ({rowSummary.checkedCount} student
-                        {rowSummary.checkedCount === 1 ? '' : 's'})
+                        Or finish this round ({rowSummary.checkedCount} checked
+                        {rowSummary.notPresentCount > 0
+                          ? ` · ${rowSummary.notPresentCount} not present`
+                          : ''}
+                        )
                       </span>
                       <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
                     </div>
@@ -1285,8 +1490,12 @@ export default function RecheckingDutyDrawer({
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     {action.kind === 'waiting_handover'
                       ? 'You will be notified as soon as checking is marked complete and handed over.'
-                      : progress.loggedItems > 0
-                        ? `Rechecking is in progress (${progress.loggedItems} students checked so far). Check the Daily timeline tab to see updates.`
+                      : progress.loggedItems > 0 || progress.studentsNotPresent > 0
+                        ? `Rechecking is in progress (${progress.loggedItems} students checked${
+                            progress.studentsNotPresent > 0
+                              ? `, ${progress.studentsNotPresent} books not present`
+                              : ''
+                          } so far). Check the Daily timeline tab to see updates.`
                         : 'No rechecking progress has been logged yet.'}
                   </p>
                 </div>
@@ -1314,6 +1523,9 @@ export default function RecheckingDutyDrawer({
                     </div>
                     <p className="mt-1 text-xs text-emerald-700/90 dark:text-emerald-300/90">
                       {completedFormTotals.students} students checked
+                      {completedFormTotals.notPresent > 0
+                        ? ` · ${completedFormTotals.notPresent} book${completedFormTotals.notPresent === 1 ? '' : 's'} not present`
+                        : ''}
                       {latestReview?.syllabus_week
                         ? ` · Syllabus covered through Week ${latestReview.syllabus_week}`
                         : ''}
@@ -1369,34 +1581,59 @@ export default function RecheckingDutyDrawer({
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {savedRoundEntries.map((row, idx) => (
-                              <tr key={row.id || row.student_key}>
-                                <td className="px-2.5 py-1.5 text-center text-slate-500">
-                                  {idx + 1}
-                                </td>
-                                <td className="px-2.5 py-1.5 font-semibold">{row.student_name}</td>
-                                <td className="px-2 py-1.5 text-center">
-                                  {row.unchecked_count || ''}
-                                </td>
-                                <td className="px-2 py-1.5 text-center">
-                                  {row.no_correction_count || ''}
-                                </td>
-                                <td className="px-2 py-1.5 text-center">
-                                  {row.poor_checking_count || ''}
-                                </td>
-                                <td className="px-2 py-1.5 text-center">
-                                  {row.wrong_answer_count || ''}
-                                </td>
-                                <td className="px-2.5 py-1.5 text-slate-600 dark:text-slate-300">
-                                  {row.remarks}
-                                </td>
-                              </tr>
-                            ))}
+                            {savedRoundEntries.map((row, idx) => {
+                              const isNotPresent = resolveStudentEntryStatus(row) === 'not_present';
+                              return (
+                                <tr
+                                  key={row.id || row.student_key}
+                                  className={
+                                    isNotPresent
+                                      ? 'bg-orange-50/40 text-slate-500 dark:bg-orange-950/15 dark:text-slate-400'
+                                      : ''
+                                  }
+                                >
+                                  <td className="px-2.5 py-1.5 text-center text-slate-500">
+                                    {idx + 1}
+                                  </td>
+                                  <td className="px-2.5 py-1.5 font-semibold">
+                                    {row.student_name}
+                                  </td>
+                                  <td className="px-2 py-1.5 text-center">
+                                    {isNotPresent ? '' : row.unchecked_count || ''}
+                                  </td>
+                                  <td className="px-2 py-1.5 text-center">
+                                    {isNotPresent ? '' : row.no_correction_count || ''}
+                                  </td>
+                                  <td className="px-2 py-1.5 text-center">
+                                    {isNotPresent ? '' : row.poor_checking_count || ''}
+                                  </td>
+                                  <td className="px-2 py-1.5 text-center">
+                                    {isNotPresent ? '' : row.wrong_answer_count || ''}
+                                  </td>
+                                  <td className="px-2.5 py-1.5 text-slate-600 dark:text-slate-300">
+                                    {isNotPresent ? (
+                                      <span className="inline-flex flex-wrap items-center gap-1">
+                                        <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-orange-800 dark:bg-orange-950 dark:text-orange-200">
+                                          Book not present / Not rechecked
+                                        </span>
+                                        {row.remarks ? <span>{row.remarks}</span> : null}
+                                      </span>
+                                    ) : (
+                                      row.remarks
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
                           </tbody>
                           <tfoot className="border-t-2 border-slate-300 bg-slate-50 font-bold dark:border-slate-700 dark:bg-slate-900">
                             <tr>
                               <td colSpan={2} className="px-2.5 py-2">
-                                Total ({savedRoundEntries.length} students)
+                                Total ({completedFormTotals.students} checked
+                                {completedFormTotals.notPresent > 0
+                                  ? ` · ${completedFormTotals.notPresent} not present`
+                                  : ''}
+                                )
                               </td>
                               <td className="px-2 py-2 text-center">
                                 {completedFormTotals.unchecked}
@@ -1441,8 +1678,10 @@ export default function RecheckingDutyDrawer({
                   {allDutyLogs.map(log => {
                     const meta = ENTRY_TYPE_META[log.entry_type] || ENTRY_TYPE_META.progress;
                     const count = logItemsCount(log);
+                    const notPresentCount = Number(log.students_not_present_count || 0);
                     const hasFormCols =
                       Number(log.students_checked_count || 0) > 0 ||
+                      notPresentCount > 0 ||
                       Number(log.unchecked_count || 0) > 0 ||
                       Number(log.no_correction_count || 0) > 0 ||
                       Number(log.poor_checking_count || 0) > 0 ||
@@ -1512,8 +1751,15 @@ export default function RecheckingDutyDrawer({
                           <span className="font-bold text-indigo-700 dark:text-indigo-300">
                             {count > 0
                               ? `+${count} student${count === 1 ? '' : 's'}`
-                              : 'Status update'}
+                              : notPresentCount > 0
+                                ? `${notPresentCount} book${notPresentCount === 1 ? '' : 's'} not present`
+                                : 'Status update'}
                           </span>
+                          {notPresentCount > 0 && count > 0 && (
+                            <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-orange-800 dark:bg-orange-950 dark:text-orange-200">
+                              +{notPresentCount} not present
+                            </span>
+                          )}
                           {log.syllabus_week && (
                             <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
                               Week {log.syllabus_week}

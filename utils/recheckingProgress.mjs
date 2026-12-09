@@ -188,6 +188,14 @@ export function logItemsCount(entry) {
   return Number(entry.items_checked || 0);
 }
 
+export function resolveStudentEntryStatus(entry) {
+  if (!entry) return 'pending';
+  if (entry.entry_status === 'not_present') return 'not_present';
+  if (entry.entry_status === 'checked' || entry.is_checked === true) return 'checked';
+  if (entry.entry_status === 'pending' || entry.is_checked === false) return 'pending';
+  return 'checked';
+}
+
 export function summarizeDutyProgress(duty, progressLogs = [], studentEntries = []) {
   const counts = {
     very_poor_count: 0,
@@ -207,6 +215,7 @@ export function summarizeDutyProgress(duty, progressLogs = [], studentEntries = 
     return {
       loggedItems: 0,
       studentsChecked: 0,
+      studentsNotPresent: 0,
       counts,
       formCounts,
       latestSyllabusWeek: null,
@@ -217,6 +226,7 @@ export function summarizeDutyProgress(duty, progressLogs = [], studentEntries = 
       remainingItems: null,
       roundLogs: [],
       roundStudentEntries: [],
+      roundNotPresentEntries: [],
     };
   }
   const round = Number(duty.checking_round || 1);
@@ -224,18 +234,24 @@ export function summarizeDutyProgress(duty, progressLogs = [], studentEntries = 
     .filter(log => log.duty_id === duty.id && Number(log.review_round) === round)
     .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
 
-  const roundStudentEntries = studentEntries
-    .filter(
-      entry =>
-        entry.duty_id === duty.id &&
-        Number(entry.review_round) === round &&
-        entry.is_checked !== false
-    )
+  const roundAllEntries = studentEntries
+    .filter(entry => {
+      if (entry.duty_id !== duty.id || Number(entry.review_round) !== round) return false;
+      const st = resolveStudentEntryStatus(entry);
+      return st === 'checked' || st === 'not_present';
+    })
     .sort(
       (a, b) =>
         Number(a.roll_order || 0) - Number(b.roll_order || 0) ||
         String(a.student_name || '').localeCompare(String(b.student_name || ''))
     );
+
+  const roundStudentEntries = roundAllEntries.filter(
+    entry => resolveStudentEntryStatus(entry) === 'checked'
+  );
+  const roundNotPresentEntries = roundAllEntries.filter(
+    entry => resolveStudentEntryStatus(entry) === 'not_present'
+  );
 
   let latestSyllabusWeek = null;
   let lastWorkedOn = null;
@@ -253,9 +269,11 @@ export function summarizeDutyProgress(duty, progressLogs = [], studentEntries = 
 
   let loggedItems = 0;
   let studentsChecked = 0;
+  let studentsNotPresent = 0;
 
-  if (roundStudentEntries.length > 0) {
+  if (roundAllEntries.length > 0) {
     studentsChecked = roundStudentEntries.length;
+    studentsNotPresent = roundNotPresentEntries.length;
     for (const row of roundStudentEntries) {
       const u = Number(row.unchecked_count || 0);
       const nc = Number(row.no_correction_count || 0);
@@ -268,6 +286,11 @@ export function summarizeDutyProgress(duty, progressLogs = [], studentEntries = 
       if (u === 0 && nc === 0 && pc === 0 && wa === 0) {
         formCounts.clean_count += 1;
       }
+      if (!lastWorkedOn || (row.worked_on && row.worked_on > lastWorkedOn)) {
+        lastWorkedOn = row.worked_on || lastWorkedOn;
+      }
+    }
+    for (const row of roundNotPresentEntries) {
       if (!lastWorkedOn || (row.worked_on && row.worked_on > lastWorkedOn)) {
         lastWorkedOn = row.worked_on || lastWorkedOn;
       }
@@ -295,6 +318,7 @@ export function summarizeDutyProgress(duty, progressLogs = [], studentEntries = 
       formCounts.wrong_answer_count += Number(log.wrong_answer_count ?? log.very_poor_count ?? 0);
       formCounts.clean_count += Number(log.satisfactory_count || 0);
       studentsChecked += Number(log.students_checked_count || 0);
+      studentsNotPresent += Number(log.students_not_present_count || 0);
     }
     loggedItems =
       studentsChecked > 0
@@ -311,12 +335,19 @@ export function summarizeDutyProgress(duty, progressLogs = [], studentEntries = 
       ? Number(duty.total_items)
       : null;
 
-  const percent = totalItems ? Math.min(100, Math.round((loggedItems / totalItems) * 100)) : null;
-  const remainingItems = totalItems ? Math.max(0, totalItems - loggedItems) : null;
+  const accountedItems =
+    roundAllEntries.length > 0 || studentsChecked > 0 || studentsNotPresent > 0
+      ? studentsChecked + studentsNotPresent
+      : loggedItems;
+  const percent = totalItems
+    ? Math.min(100, Math.round((accountedItems / totalItems) * 100))
+    : null;
+  const remainingItems = totalItems ? Math.max(0, totalItems - accountedItems) : null;
 
   return {
     loggedItems,
     studentsChecked,
+    studentsNotPresent,
     counts,
     formCounts,
     latestSyllabusWeek,
@@ -327,6 +358,7 @@ export function summarizeDutyProgress(duty, progressLogs = [], studentEntries = 
     remainingItems,
     roundLogs,
     roundStudentEntries,
+    roundNotPresentEntries,
   };
 }
 
@@ -576,6 +608,7 @@ export function mergeClassStudentRows({ classStudents = [], savedEntries = [] } 
       student_key: key,
       student_name: student.name || 'Student',
       roll_order: idx + 1,
+      entry_status: 'pending',
       is_checked: false,
       unchecked_count: 0,
       no_correction_count: 0,
@@ -595,19 +628,22 @@ export function mergeClassStudentRows({ classStudents = [], savedEntries = [] } 
       entry.student_key ||
       (sid ? `s:${sid}` : `m:${String(entry.student_name || `row-${idx}`).toLowerCase()}`);
     const existing = byKey.get(key);
+    const status = resolveStudentEntryStatus(entry);
+    const isChecked = status === 'checked';
     const hydrated = {
       student_id: sid,
       student_key: key,
       student_name: entry.student_name || existing?.student_name || 'Student',
       roll_order: existing?.roll_order || Number(entry.roll_order || ordered.length + 1),
-      is_checked: entry.is_checked !== false,
-      unchecked_count: Math.max(0, Number(entry.unchecked_count || 0)),
-      no_correction_count: Math.max(0, Number(entry.no_correction_count || 0)),
-      poor_checking_count: Math.max(0, Number(entry.poor_checking_count || 0)),
-      wrong_answer_count: Math.max(0, Number(entry.wrong_answer_count || 0)),
+      entry_status: status,
+      is_checked: isChecked,
+      unchecked_count: isChecked ? Math.max(0, Number(entry.unchecked_count || 0)) : 0,
+      no_correction_count: isChecked ? Math.max(0, Number(entry.no_correction_count || 0)) : 0,
+      poor_checking_count: isChecked ? Math.max(0, Number(entry.poor_checking_count || 0)) : 0,
+      wrong_answer_count: isChecked ? Math.max(0, Number(entry.wrong_answer_count || 0)) : 0,
       remarks: String(entry.remarks || ''),
       worked_on: entry.worked_on || null,
-      saved: entry.is_checked !== false,
+      saved: status !== 'pending',
     };
     if (existing) {
       Object.assign(existing, hydrated);
@@ -624,7 +660,12 @@ export function summarizeStudentRows(rows = []) {
   const summary = {
     totalStudents: rows.length,
     checkedCount: 0,
+    notPresentCount: 0,
+    accountedCount: 0,
+    pendingCount: 0,
     unsavedCheckedCount: 0,
+    unsavedNotPresentCount: 0,
+    unsavedCount: 0,
     unchecked_count: 0,
     no_correction_count: 0,
     poor_checking_count: 0,
@@ -633,7 +674,15 @@ export function summarizeStudentRows(rows = []) {
     issueStudentsCount: 0,
   };
   for (const r of rows) {
-    if (!r.is_checked) continue;
+    const status = resolveStudentEntryStatus(r);
+    if (status === 'pending') continue;
+    summary.accountedCount += 1;
+    if (!r.saved) summary.unsavedCount += 1;
+    if (status === 'not_present') {
+      summary.notPresentCount += 1;
+      if (!r.saved) summary.unsavedNotPresentCount += 1;
+      continue;
+    }
     summary.checkedCount += 1;
     if (!r.saved) summary.unsavedCheckedCount += 1;
     const u = Math.max(0, Number(r.unchecked_count || 0));
@@ -650,6 +699,7 @@ export function summarizeStudentRows(rows = []) {
       summary.issueStudentsCount += 1;
     }
   }
+  summary.pendingCount = Math.max(0, summary.totalStudents - summary.accountedCount);
   return summary;
 }
 
@@ -679,7 +729,10 @@ export function validateRecheckingSubmission({ duty, entry, progress, studentRow
   }
 
   if (hasStudentRows) {
-    const checkedRows = studentRows.filter(r => r.is_checked);
+    const checkedRows = studentRows.filter(r => resolveStudentEntryStatus(r) === 'checked');
+    const notPresentRows = studentRows.filter(r => resolveStudentEntryStatus(r) === 'not_present');
+    const accountedCount = checkedRows.length + notPresentRows.length;
+
     for (const row of checkedRows) {
       for (const f of FORM_METRIC_FIELDS) {
         const val = row[f.key];
@@ -696,23 +749,23 @@ export function validateRecheckingSubmission({ duty, entry, progress, studentRow
     }
 
     if (mode === 'partial') {
-      if (checkedRows.length === 0 && !notes && !(isRoutine && rawWeek !== '')) {
+      if (accountedCount === 0 && !notes && !(isRoutine && rawWeek !== '')) {
         return {
           field: 'students',
           message:
-            'Check at least one student or add a progress note before saving partial progress.',
+            'Mark at least one student clean or not present, or add a progress note before saving partial progress.',
         };
       }
       return null;
     }
 
-    if (checkedRows.length === 0) {
+    if (accountedCount === 0) {
       return {
         field: 'students',
         message:
           mode === 'returned'
-            ? 'Check at least one student before returning this recheck.'
-            : 'Check at least one student before marking this recheck complete.',
+            ? 'Mark at least one student clean, with issues, or not present before returning this recheck.'
+            : 'Mark at least one student clean, with issues, or not present before marking this recheck complete.',
       };
     }
   } else {

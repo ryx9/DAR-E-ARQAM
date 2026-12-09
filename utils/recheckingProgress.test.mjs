@@ -461,4 +461,114 @@ test('validateRecheckingSubmission validates studentRows and negative form count
     }),
     null
   );
+
+  // not_present-only partial and completed submissions are accepted once routine syllabus_week is provided
+  const notPresentRow = {
+    student_name: 'Absent Book',
+    entry_status: 'not_present',
+    is_checked: false,
+    unchecked_count: 0,
+    no_correction_count: 0,
+    poor_checking_count: 0,
+    wrong_answer_count: 0,
+  };
+  assert.equal(
+    validateRecheckingSubmission({
+      duty: routineDuty,
+      entry: baseEntry,
+      progress: { latestSyllabusWeek: null },
+      studentRows: [notPresentRow],
+      mode: 'partial',
+    }),
+    null
+  );
+  assert.equal(
+    validateRecheckingSubmission({
+      duty: routineDuty,
+      entry: { ...baseEntry, syllabus_week: '14' },
+      progress: { latestSyllabusWeek: null },
+      studentRows: [notPresentRow],
+      mode: 'completed',
+    }),
+    null
+  );
+});
+
+test('not_present status is resolved, merged, summarized, and counted in duty progress accurately', async () => {
+  const { resolveStudentEntryStatus } = await import('./recheckingProgress.mjs');
+  assert.equal(
+    resolveStudentEntryStatus({ entry_status: 'not_present', is_checked: false }),
+    'not_present'
+  );
+  assert.equal(resolveStudentEntryStatus({ is_checked: true }), 'checked');
+  assert.equal(resolveStudentEntryStatus({ is_checked: false }), 'pending');
+
+  const classStudents = [
+    { id: '1', name: 'Amina' },
+    { id: '2', name: 'Hamza' },
+    { id: '3', name: 'Sana' },
+  ];
+  const savedEntries = [
+    {
+      duty_id: 'd-np',
+      review_round: 1,
+      student_id: '1',
+      student_key: 's:1',
+      student_name: 'Amina',
+      roll_order: 1,
+      entry_status: 'checked',
+      is_checked: true,
+      unchecked_count: 0,
+      no_correction_count: 0,
+      poor_checking_count: 0,
+      wrong_answer_count: 0,
+      remarks: '',
+      worked_on: '2026-12-09',
+    },
+    {
+      duty_id: 'd-np',
+      review_round: 1,
+      student_id: '2',
+      student_key: 's:2',
+      student_name: 'Hamza',
+      roll_order: 2,
+      entry_status: 'not_present',
+      is_checked: false,
+      unchecked_count: 2,
+      no_correction_count: 0,
+      poor_checking_count: 0,
+      wrong_answer_count: 0,
+      remarks: 'Left book at home',
+      worked_on: '2026-12-09',
+    },
+  ];
+
+  const merged = mergeClassStudentRows({ classStudents, savedEntries });
+  assert.equal(merged[0].entry_status, 'checked');
+  assert.equal(merged[0].saved, true);
+  assert.equal(merged[1].entry_status, 'not_present');
+  assert.equal(merged[1].is_checked, false);
+  assert.equal(merged[1].unchecked_count, 0);
+  assert.equal(merged[1].saved, true);
+  assert.equal(merged[2].entry_status, 'pending');
+  assert.equal(merged[2].saved, false);
+
+  const rowStats = summarizeStudentRows(merged);
+  assert.equal(rowStats.checkedCount, 1);
+  assert.equal(rowStats.notPresentCount, 1);
+  assert.equal(rowStats.accountedCount, 2);
+  assert.equal(rowStats.pendingCount, 1);
+  assert.equal(rowStats.cleanCount, 1);
+  assert.equal(rowStats.unsavedCount, 0);
+
+  const progress = summarizeDutyProgress(
+    { id: 'd-np', checking_round: 1, total_items: 4, status: 'in_progress' },
+    [],
+    savedEntries
+  );
+  assert.equal(progress.studentsChecked, 1);
+  assert.equal(progress.studentsNotPresent, 1);
+  assert.equal(progress.loggedItems, 1);
+  assert.equal(progress.percent, 50);
+  assert.equal(progress.remainingItems, 2);
 });

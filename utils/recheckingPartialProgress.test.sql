@@ -400,5 +400,92 @@ begin
         rev_row.students_checked_count, rev_row.unchecked_count, rev_row.no_correction_count,
         rev_row.poor_checking_count, rev_row.wrong_answer_count, rev_row.satisfactory_count;
     end if;
+
+    -- Scenario 5: Marking students as not_present individually, converting one to checked, and finalizing
+    perform set_config('request.jwt.claim.sub', admin_id::text, true);
+    res := public.save_rechecking_duty(jsonb_build_object(
+      'duty_type', 'routine',
+      'class_id', v_form_class_id,
+      'subject', 'Book Not Present Test',
+      'title', 'Book Not Present Sample',
+      'checker_id', checker_id,
+      'rechecker_id', rechecker_id,
+      'materials', jsonb_build_array('notebook'),
+      'rechecking_deadline', '2027-01-26'
+    ));
+    v_duty_id := (res->>'id')::uuid;
+
+    perform set_config('request.jwt.claim.sub', rechecker_id::text, true);
+    res := public.log_rechecking_progress(v_duty_id, jsonb_build_object(
+      'worked_on', '2026-12-09',
+      'syllabus_week', 16,
+      'student_entries', jsonb_build_array(
+        jsonb_build_object(
+          'student_id', v_student_1,
+          'student_key', coalesce('s:' || v_student_1, 'm:student1'),
+          'student_name', coalesce(v_name_1, 'Student 1'),
+          'roll_order', 1,
+          'entry_status', 'not_present',
+          'is_checked', false,
+          'unchecked_count', 3,
+          'remarks', 'On leave'
+        ),
+        jsonb_build_object(
+          'student_id', v_student_2,
+          'student_key', coalesce('s:' || v_student_2, 'm:student2'),
+          'student_name', coalesce(v_name_2, 'Student 2'),
+          'roll_order', 2,
+          'entry_status', 'not_present',
+          'is_checked', false,
+          'remarks', ''
+        )
+      )
+    ));
+    if (res->>'students_not_present')::int <> 2 or (res->>'students_checked')::int <> 0 then
+      raise exception 'Expected 0 checked and 2 not_present on Day 1, got %', res;
+    end if;
+
+    -- Transition student 2 from not_present to clean checked and complete
+    res := public.submit_rechecking_review(v_duty_id, jsonb_build_object(
+      'reviewed_on', '2026-12-09',
+      'syllabus_week', 16,
+      'outcome', 'completed',
+      'student_entries', jsonb_build_array(
+        jsonb_build_object(
+          'student_id', v_student_1,
+          'student_key', coalesce('s:' || v_student_1, 'm:student1'),
+          'student_name', coalesce(v_name_1, 'Student 1'),
+          'roll_order', 1,
+          'entry_status', 'not_present',
+          'is_checked', false,
+          'remarks', 'On leave'
+        ),
+        jsonb_build_object(
+          'student_id', v_student_2,
+          'student_key', coalesce('s:' || v_student_2, 'm:student2'),
+          'student_name', coalesce(v_name_2, 'Student 2'),
+          'roll_order', 2,
+          'entry_status', 'checked',
+          'is_checked', true,
+          'unchecked_count', 0,
+          'no_correction_count', 0,
+          'poor_checking_count', 0,
+          'wrong_answer_count', 0,
+          'remarks', ''
+        )
+      )
+    ));
+    if res->>'status' <> 'completed' then
+      raise exception 'Expected completed status for not_present scenario';
+    end if;
+    select * into rev_row from public.rechecking_reviews where duty_id = v_duty_id and review_round = 1;
+    if rev_row.students_checked_count <> 1
+        or rev_row.students_not_present_count <> 1
+        or rev_row.satisfactory_count <> 1
+        or rev_row.unchecked_count <> 0 then
+      raise exception 'Not-present review totals mismatch: checked=%, not_present=%, clean=%, u=%',
+        rev_row.students_checked_count, rev_row.students_not_present_count, rev_row.satisfactory_count, rev_row.unchecked_count;
+    end if;
   end;
 end $$;
+

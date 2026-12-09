@@ -391,7 +391,10 @@ export default function RecheckingWorkspace({
 
             const showProgress =
               ['awaiting_recheck', 'in_progress', 'completed'].includes(duty.status) &&
-              (progress.loggedItems > 0 || duty.total_items > 0 || progress.entriesCount > 0);
+              (progress.loggedItems > 0 ||
+                progress.studentsNotPresent > 0 ||
+                duty.total_items > 0 ||
+                progress.entriesCount > 0);
 
             const ctaLabel =
               action.kind === 'recheck'
@@ -543,10 +546,18 @@ export default function RecheckingWorkspace({
                     <div className="mt-3.5 rounded-xl border border-slate-100 bg-slate-50/80 p-3 dark:border-slate-800/80 dark:bg-slate-900/50">
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-semibold text-slate-700 dark:text-slate-200">
-                          {progress.roundStudentEntries.length > 0 || progress.studentsChecked > 0
-                            ? duty.total_items > 0
-                              ? `${progress.loggedItems} / ${duty.total_items} students checked`
-                              : `${progress.loggedItems} student${progress.loggedItems === 1 ? '' : 's'} checked`
+                          {progress.roundStudentEntries.length > 0 ||
+                          progress.studentsChecked > 0 ||
+                          progress.studentsNotPresent > 0
+                            ? `${
+                                duty.total_items > 0
+                                  ? `${progress.loggedItems} / ${duty.total_items} students checked`
+                                  : `${progress.loggedItems} student${progress.loggedItems === 1 ? '' : 's'} checked`
+                              }${
+                                progress.studentsNotPresent > 0
+                                  ? ` · ${progress.studentsNotPresent} not present`
+                                  : ''
+                              }`
                             : duty.total_items > 0
                               ? `${progress.loggedItems} / ${duty.total_items} items checked`
                               : `${progress.loggedItems} item${progress.loggedItems === 1 ? '' : 's'} logged`}
@@ -575,12 +586,17 @@ export default function RecheckingWorkspace({
                           />
                         </div>
                       )}
-                      {progress.loggedItems > 0 && (
+                      {(progress.loggedItems > 0 || progress.studentsNotPresent > 0) && (
                         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                           <div className="flex flex-wrap gap-1.5">
                             {progress.formCounts.clean_count > 0 && (
                               <span className="rounded bg-emerald-100/80 px-1.5 py-0.5 font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                                 {progress.formCounts.clean_count} clean
+                              </span>
+                            )}
+                            {progress.studentsNotPresent > 0 && (
+                              <span className="rounded bg-orange-100/80 px-1.5 py-0.5 font-semibold text-orange-800 dark:bg-orange-950 dark:text-orange-300">
+                                {progress.studentsNotPresent} not present
                               </span>
                             )}
                             {progress.formCounts.unchecked_count > 0 && (

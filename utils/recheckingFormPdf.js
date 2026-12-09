@@ -1,4 +1,8 @@
-import { formatShortDate, mergeClassStudentRows, pktDate } from './recheckingProgress.mjs';
+import {
+  mergeClassStudentRows,
+  pktDate,
+  resolveStudentEntryStatus,
+} from './recheckingProgress.mjs';
 
 function formatFormMonth(isoDate) {
   if (!isoDate) return '';
@@ -64,14 +68,19 @@ export function buildDutyFormSnapshot({
     ? Number(latestReview.review_round)
     : Number(duty.checking_round || 1);
 
-  const savedEntries = studentEntries.filter(
-    e => e.duty_id === duty.id && Number(e.review_round) === targetRound && e.is_checked !== false
-  );
+  const savedEntries = studentEntries.filter(e => {
+    if (e.duty_id !== duty.id || Number(e.review_round) !== targetRound) return false;
+    const status = resolveStudentEntryStatus(e);
+    return status === 'checked' || status === 'not_present';
+  });
 
   const classStudents = students.filter(s => String(s.class_id) === String(duty.class_id));
   const merged = mergeClassStudentRows({ classStudents, savedEntries });
-  const checkedRows = merged.filter(r => r.is_checked);
-  const displayRows = checkedRows.length > 0 ? checkedRows : merged;
+  const accountedRows = merged.filter(r => {
+    const status = resolveStudentEntryStatus(r);
+    return status === 'checked' || status === 'not_present';
+  });
+  const displayRows = accountedRows.length > 0 ? accountedRows : merged;
 
   const roundLogs = progressLogs
     .filter(l => l.duty_id === duty.id && Number(l.review_round) === targetRound)
@@ -105,7 +114,12 @@ export function buildDutyFormSnapshot({
 
   const totals = displayRows.reduce(
     (acc, r) => {
-      if (!r.is_checked) return acc;
+      const status = resolveStudentEntryStatus(r);
+      if (status === 'not_present') {
+        acc.notPresent += 1;
+        return acc;
+      }
+      if (status !== 'checked') return acc;
       acc.checked += 1;
       acc.unchecked += Number(r.unchecked_count || 0);
       acc.noCorrection += Number(r.no_correction_count || 0);
@@ -113,7 +127,7 @@ export function buildDutyFormSnapshot({
       acc.wrongAnswer += Number(r.wrong_answer_count || 0);
       return acc;
     },
-    { checked: 0, unchecked: 0, noCorrection: 0, poorChecking: 0, wrongAnswer: 0 }
+    { checked: 0, notPresent: 0, unchecked: 0, noCorrection: 0, poorChecking: 0, wrongAnswer: 0 }
   );
 
   return {
@@ -320,15 +334,30 @@ export async function exportRecheckingFormsPdf({
 
     const bodyRows =
       form.rows.length > 0
-        ? form.rows.map((r, idx) => [
-            idx + 1,
-            r.student_name || '',
-            r.is_checked && Number(r.unchecked_count) > 0 ? String(r.unchecked_count) : '',
-            r.is_checked && Number(r.no_correction_count) > 0 ? String(r.no_correction_count) : '',
-            r.is_checked && Number(r.poor_checking_count) > 0 ? String(r.poor_checking_count) : '',
-            r.is_checked && Number(r.wrong_answer_count) > 0 ? String(r.wrong_answer_count) : '',
-            r.is_checked ? r.remarks || '' : 'Not checked',
-          ])
+        ? form.rows.map((r, idx) => {
+            const status = resolveStudentEntryStatus(r);
+            if (status === 'not_present') {
+              return [
+                idx + 1,
+                r.student_name || '',
+                '',
+                '',
+                '',
+                '',
+                r.remarks ? `Book not present (${r.remarks})` : 'Book not present / Not rechecked',
+              ];
+            }
+            const isChecked = status === 'checked';
+            return [
+              idx + 1,
+              r.student_name || '',
+              isChecked && Number(r.unchecked_count) > 0 ? String(r.unchecked_count) : '',
+              isChecked && Number(r.no_correction_count) > 0 ? String(r.no_correction_count) : '',
+              isChecked && Number(r.poor_checking_count) > 0 ? String(r.poor_checking_count) : '',
+              isChecked && Number(r.wrong_answer_count) > 0 ? String(r.wrong_answer_count) : '',
+              isChecked ? r.remarks || '' : 'Not checked',
+            ];
+          })
         : Array.from({ length: 18 }, (_, idx) => [idx + 1, '', '', '', '', '', '']);
 
     // Pad with subtle blank numbered lines if very short (< 14 rows) so it mirrors the paper sheet cleanly
@@ -360,7 +389,12 @@ export async function exportRecheckingFormsPdf({
           String(form.totals.noCorrection),
           String(form.totals.poorChecking),
           String(form.totals.wrongAnswer),
-          form.totals.checked > 0 ? `${form.totals.checked} checked` : '',
+          [
+            form.totals.checked > 0 ? `${form.totals.checked} checked` : '',
+            form.totals.notPresent > 0 ? `${form.totals.notPresent} not present` : '',
+          ]
+            .filter(Boolean)
+            .join(', '),
         ],
       ],
       showHead: 'everyPage',
