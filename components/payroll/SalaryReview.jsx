@@ -18,6 +18,7 @@ import {
   downloadPayrollSummary,
 } from '../../utils/payroll/report';
 import { payrollUrl } from './PayrollModule';
+import { formatPayrollMonth } from '../../utils/payroll/period.mjs';
 import AttendanceSummary from './AttendanceSummary';
 import EmployeeReview from './EmployeeReview';
 
@@ -285,7 +286,8 @@ export default function SalaryReview({ mode, period, profiles }) {
               ? 'Eligible employees'
               : mode === 'approval'
                 ? 'Drafts awaiting review'
-                : 'Approved salaries'}
+                : 'Approved salaries'}{' '}
+            · {formatPayrollMonth(period)}
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">
             {rows.length} employees · {ids.length} selected
@@ -296,6 +298,18 @@ export default function SalaryReview({ mode, period, profiles }) {
           <ArrowRight size={16} />
         </Link>
       </header>
+      {mode === 'drafts' &&
+        rows.length > 0 &&
+        rows.every(r => r.scheduled_days > 0 && r.absences === r.scheduled_days) && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-100">
+            No biometric attendance punches are recorded for {formatPayrollMonth(period)} yet, so
+            scheduled workdays currently count as absent. You can{' '}
+            <Link className="font-semibold underline" href={payrollUrl('attendance', period)}>
+              import attendance for {formatPayrollMonth(period)}
+            </Link>{' '}
+            first, or waive absence days below before saving drafts.
+          </div>
+        )}
       {!rows.length ? (
         <p className={card + ' text-sm'}>
           {config.empty}{' '}

@@ -14,6 +14,7 @@ import {
 import { supabase } from '../../utils/supabaseClient';
 import { hasAnyPunch } from '../../utils/payroll/calculate';
 import { COLUMNS, parseAttendance } from '../../utils/payroll/import';
+import { formatPayrollMonth } from '../../utils/payroll/period.mjs';
 
 const formatDate = date => (date ? date.split('-').reverse().join('/') : '—');
 const displayCell = (row, column) => {
@@ -188,7 +189,8 @@ export default function PayrollImport({ period, profiles }) {
           <div>
             <h2 className="text-xl font-bold">Upload biometric attendance</h2>
             <p className="mt-1 text-sm text-slate-500">
-              Upload the first worksheet of the export for {period}. Use DD/MM/YYYY for text dates.
+              Upload the first worksheet of the export for {formatPayrollMonth(period)}. Use
+              DD/MM/YYYY for text dates.
             </p>
           </div>
           <Link className={secondary} href={payrollUrl('drafts', period)}>
@@ -322,7 +324,7 @@ export default function PayrollImport({ period, profiles }) {
                   </p>
                 </div>
                 <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                  {period}
+                  {formatPayrollMonth(period)}
                 </span>
               </div>
               {conflicts.length > 0 && (

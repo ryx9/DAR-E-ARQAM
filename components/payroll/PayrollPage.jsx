@@ -31,7 +31,7 @@ export default function PayrollPage({ children, printable = false }) {
         <Navbar />
       </div>
       <main
-        className={`${styles.workspace} mx-auto w-full max-w-7xl space-y-6 p-4 md:p-8 ${printable ? 'print:max-w-none print:p-0' : ''}`}
+        className={`${styles.workspace} mx-auto w-full max-w-7xl space-y-6 px-4 pb-8 pt-24 md:px-8 md:pb-10 md:pt-28 ${printable ? 'print:max-w-none print:p-0 print:pt-0' : ''}`}
       >
         {children}
       </main>

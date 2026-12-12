@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { supabase } from '../../utils/supabaseClient';
 import { downloadPayrollReport } from '../../utils/payroll/report';
 import { payrollUrl } from './PayrollModule';
+import { formatPayrollMonth } from '../../utils/payroll/period.mjs';
 import AttendanceSummary from './AttendanceSummary';
 import SalaryRepayment from './SalaryRepayment';
 const money = n =>
@@ -210,12 +211,17 @@ export default function SalaryPayments({ period }) {
     );
   if (!selected)
     return (
-      <p>
-        No finalised salaries for {period}.{' '}
-        <Link className="underline" href={payrollUrl('finalise', period)}>
-          View pre-approved salaries
+      <div className={card + ' text-sm'}>
+        No finalised salaries for {formatPayrollMonth(period)}.{' '}
+        <Link className="font-semibold underline" href={payrollUrl('drafts', period)}>
+          Prepare drafts
+        </Link>{' '}
+        or{' '}
+        <Link className="font-semibold underline" href={payrollUrl('finalise', period)}>
+          view pre-approved salaries
         </Link>
-      </p>
+        .
+      </div>
     );
   return (
     <div className="space-y-5">
@@ -223,7 +229,9 @@ export default function SalaryPayments({ period }) {
       <section className={panel + ' overflow-hidden'} aria-label="Payroll payment overview">
         <header className="flex flex-wrap items-start justify-between gap-3 p-4 sm:p-5">
           <div>
-            <h2 className="text-lg font-bold">Finalised payroll · {selected.period.slice(0, 7)}</h2>
+            <h2 className="text-lg font-bold">
+              Finalised payroll · {formatPayrollMonth(selected.period.slice(0, 7))}
+            </h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               {items.length} employees · Finalised payroll ledger
             </p>

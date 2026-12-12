@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import {
   ArrowRight,
@@ -9,7 +10,11 @@ import {
   Wallet,
 } from 'lucide-react';
 import { panel, primary, secondary } from '../../components/payroll/payrollStyles';
-import PayrollModule, { payrollUrl } from '../../components/payroll/PayrollModule';
+import PayrollModule, {
+  PayrollMonthPicker,
+  payrollUrl,
+} from '../../components/payroll/PayrollModule';
+import { formatPayrollMonth } from '../../utils/payroll/period.mjs';
 import { supabase } from '../../utils/supabaseClient';
 
 const stages = [
@@ -24,12 +29,9 @@ const stageLabels = [
   ['approved', 'finalise', 'Finalise salaries'],
   ['payments', 'payments', 'Payments & reports'],
 ];
-const monthLabel = month =>
-  new Intl.DateTimeFormat('en-PK', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
-    new Date(month + '-01T00:00:00Z')
-  );
 
 function Months({ period }) {
+  const router = useRouter();
   const [months, setMonths] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -69,6 +71,9 @@ function Months({ period }) {
         )
         .sort(([a], [b]) => b.localeCompare(a))
     : [];
+  const selectPeriod = nextMonth =>
+    router.push(payrollUrl('', nextMonth), undefined, { scroll: false });
+
   return (
     <div className="space-y-5">
       <section className={panel + ' overflow-hidden'}>
@@ -77,19 +82,42 @@ function Months({ period }) {
             <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">
               Selected month
             </p>
-            <h2 className="mt-1 text-xl font-bold">{monthLabel(period)}</h2>
-            {current?.stages.has('payments') && (
+            <h2 className="mt-1 text-xl font-bold">{formatPayrollMonth(period)}</h2>
+            {current?.stages.has('payments') ? (
               <p
                 className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${current.access ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}`}
               >
                 Staff portal: {current.access ? 'Open' : 'Closed'}
               </p>
+            ) : (
+              months && (
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                  {next
+                    ? 'Payroll in progress for this period.'
+                    : 'Choose any month and start by importing attendance or preparing drafts.'}
+                </p>
+              )
             )}
           </div>
-          <Link className={primary} href={payrollUrl(next?.[1] || 'attendance', period)}>
-            {next?.[2] || 'Import attendance'}
-            <ArrowRight size={16} />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <PayrollMonthPicker month={period} onChange={selectPeriod} />
+            {next ? (
+              <Link className={primary} href={payrollUrl(next[1], period)}>
+                {next[2]}
+                <ArrowRight size={16} />
+              </Link>
+            ) : (
+              <>
+                <Link className={secondary} href={payrollUrl('attendance', period)}>
+                  Import attendance
+                </Link>
+                <Link className={primary} href={payrollUrl('drafts', period)}>
+                  Prepare salaries
+                  <ArrowRight size={16} />
+                </Link>
+              </>
+            )}
+          </div>
         </header>
         <ul className="grid gap-px bg-slate-200 dark:bg-slate-800 sm:grid-cols-2 xl:grid-cols-5">
           {stages.map(([route, title, description, Icon]) => (
@@ -126,7 +154,12 @@ function Months({ period }) {
                 key={month}
                 className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5"
               >
-                <strong>{monthLabel(month)}</strong>
+                <Link
+                  href={payrollUrl('', month)}
+                  className="font-bold text-slate-900 hover:text-indigo-600 hover:underline dark:text-slate-100 dark:hover:text-indigo-300"
+                >
+                  {formatPayrollMonth(month)}
+                </Link>
                 <div className="flex flex-wrap gap-2">
                   {stageLabels
                     .filter(([stage]) => state.stages.has(stage))
@@ -149,7 +182,8 @@ function Months({ period }) {
         ) : (
           months && (
             <p className="p-4 text-sm text-slate-500">
-              Saved payroll from other months will appear here.
+              Saved payroll from other months will appear here. Use the period picker above to jump
+              to any month.
             </p>
           )
         )}

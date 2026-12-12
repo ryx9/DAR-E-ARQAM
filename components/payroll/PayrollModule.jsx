@@ -5,6 +5,8 @@ import {
   Banknote,
   CalendarDays,
   CalendarCheck,
+  ChevronLeft,
+  ChevronRight,
   ClipboardCheck,
   Clock3,
   FileSpreadsheet,
@@ -16,6 +18,13 @@ import {
 import PayrollPage, { PayrollHeading } from './PayrollPage';
 import { field, panel, secondary } from './payrollStyles';
 import { supabase } from '../../utils/supabaseClient';
+import {
+  currentPayrollPeriod,
+  isValidPayrollPeriod,
+  PAYROLL_MONTHS,
+  payrollYearOptions,
+  shiftPayrollPeriod,
+} from '../../utils/payroll/period.mjs';
 
 export const sections = [
   ['', 'Overview', House, 'Payroll'],
@@ -31,15 +40,90 @@ export const sections = [
 export function payrollUrl(section, month) {
   return { pathname: '/admin/payroll' + (section ? '/' + section : ''), query: { month } };
 }
+
+export function PayrollMonthPicker({ month, onChange }) {
+  const currentMonth = currentPayrollPeriod();
+  const [selectedYear, selectedMonth] = month.split('-');
+  const years = payrollYearOptions(month);
+
+  return (
+    <div
+      role="group"
+      aria-label="Payroll month"
+      className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm dark:border-slate-700 dark:bg-slate-900"
+    >
+      <span className="hidden items-center gap-1.5 pl-2 pr-1 text-xs font-semibold text-slate-500 dark:text-slate-400 sm:inline-flex">
+        <CalendarDays size={15} aria-hidden="true" />
+        Period
+      </span>
+      <button
+        type="button"
+        aria-label="Previous month"
+        title="Previous month"
+        onClick={() => onChange(shiftPayrollPeriod(month, -1))}
+        className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+      >
+        <ChevronLeft size={16} />
+      </button>
+      <select
+        aria-label="Payroll month"
+        value={selectedMonth}
+        className={field + ' h-9 min-h-0 px-2.5 py-1 text-sm font-semibold'}
+        onChange={e => onChange(`${selectedYear}-${e.target.value}`)}
+      >
+        {PAYROLL_MONTHS.map(item => (
+          <option key={item.value} value={item.value}>
+            {item.label}
+          </option>
+        ))}
+      </select>
+      <select
+        aria-label="Payroll year"
+        value={selectedYear}
+        className={field + ' h-9 min-h-0 px-2.5 py-1 text-sm font-semibold tabular-nums'}
+        onChange={e => onChange(`${e.target.value}-${selectedMonth}`)}
+      >
+        {years.map(year => (
+          <option key={year} value={year}>
+            {year}
+          </option>
+        ))}
+      </select>
+      <button
+        type="button"
+        aria-label="Next month"
+        title="Next month"
+        onClick={() => onChange(shiftPayrollPeriod(month, 1))}
+        className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+      >
+        <ChevronRight size={16} />
+      </button>
+      {month !== currentMonth && (
+        <button
+          type="button"
+          onClick={() => onChange(currentMonth)}
+          className="h-9 rounded-xl bg-indigo-50 px-2.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-300 dark:hover:bg-indigo-900/60"
+        >
+          Current
+        </button>
+      )}
+    </div>
+  );
+}
+
 export default function PayrollModule({ section, children, needsProfiles = false }) {
   const router = useRouter();
   const [role, setRole] = useState(null);
   const [profiles, setProfiles] = useState(null);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
-  const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(router.query.month)
+  const month = isValidPayrollPeriod(router.query.month)
     ? router.query.month
-    : new Date().toLocaleDateString('sv-SE').slice(0, 7);
+    : currentPayrollPeriod();
+  const changeMonth = nextMonth => {
+    if (!isValidPayrollPeriod(nextMonth)) return;
+    router.push(payrollUrl(section, nextMonth), undefined, { scroll: false });
+  };
   useEffect(() => setRole(localStorage.getItem('UserRole') || ''), []);
   useEffect(() => {
     if (role !== 'superadmin' || !needsProfiles) return;
@@ -58,8 +142,8 @@ export default function PayrollModule({ section, children, needsProfiles = false
       active = false;
     };
   }, [role, needsProfiles, retry]);
-  if (role === null || !router.isReady) return <p className="p-6">Loading payroll…</p>;
-  if (role !== 'superadmin') return <p className="p-6">Superadmin access required.</p>;
+  if (role === null || !router.isReady) return <p className="p-6 pt-28">Loading payroll…</p>;
+  if (role !== 'superadmin') return <p className="p-6 pt-28">Superadmin access required.</p>;
   const active = sections.find(([id]) => id === (section || '')) || sections[0];
   const title = section ? active[1] : 'Payroll';
   return (
@@ -71,18 +155,7 @@ export default function PayrollModule({ section, children, needsProfiles = false
           !section ? 'Manage attendance, monthly salaries and staff repayments.' : undefined
         }
         actions={
-          section !== 'advances' && (
-            <label className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
-              <CalendarDays size={16} aria-hidden="true" />
-              Payroll month
-              <input
-                type="month"
-                value={month}
-                className={field}
-                onChange={e => e.target.value && router.push(payrollUrl(section, e.target.value))}
-              />
-            </label>
-          )
+          section !== 'advances' && <PayrollMonthPicker month={month} onChange={changeMonth} />
         }
       />
       <nav aria-label="Payroll sections" className={panel + ' p-3'}>
