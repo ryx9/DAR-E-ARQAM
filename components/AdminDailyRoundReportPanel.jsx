@@ -259,7 +259,7 @@ export default function AdminDailyRoundReportPanel() {
       totalWeeks,
       recorded,
       extrapolated,
-      avgWeekScore: totalWeeks ? (totalScore / totalWeeks).toFixed(1) : '—',
+      avgWeekScore: totalWeeks ? (totalScore / totalWeeks).toFixed(2) : '—',
     };
   }, [sheets]);
 
@@ -727,13 +727,14 @@ export default function AdminDailyRoundReportPanel() {
                                     }}
                                     className="rounded border border-input bg-background px-1.5 py-0.5 text-center text-xs font-semibold"
                                   >
-                                    {Array.from({ length: row.maxMarks + 1 }, (_, n) => n).map(
-                                      n => (
-                                        <option key={n} value={n}>
-                                          {n}
-                                        </option>
-                                      )
-                                    )}
+                                    {Array.from(
+                                      { length: (row.maxMarks - 1) * 4 + 1 },
+                                      (_, i) => 1 + i * 0.25
+                                    ).map(n => (
+                                      <option key={n} value={n}>
+                                        {n}
+                                      </option>
+                                    ))}
                                   </select>
                                 ) : (
                                   <span className="text-muted-foreground">—</span>

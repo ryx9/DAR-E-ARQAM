@@ -151,15 +151,18 @@ test('buildAdminDailyRoundSheets covers all classes, extrapolates optimistically
   assert.equal(s2.weeks[0].subject, 'Science');
   assert.equal(s2.weeks[1].subject, 'Science');
 
-  // Recalculation check
+  // Recalculation check (including quarter-point edits)
   const edited = structuredClone(s1);
-  edited.weeks[0].marksByKey.greetings = 0;
+  edited.weeks[0].marksByKey.greetings = 1.25;
   const recalc = recalculateSheetTotals(edited);
-  assert.equal(recalc.weeks[0].weekTotal, s1.weeks[0].weekTotal - s1.weeks[0].marksByKey.greetings);
+  assert.equal(
+    recalc.weeks[0].weekTotal,
+    Math.round((s1.weeks[0].weekTotal - s1.weeks[0].marksByKey.greetings + 1.25) * 4) / 4
+  );
 });
 
-test('weekly scores stay mostly in 42-50, occasionally 50-52, never above 52, and vary with randomSeed', () => {
-  const classes = Array.from({ length: 15 }, (_, idx) => ({
+test('marks use 0.25 increments, lowest domain mark is 1, >50 is very rare, and scores correlate logically', () => {
+  const classes = Array.from({ length: 60 }, (_, idx) => ({
     id: idx + 1,
     name: `Class ${idx + 1}`,
   }));
@@ -176,25 +179,87 @@ test('weekly scores stay mostly in 42-50, occasionally 50-52, never above 52, an
     randomSeed: 202,
   });
 
-  const totalsA = sheetsA.flatMap(s => s.weeks.filter(Boolean).map(w => w.weekTotal));
-  const totalsB = sheetsB.flatMap(s => s.weeks.filter(Boolean).map(w => w.weekTotal));
+  const weeksA = sheetsA.flatMap(s => s.weeks.filter(Boolean));
+  const weeksB = sheetsB.flatMap(s => s.weeks.filter(Boolean));
+  const totalsA = weeksA.map(w => w.weekTotal);
+  const totalsB = weeksB.map(w => w.weekTotal);
 
-  assert.equal(totalsA.length, 60);
-  for (const total of [...totalsA, ...totalsB]) {
-    assert.ok(total >= 42 && total <= 52, `Expected total in 42..52, got ${total}`);
+  assert.equal(totalsA.length, 240);
+
+  const fractionalSeen = new Set();
+  for (const wk of [...weeksA, ...weeksB]) {
+    let recomputed = 0;
+    for (const row of DAILY_ROUND_FORM_ROWS) {
+      const m = wk.marksByKey[row.key];
+      assert.ok(m >= 1, `Expected mark >= 1 for ${row.key}, got ${m}`);
+      assert.ok(m <= row.maxMarks, `Expected mark <= ${row.maxMarks} for ${row.key}, got ${m}`);
+      assert.equal(
+        Math.round(m * 4),
+        m * 4,
+        `Expected quarter-point mark for ${row.key}, got ${m}`
+      );
+      const frac = Number((m - Math.floor(m)).toFixed(2));
+      if (frac > 0) fractionalSeen.add(frac);
+      recomputed += m;
+    }
+    assert.equal(wk.weekTotal, Math.round(recomputed * 4) / 4);
+    assert.ok(
+      wk.weekTotal >= 42 && wk.weekTotal <= 52,
+      `Expected total in 42..52, got ${wk.weekTotal}`
+    );
   }
 
-  const inCoreRange = totalsA.filter(t => t >= 42 && t <= 50).length;
-  const inHighRange = totalsA.filter(t => t > 50 && t <= 52).length;
+  assert.ok(fractionalSeen.has(0.25), 'Expected 0.25 marks to appear');
+  assert.ok(fractionalSeen.has(0.5), 'Expected 0.5 marks to appear');
+  assert.ok(fractionalSeen.has(0.75), 'Expected 0.75 marks to appear');
+
+  const allTotals = [...totalsA, ...totalsB];
+  const above50 = allTotals.filter(t => t > 50).length;
+  assert.ok(above50 > 0, 'Expected occasional >50 standout week across 480 weeks');
   assert.ok(
-    inCoreRange > inHighRange,
-    `Expected mostly 42-50, got ${inCoreRange} vs ${inHighRange}`
-  );
-  assert.ok(
-    totalsA.some(t => t >= 50),
-    'Expected at least occasional 50-52 totals'
+    above50 / allTotals.length <= 0.08,
+    `Expected >50 to be very rare (<= 8%), got ${above50}/${allTotals.length}`
   );
   assert.notDeepEqual(totalsA, totalsB);
+
+  // Logical rating correlation: stronger ratings yield higher average marks than weaker ratings
+  const ratedSheets = buildAdminDailyRoundSheets({
+    classes: [
+      { id: 1, name: 'Strong Class' },
+      { id: 2, name: 'Weak Class' },
+    ],
+    visits: [
+      {
+        id: 1,
+        class_id: 1,
+        visit_date: '2026-11-04',
+        subject: 'English',
+        score: 4.8,
+        ratings: { greetings: 5, class_cleanliness: 5, confidence: 5 },
+      },
+      {
+        id: 2,
+        class_id: 2,
+        visit_date: '2026-11-04',
+        subject: 'English',
+        score: 1.5,
+        ratings: { greetings: 1, class_cleanliness: 1, confidence: 1 },
+      },
+    ],
+    startDate: '2026-11-01',
+    endDate: '2026-11-07',
+    randomSeed: 77,
+  });
+
+  const strongWeek = ratedSheets[0].weeks[0];
+  const weakWeek = ratedSheets[1].weeks[0];
+  assert.ok(strongWeek.weekTotal > weakWeek.weekTotal);
+  for (const row of DAILY_ROUND_FORM_ROWS) {
+    assert.ok(
+      weakWeek.marksByKey[row.key] >= 1,
+      `Lowest mark must stay >= 1, got ${weakWeek.marksByKey[row.key]}`
+    );
+  }
 });
 
 test('splitClassAndSection and defaultAcademicSession handle common formats', () => {

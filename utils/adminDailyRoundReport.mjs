@@ -425,28 +425,19 @@ function computeClassBaselineRatings(visits = []) {
   return { perKey, overall };
 }
 
+function roundQuarter(value) {
+  return Math.round(Number(value) * 4) / 4;
+}
+
 function optimisticMark(rating, maxMarks, seed) {
-  // Rating is on a 1..5 scale. Spread marks realistically with a slight
-  // optimistic lean and per-row randomness so weeks don't saturate at 55/55.
-  const u = seededUnit(seed);
-  if (rating >= 4.75) {
-    return u < 0.78 ? maxMarks : Math.max(1, maxMarks - 1);
-  }
-  if (rating >= 4.25) {
-    return u < 0.68 ? maxMarks : Math.max(1, maxMarks - 1);
-  }
-  if (rating >= 3.75) {
-    return u < 0.58 ? maxMarks : Math.max(1, maxMarks - 1);
-  }
-  if (rating >= 3.0) {
-    if (maxMarks === 3) return u < 0.45 ? 3 : 2;
-    return u < 0.44 ? 2 : 1;
-  }
-  if (rating >= 2.0) {
-    if (maxMarks === 3) return u < 0.4 ? 2 : 1;
-    return u < 0.22 ? 2 : 1;
-  }
-  return u < 0.6 ? 1 : 0;
+  // Rating is on a 1..5 scale. Map logically to [1, maxMarks] in 0.25 steps
+  // with per-row randomness so marks use .25/.5/.75/integers naturally and never drop below 1.
+  const u1 = seededUnit(seed);
+  const u2 = seededUnit(`${seed}:q`);
+  const jitter = ((u1 + u2) / 2 - 0.5) * (maxMarks === 3 ? 1.1 : 0.72);
+  const normalized = (Math.max(1, Math.min(5, rating)) - 1) / 4;
+  const raw = 1 + normalized * (maxMarks - 1) + jitter;
+  return Math.max(1, Math.min(maxMarks, roundQuarter(raw)));
 }
 
 function buildMarksForWeek({ visit, baseline, classId, monthKey, weekIndex, randomSeed = 0 }) {
@@ -455,28 +446,29 @@ function buildMarksForWeek({ visit, baseline, classId, monthKey, weekIndex, rand
     visit?.score != null && Number.isFinite(Number(visit.score)) ? Number(visit.score) : null;
   const seedPrefix = randomSeed ? `${randomSeed}:` : '';
 
-  // Mostly 42-50 (with cap 45..50), and ~18% of weeks landing in 50-52
+  // Restrained weekly range: mostly < 50 (cap 45..49.75), very rarely above 50 (50.25..51.5, ~3.5%)
   const capRoll = seededUnit(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:caproll`);
-  const allowHighWeek = capRoll >= 0.82;
+  const allowHighWeek = capRoll >= 0.965;
+  const capSteps = hashSeed(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:cap`);
   const weekCap = allowHighWeek
-    ? 50 + (hashSeed(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:cap`) % 3)
-    : 45 + (hashSeed(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:cap`) % 6);
+    ? roundQuarter(50.25 + (capSteps % 6) * 0.25) // 50.25 .. 51.5
+    : roundQuarter(45 + (capSteps % 20) * 0.25); // 45.0 .. 49.75
   const weekVariance =
-    (seededUnit(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:var`) - 0.5) * 0.6;
+    (seededUnit(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:var`) - 0.5) * 0.65;
 
   const rowEntries = DAILY_ROUND_FORM_ROWS.map(row => {
     const rowJitter =
-      (seededUnit(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:${row.key}:jit`) - 0.5) * 0.55;
+      (seededUnit(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:${row.key}:jit`) - 0.5) * 0.7;
     let rating = null;
     if (ratings) {
       const vals = row.sources.map(src => numericRating(ratings[src])).filter(v => v !== null);
       if (vals.length) {
         rating = Math.max(
           1,
-          Math.min(5, vals.reduce((a, b) => a + b, 0) / vals.length + 0.1 + rowJitter)
+          Math.min(5, vals.reduce((a, b) => a + b, 0) / vals.length + 0.08 + rowJitter)
         );
       } else if (visitOverall !== null) {
-        rating = Math.max(1, Math.min(5, visitOverall + 0.1 + rowJitter));
+        rating = Math.max(1, Math.min(5, visitOverall + 0.08 + rowJitter));
       }
     }
     if (rating === null) {
@@ -486,7 +478,7 @@ function buildMarksForWeek({ visit, baseline, classId, monthKey, weekIndex, rand
       const base = baseVals.length
         ? baseVals.reduce((a, b) => a + b, 0) / baseVals.length
         : (baseline.overall ?? 3.9);
-      rating = Math.max(2.8, Math.min(4.8, base + 0.1 + weekVariance + rowJitter));
+      rating = Math.max(2.6, Math.min(4.85, base + 0.05 + weekVariance + rowJitter));
     }
 
     const mark = optimisticMark(
@@ -498,20 +490,19 @@ function buildMarksForWeek({ visit, baseline, classId, monthKey, weekIndex, rand
     return { row, rating, mark, tie };
   });
 
-  let weekTotal = rowEntries.reduce((sum, entry) => sum + entry.mark, 0);
+  let weekTotal = roundQuarter(rowEntries.reduce((sum, entry) => sum + entry.mark, 0));
 
-  // Enforce the per-week ceiling (45-50 mostly, 50-52 occasionally)
+  // Enforce the per-week ceiling in 0.25 steps without ever dropping any domain below 1
   if (weekTotal > weekCap) {
     const trimOrder = [...rowEntries].sort((a, b) => a.rating - b.rating || a.tie - b.tie);
     let safety = 0;
-    while (weekTotal > weekCap && safety < 100) {
+    while (weekTotal > weekCap && safety < 40) {
       let changed = false;
       for (const entry of trimOrder) {
         if (weekTotal <= weekCap) break;
-        const minAllowed = entry.rating >= 2.2 ? 1 : 0;
-        if (entry.mark > minAllowed) {
-          entry.mark -= 1;
-          weekTotal -= 1;
+        if (entry.mark > 1) {
+          entry.mark = roundQuarter(entry.mark - 0.25);
+          weekTotal = roundQuarter(weekTotal - 0.25);
           changed = true;
         }
       }
@@ -520,28 +511,30 @@ function buildMarksForWeek({ visit, baseline, classId, monthKey, weekIndex, rand
     }
   }
 
-  // Keep healthy/extrapolated sheets mostly in 42-50, with occasional 50-52 standout weeks
+  // Keep healthy/extrapolated sheets mostly in 42..49.75, and very rarely 50.25..51.5
   const avgEffectiveRating =
     rowEntries.reduce((sum, entry) => sum + entry.rating, 0) / rowEntries.length;
-  const optimisticFloor = Math.min(
-    weekCap,
-    allowHighWeek && avgEffectiveRating >= 3.4
-      ? 50 + (hashSeed(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:flr`) % (weekCap - 49))
-      : avgEffectiveRating >= 3.2
-        ? 42 + (hashSeed(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:flr`) % 5)
-        : 39 + (hashSeed(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:flr`) % 4)
-  );
+  const floorSteps = hashSeed(`${seedPrefix}${classId}:${monthKey}:w${weekIndex}:flr`);
+  let optimisticFloor = 27;
+  if (allowHighWeek && avgEffectiveRating >= 3.4) {
+    const highRangeSteps = Math.max(1, Math.round((weekCap - 50.25) * 4) + 1);
+    optimisticFloor = Math.min(weekCap, roundQuarter(50.25 + (floorSteps % highRangeSteps) * 0.25));
+  } else if (avgEffectiveRating >= 3.2) {
+    optimisticFloor = Math.min(weekCap, roundQuarter(42 + (floorSteps % 19) * 0.25)); // 42 .. 46.5
+  } else if (avgEffectiveRating >= 2.5) {
+    optimisticFloor = Math.min(weekCap, roundQuarter(36 + (floorSteps % 16) * 0.25)); // 36 .. 39.75
+  }
 
   if (weekTotal < optimisticFloor) {
     const boostOrder = [...rowEntries].sort((a, b) => b.rating - a.rating || a.tie - b.tie);
     let safety = 0;
-    while (weekTotal < optimisticFloor && safety < 100) {
+    while (weekTotal < optimisticFloor && safety < 40) {
       let changed = false;
       for (const entry of boostOrder) {
         if (weekTotal >= optimisticFloor) break;
         if (entry.mark < entry.row.maxMarks) {
-          entry.mark += 1;
-          weekTotal += 1;
+          entry.mark = roundQuarter(entry.mark + 0.25);
+          weekTotal = roundQuarter(weekTotal + 0.25);
           changed = true;
         }
       }
@@ -596,11 +589,10 @@ export function recalculateSheetTotals(sheet) {
   let activeWeeksCount = 0;
   const weeks = (sheet.weeks || []).map(week => {
     if (!week) return null;
-    const weekTotal = DAILY_ROUND_FORM_ROWS.reduce(
-      (sum, row) => sum + Number(week.marksByKey?.[row.key] ?? 0),
-      0
+    const weekTotal = roundQuarter(
+      DAILY_ROUND_FORM_ROWS.reduce((sum, row) => sum + Number(week.marksByKey?.[row.key] ?? 0), 0)
     );
-    obtainedMarksTotal += weekTotal;
+    obtainedMarksTotal = roundQuarter(obtainedMarksTotal + weekTotal);
     activeWeeksCount += 1;
     return { ...week, weekTotal };
   });
