@@ -19,11 +19,23 @@ import {
 import { useToast } from '../../../hooks/use-toast';
 import { printReceipt } from '../../../utils/printReceipt';
 import {
+  DAILY_LATE_FEE,
+  LATE_PAYMENT_FINE_TYPE,
+  buildLateFineDescription,
+  computePaymentWithFine,
+  getLateDays,
+  roundCurrency,
+  statusAfterPayment,
+  suggestedLateFine,
+} from '../../../utils/lateFeeFine.mjs';
+import {
+  AlertCircle,
   ArrowLeft,
   Printer,
   CreditCard,
   Ban,
   ArrowRight,
+  Clock,
   History,
   BellRing,
   CalendarDays,
@@ -66,6 +78,11 @@ export default function PayInvoiceContent() {
   const [paymentInputs, setPaymentInputs] = useState({});
   const [notes, setNotes] = useState('');
 
+  // Late Payment Fine State
+  const [applyLateFine, setApplyLateFine] = useState(false);
+  const [lateFineInput, setLateFineInput] = useState('');
+  const [lateFineNote, setLateFineNote] = useState('');
+
   // Payment Method State
   const [paymentMethod, setPaymentMethod] = useState('cash'); // Default: Cash
   const [paymentDate, setPaymentDate] = useState(todayLocal());
@@ -99,6 +116,9 @@ export default function PayInvoiceContent() {
   const fetchInvoiceData = async () => {
     try {
       setLoading(true);
+      setApplyLateFine(false);
+      setLateFineInput('');
+      setLateFineNote('');
 
       const { data: invData, error: invError } = await supabase
         .from('fee_invoices')
@@ -184,33 +204,38 @@ export default function PayInvoiceContent() {
     setPaymentInputs(prev => ({ ...prev, [detailId]: numVal }));
   };
 
-  let totalPayingNow = 0;
-  let isAnyItemOverpaying = false;
+  const handleLateFineChange = val => {
+    if (val !== '' && parseFloat(val) < 0) return;
+    setLateFineInput(val);
+  };
 
-  const calculatedDetails = details.map(item => {
-    const totalAmount = item.amount || 0;
-    const alreadyPaid = paidHistoryMap[item.id] || 0;
-    const remainingBalance = totalAmount - alreadyPaid;
-    const payingNow = paymentInputs[item.id] || 0;
-
-    const isOver = payingNow > remainingBalance + 0.1;
-    if (isOver) isAnyItemOverpaying = true;
-    totalPayingNow += payingNow;
-
-    return {
-      ...item,
-      totalAmount,
-      alreadyPaid,
-      remainingBalance,
-      payingNow,
-      isOver,
-      isFullyPaid: remainingBalance <= 0,
-    };
+  const effectivePaymentDate = isSuperAdmin && paymentDate ? paymentDate : todayLocal();
+  const daysLate = getLateDays(invoice?.due_date, effectivePaymentDate);
+  const suggestedFine = suggestedLateFine(invoice?.due_date, effectivePaymentDate);
+  const defaultFineDescription = buildLateFineDescription({
+    dueDate: invoice?.due_date,
+    daysLate,
   });
 
-  const grandTotal = invoice?.total_amount || 0;
-  const totalPreviouslyPaid = Object.values(paidHistoryMap).reduce((a, b) => a + b, 0);
-  const globalBalance = grandTotal - totalPreviouslyPaid;
+  const {
+    calculatedDetails,
+    isAnyItemOverpaying,
+    normalizedFineAmount,
+    fineMissingOrInvalid,
+    totalPayingNow,
+    totalPreviouslyPaid,
+    baseGrandTotal: grandTotal,
+    updatedGrandTotal,
+    globalBalance,
+    effectiveBalanceDue,
+  } = computePaymentWithFine({
+    details,
+    paidHistoryMap,
+    paymentInputs,
+    grandTotal: invoice?.total_amount || 0,
+    applyLateFine,
+    fineAmount: lateFineInput,
+  });
 
   // --- Handlers ---
   const handleManualIdSubmit = e => {
@@ -220,8 +245,14 @@ export default function PayInvoiceContent() {
   };
 
   const handlePaymentSubmit = async () => {
-    if (submitting || totalPayingNow <= 0 || isAnyItemOverpaying) return;
+    if (submitting || totalPayingNow <= 0 || isAnyItemOverpaying || fineMissingOrInvalid) return;
     setSubmitting(true);
+
+    const hasLateFine = applyLateFine && normalizedFineAmount > 0;
+    const targetInvoiceId = invoice?.id ?? invoiceId;
+    let insertedFineDetail = null;
+    let totalUpdated = false;
+    let previousInvoiceTotal = grandTotal;
 
     try {
       const {
@@ -243,11 +274,68 @@ export default function PayInvoiceContent() {
       const paidAt = isSuperAdmin
         ? new Date(`${paymentDate}T12:00:00`).toISOString()
         : new Date().toISOString();
+
+      // Reload latest invoice total and payments so appending a fine never uses stale figures.
+      const [
+        { data: freshInvoice, error: freshInvErr },
+        { data: freshPayments, error: freshPayErr },
+      ] = await Promise.all([
+        supabase
+          .from('fee_invoices')
+          .select('id, total_amount, status')
+          .eq('id', targetInvoiceId)
+          .single(),
+        supabase.from('fee_payments').select('amount').eq('invoice_id', targetInvoiceId),
+      ]);
+      if (freshInvErr || !freshInvoice) {
+        throw freshInvErr || new Error('Could not load the latest invoice record.');
+      }
+      if (freshPayErr) throw freshPayErr;
+      if (freshInvoice.status === 'expired') {
+        throw new Error('This invoice is marked expired and cannot accept new payments.');
+      }
+
+      previousInvoiceTotal = roundCurrency(freshInvoice.total_amount || 0);
+      const freshPreviouslyPaid = roundCurrency(
+        (freshPayments || []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0)
+      );
+      const finalGrandTotal = hasLateFine
+        ? roundCurrency(previousInvoiceTotal + normalizedFineAmount)
+        : previousInvoiceTotal;
+
+      if (hasLateFine) {
+        const fineDescription = buildLateFineDescription({
+          dueDate: invoice?.due_date,
+          daysLate,
+          customNote: lateFineNote,
+        });
+
+        const { data: fineDetail, error: fineDetailError } = await supabase
+          .from('fee_invoice_details')
+          .insert({
+            invoice_id: targetInvoiceId,
+            fee_type: LATE_PAYMENT_FINE_TYPE,
+            description: fineDescription,
+            amount: normalizedFineAmount,
+          })
+          .select()
+          .single();
+        if (fineDetailError) throw fineDetailError;
+        insertedFineDetail = fineDetail;
+
+        const { error: totalUpdateError } = await supabase
+          .from('fee_invoices')
+          .update({ total_amount: finalGrandTotal })
+          .eq('id', targetInvoiceId);
+        if (totalUpdateError) throw totalUpdateError;
+        totalUpdated = true;
+      }
+
       const paymentInserts = [];
       calculatedDetails.forEach(item => {
         if (item.payingNow > 0) {
           paymentInserts.push({
-            invoice_id: invoiceId,
+            invoice_id: targetInvoiceId,
             invoice_detail_id: item.id,
             amount: item.payingNow,
             payment_method: paymentMethod,
@@ -258,23 +346,33 @@ export default function PayInvoiceContent() {
         }
       });
 
+      if (insertedFineDetail) {
+        paymentInserts.push({
+          invoice_id: targetInvoiceId,
+          invoice_detail_id: insertedFineDetail.id,
+          amount: normalizedFineAmount,
+          payment_method: paymentMethod,
+          notes: notes,
+          paid_at: paidAt,
+          cashier_profile_id: cashier.id,
+        });
+      }
+
       if (paymentInserts.length > 0) {
         const { error: payError } = await supabase.from('fee_payments').insert(paymentInserts);
         if (payError) throw payError;
       }
 
-      const totalPaidAfter = totalPreviouslyPaid + totalPayingNow;
-      let newStatus = 'unpaid';
-      if (totalPaidAfter >= grandTotal) newStatus = 'paid';
-      else if (totalPaidAfter > 0) newStatus = 'partial';
+      const totalPaidAfter = roundCurrency(freshPreviouslyPaid + totalPayingNow);
+      const newStatus = statusAfterPayment(finalGrandTotal, totalPaidAfter);
 
       const { error: invoiceUpdateError } = await supabase
         .from('fee_invoices')
         .update({ status: newStatus })
-        .eq('id', invoiceId);
+        .eq('id', targetInvoiceId);
       if (invoiceUpdateError) throw invoiceUpdateError;
 
-      const balanceAfterPayment = Math.max(0, globalBalance - totalPayingNow);
+      const balanceAfterPayment = Math.max(0, roundCurrency(finalGrandTotal - totalPaidAfter));
       const parentPhone = String(student?.mobilenumber || '').trim();
 
       // SET STUDENT TO ACTIVE IF STATUS WAS invoice_generated AND ANY PAYMENT RECEIVED
@@ -290,7 +388,7 @@ export default function PayInvoiceContent() {
       }
 
       // CLEAR STUDENT IF FULLY PAID
-      if (totalPaidAfter >= grandTotal && student?.studentid) {
+      if (totalPaidAfter >= finalGrandTotal && student?.studentid) {
         const { error: studentUpdateError } = await supabase
           .from('students')
           .update({ Clear: true })
@@ -301,6 +399,21 @@ export default function PayInvoiceContent() {
         }
       }
 
+      const receiptItems = insertedFineDetail
+        ? [
+            ...calculatedDetails,
+            {
+              ...insertedFineDetail,
+              totalAmount: normalizedFineAmount,
+              alreadyPaid: 0,
+              remainingBalance: normalizedFineAmount,
+              payingNow: normalizedFineAmount,
+              isOver: false,
+              isFullyPaid: true,
+            },
+          ]
+        : calculatedDetails;
+
       // GENERATE & INSERT WHATSAPP MESSAGE (Conditional)
       if (sendMessageToParent && parentPhone) {
         const receiptText = parentMessage(
@@ -308,9 +421,9 @@ export default function PayInvoiceContent() {
           [
             `Student: ${student?.name} · DAS ${student?.studentid}`,
             student?.classes?.name && `Class: ${student.classes.name}`,
-            `Invoice #${invoiceId}`,
+            `Invoice #${targetInvoiceId}`,
             `Payment date: ${messageDate(paidAt)}`,
-            ...feeLines(calculatedDetails.map(item => [item.fee_type, item.payingNow])),
+            ...feeLines(receiptItems.map(item => [item.fee_type, item.payingNow])),
             `*Paid: ${rupees(totalPayingNow)}*`,
             `Payment method: ${paymentMethod.toUpperCase()}`,
             `Remaining balance: ${rupees(balanceAfterPayment)}`,
@@ -340,8 +453,8 @@ export default function PayInvoiceContent() {
       // Start printing before navigating away so the browser has a live receipt frame.
       await printReceipt({
         student,
-        invoiceId,
-        items: calculatedDetails,
+        invoiceId: targetInvoiceId,
+        items: receiptItems,
         totalPaidNow: totalPayingNow,
         balanceAfterPayment,
         receiptDate: paidAt,
@@ -350,6 +463,15 @@ export default function PayInvoiceContent() {
 
       router.replace('/admin/invoices');
     } catch (error) {
+      if (totalUpdated) {
+        await supabase
+          .from('fee_invoices')
+          .update({ total_amount: previousInvoiceTotal })
+          .eq('id', targetInvoiceId);
+      }
+      if (insertedFineDetail?.id) {
+        await supabase.from('fee_invoice_details').delete().eq('id', insertedFineDetail.id);
+      }
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
       setSubmitting(false);
     }
@@ -546,7 +668,7 @@ export default function PayInvoiceContent() {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-5">
             <section className="order-2 min-w-0 space-y-6 md:col-span-2">
               <div className={`${cardClass} overflow-hidden`}>
-                <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-900">
                   <div>
                     <h2 className="font-bold">Payment allocation</h2>
                     <p className="mt-0.5 text-sm text-slate-500">
@@ -554,6 +676,44 @@ export default function PayInvoiceContent() {
                     </p>
                   </div>
                   <CreditCard className="h-5 w-5 text-indigo-500" />
+                </div>
+                <div
+                  className={`flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5 transition-colors ${
+                    applyLateFine
+                      ? 'border-amber-200 bg-amber-50/80 dark:border-amber-500/30 dark:bg-amber-500/10'
+                      : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/60'
+                  }`}
+                >
+                  <label className="flex cursor-pointer items-start gap-3">
+                    <input
+                      type="checkbox"
+                      checked={applyLateFine}
+                      onChange={e => setApplyLateFine(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 accent-amber-600"
+                    />
+                    <span>
+                      <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                        Add late payment fine
+                      </span>
+                      <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
+                        {daysLate > 0
+                          ? `Past due (${invoice?.due_date} · ${daysLate} day${daysLate === 1 ? '' : 's'} late · standard Rs. ${DAILY_LATE_FEE}/day = Rs. ${suggestedFine.toLocaleString()}). Appends to Invoice #${invoiceId}.`
+                          : `When enabled, the fine you enter is appended to Invoice #${invoiceId} and included in this payment.`}
+                      </span>
+                    </span>
+                  </label>
+                  {applyLateFine && daysLate > 0 && suggestedFine > 0 && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setLateFineInput(String(suggestedFine))}
+                      className="border-amber-300 bg-white text-xs font-semibold text-amber-800 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-slate-900 dark:text-amber-200 dark:hover:bg-amber-500/20"
+                    >
+                      Use Rs. {suggestedFine.toLocaleString()} ({daysLate}d × {DAILY_LATE_FEE})
+                    </Button>
+                  )}
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[600px] text-left text-xs md:min-w-[720px] md:text-sm">
@@ -621,6 +781,55 @@ export default function PayInvoiceContent() {
                           </td>
                         </tr>
                       ))}
+                      {applyLateFine && (
+                        <tr className="border-t border-amber-200 bg-amber-50/50 dark:border-amber-500/30 dark:bg-amber-500/[0.07]">
+                          <td className="p-4">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-semibold text-amber-950 dark:text-amber-200">
+                                {LATE_PAYMENT_FINE_TYPE}
+                              </span>
+                              <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                                Appends to invoice
+                              </span>
+                            </div>
+                            <Input
+                              type="text"
+                              value={lateFineNote}
+                              onChange={e => setLateFineNote(e.target.value)}
+                              placeholder={defaultFineDescription}
+                              className="mt-2 h-8 max-w-md border-amber-200 bg-white text-xs dark:border-amber-500/30 dark:bg-slate-900"
+                            />
+                          </td>
+                          <td className="p-4 text-right font-mono font-semibold text-amber-800 dark:text-amber-300">
+                            +{normalizedFineAmount.toLocaleString()}
+                          </td>
+                          <td className="p-4 text-right font-mono text-slate-400">—</td>
+                          <td className="p-4 text-right font-mono font-semibold text-amber-900 dark:text-amber-200">
+                            {normalizedFineAmount.toLocaleString()}
+                          </td>
+                          <td
+                            className={`bg-amber-100/60 p-3 dark:bg-amber-500/10 ${fineMissingOrInvalid ? 'bg-rose-50 dark:bg-rose-500/10' : ''}`}
+                          >
+                            <Input
+                              type="number"
+                              min="0"
+                              step="any"
+                              aria-label="Late payment fine amount"
+                              value={lateFineInput}
+                              onChange={e => handleLateFineChange(e.target.value)}
+                              placeholder={
+                                suggestedFine > 0 ? String(suggestedFine) : 'Fine amount'
+                              }
+                              className={`h-10 text-right font-mono dark:border-slate-700 dark:bg-slate-800 ${fineMissingOrInvalid ? 'border-amber-500' : ''}`}
+                            />
+                            {fineMissingOrInvalid && (
+                              <p className="mt-1 text-right text-xs text-amber-800 dark:text-amber-300">
+                                Enter fine &gt; 0
+                              </p>
+                            )}
+                          </td>
+                        </tr>
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -648,6 +857,17 @@ export default function PayInvoiceContent() {
                     <dt className="text-slate-500">Invoice date</dt>
                     <dd className="font-medium">{invoice?.invoice_date || '—'}</dd>
                   </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-slate-500">Due date</dt>
+                    <dd className="flex items-center gap-2 font-medium">
+                      <span>{invoice?.due_date || '—'}</span>
+                      {daysLate > 0 && globalBalance > 0 && (
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                          {daysLate}d overdue
+                        </span>
+                      )}
+                    </dd>
+                  </div>
                 </dl>
               </section>
               <section
@@ -661,6 +881,20 @@ export default function PayInvoiceContent() {
                     <span className="text-slate-500 dark:text-slate-400">Invoice total</span>
                     <b>{grandTotal.toLocaleString()}</b>
                   </div>
+                  {applyLateFine && (
+                    <>
+                      <div className="flex justify-between text-amber-700 dark:text-amber-300">
+                        <span>Late payment fine (appending)</span>
+                        <b>+{normalizedFineAmount.toLocaleString()}</b>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500 dark:text-slate-400">
+                          Updated invoice total
+                        </span>
+                        <b>{updatedGrandTotal.toLocaleString()}</b>
+                      </div>
+                    </>
+                  )}
                   <div className="flex justify-between">
                     <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-300">
                       <History className="h-3.5 w-3.5" />
@@ -675,7 +909,7 @@ export default function PayInvoiceContent() {
                       <span className="font-semibold text-indigo-700 dark:text-indigo-300">
                         Balance due
                       </span>
-                      <b className="text-2xl">PKR {globalBalance.toLocaleString()}</b>
+                      <b className="text-2xl">PKR {effectiveBalanceDue.toLocaleString()}</b>
                     </div>
                   </div>
                 </div>
@@ -693,6 +927,16 @@ export default function PayInvoiceContent() {
                       Invoice #{invoiceId} · {student?.name} · PKR {totalPayingNow.toLocaleString()}
                     </DialogDescription>
                   </DialogHeader>
+                  {applyLateFine && normalizedFineAmount > 0 && (
+                    <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                      <span>
+                        A <strong>{LATE_PAYMENT_FINE_TYPE}</strong> of{' '}
+                        <strong>PKR {normalizedFineAmount.toLocaleString()}</strong> will be added
+                        to Invoice #{invoiceId} and recorded as paid in this transaction.
+                      </span>
+                    </div>
+                  )}
                   <section>
                     <Label className="text-xs font-bold uppercase tracking-widest text-slate-500">
                       Payment method
@@ -763,6 +1007,7 @@ export default function PayInvoiceContent() {
                         submitting ||
                         totalPayingNow <= 0 ||
                         isAnyItemOverpaying ||
+                        fineMissingOrInvalid ||
                         (isSuperAdmin && !paymentDate)
                       }
                       className="flex-1 bg-emerald-600 text-white hover:bg-emerald-700"
@@ -784,13 +1029,17 @@ export default function PayInvoiceContent() {
                     PKR {totalPayingNow.toLocaleString()}
                   </p>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    Choose payment method and add comments at checkout.
+                    {applyLateFine && normalizedFineAmount > 0
+                      ? `Includes PKR ${normalizedFineAmount.toLocaleString()} late payment fine appended to Invoice #${invoiceId}.`
+                      : 'Choose payment method and add comments at checkout.'}
                   </p>
                 </div>
                 <Button
                   size="lg"
                   onClick={() => setCheckoutOpen(true)}
-                  disabled={submitting || totalPayingNow <= 0 || isAnyItemOverpaying}
+                  disabled={
+                    submitting || totalPayingNow <= 0 || isAnyItemOverpaying || fineMissingOrInvalid
+                  }
                   className="h-12 w-full rounded-xl bg-indigo-600 px-8 font-bold text-white hover:bg-indigo-500 disabled:bg-slate-400 sm:w-auto"
                 >
                   Continue to checkout <ArrowRight className="ml-2 h-4 w-4" />
