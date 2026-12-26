@@ -5,6 +5,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   CreditCard,
+  FileBarChart2,
   FilePlus,
   FileText,
   HelpCircle,
@@ -114,6 +115,7 @@ const operations: SchoolLink[] = [
   { href: '/admin/advances', label: 'Staff advances', icon: Banknote, hue: 275 },
 ];
 const superadminTools: SchoolLink[] = [
+  { href: '/admin/school-report', label: 'Master report', icon: FileBarChart2, hue: 245 },
   { href: '/admin/profiles', label: 'Manage teachers', icon: UserCheck, hue: 262 },
   { href: '/admin/payroll', label: 'Payroll', icon: Banknote, hue: 220 },
 ];
@@ -180,7 +182,13 @@ export function drawerSchoolNavigation(access: SchoolAccess | null): Section[] {
   const groups: { title: string; routes: string[] }[] = [
     {
       title: 'School operations',
-      routes: ['/admin', '/daily-rounds', '/office-orders', '/admin/complaint'],
+      routes: [
+        '/admin',
+        '/admin/school-report',
+        '/daily-rounds',
+        '/office-orders',
+        '/admin/complaint',
+      ],
     },
     {
       title: 'Students and admissions',

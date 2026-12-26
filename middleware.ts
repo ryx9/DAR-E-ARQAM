@@ -92,7 +92,10 @@ export async function middleware(request: NextRequest) {
 
     const role = profile.role?.toLowerCase();
     if (
-      (pathname === '/admin/profiles' || pathname.startsWith('/admin/profiles/')) &&
+      (pathname === '/admin/profiles' ||
+        pathname.startsWith('/admin/profiles/') ||
+        pathname === '/admin/school-report' ||
+        pathname.startsWith('/admin/school-report/')) &&
       role !== 'superadmin'
     )
       return redirect(role === 'admin' ? '/admin' : '/dashboard');
