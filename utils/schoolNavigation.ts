@@ -2,7 +2,9 @@ import {
   Banknote,
   BarChart2,
   BookOpenCheck,
+  CalendarCheck2,
   CalendarDays,
+  CalendarOff,
   ClipboardCheck,
   CreditCard,
   FileBarChart2,
@@ -77,6 +79,7 @@ const staff: Section = {
     officeOrders,
     { href: '/mycomplaint', label: 'My complaints', icon: ShieldAlert, hue: 347 },
     { href: '/my-salary', label: 'My salary', icon: Banknote, hue: 220 },
+    { href: '/my-leaves', label: 'My leaves', icon: CalendarOff, hue: 28 },
     { href: '/advance', label: 'Request an advance', icon: Wallet, hue: 142 },
   ],
 };
@@ -117,6 +120,7 @@ const operations: SchoolLink[] = [
 const superadminTools: SchoolLink[] = [
   { href: '/admin/school-report', label: 'Master report', icon: FileBarChart2, hue: 245 },
   { href: '/admin/profiles', label: 'Manage teachers', icon: UserCheck, hue: 262 },
+  { href: '/admin/employee-leaves', label: 'Employee leaves', icon: CalendarCheck2, hue: 28 },
   { href: '/admin/payroll', label: 'Payroll', icon: Banknote, hue: 220 },
 ];
 
@@ -222,9 +226,9 @@ export function drawerSchoolNavigation(access: SchoolAccess | null): Section[] {
     { title: 'Parent communication', routes: ['/notice', '/messages', '/diary', '/ptm'] },
     {
       title: 'Staff administration',
-      routes: ['/admin/profiles', '/admin/payroll', '/admin/advances'],
+      routes: ['/admin/profiles', '/admin/employee-leaves', '/admin/payroll', '/admin/advances'],
     },
-    { title: 'My account', routes: ['/my-salary', '/advance', '/mycomplaint'] },
+    { title: 'My account', routes: ['/my-salary', '/my-leaves', '/advance', '/mycomplaint'] },
   ];
 
   return groups

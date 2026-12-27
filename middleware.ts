@@ -95,7 +95,9 @@ export async function middleware(request: NextRequest) {
       (pathname === '/admin/profiles' ||
         pathname.startsWith('/admin/profiles/') ||
         pathname === '/admin/school-report' ||
-        pathname.startsWith('/admin/school-report/')) &&
+        pathname.startsWith('/admin/school-report/') ||
+        pathname === '/admin/employee-leaves' ||
+        pathname.startsWith('/admin/employee-leaves/')) &&
       role !== 'superadmin'
     )
       return redirect(role === 'admin' ? '/admin' : '/dashboard');

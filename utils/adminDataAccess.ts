@@ -250,6 +250,7 @@ export const ADMIN_MODULES = [
         routes: ['/mycomplaint'],
       },
       { key: 'staff.salary', label: 'My salary', routes: ['/my-salary'] },
+      { key: 'staff.leaves', label: 'My leaves', routes: ['/my-leaves'] },
       {
         key: 'staff.advance',
         label: 'Request an advance',
