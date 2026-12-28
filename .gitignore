@@ -30,6 +30,7 @@
 !/supabase/migrations/202612090002_rechecking_student_not_present.sql
 !/supabase/migrations/202612170001_student_leave_edit_delete_queue_sync.sql
 !/supabase/migrations/202612270001_employee_leaves.sql
+!/supabase/migrations/202612280001_datesheet_multi_schedules.sql
 /database
 # Next.js
 /.next/

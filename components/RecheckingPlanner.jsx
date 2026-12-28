@@ -43,13 +43,16 @@ export default function RecheckingPlanner({
     }
     return map;
   }, [duties, progressLogs]);
-  const examRows = useMemo(
-    () =>
-      !batch
-        ? []
-        : catalogue.tests.filter(test => test.date >= batch.start && test.date <= batch.end),
-    [catalogue.tests, batch]
-  );
+  const examRows = useMemo(() => {
+    if (!batch) return [];
+    const linkedIds = Array.isArray(batch.test_ids)
+      ? new Set(batch.test_ids.map(id => String(id)))
+      : null;
+    if (linkedIds && linkedIds.size > 0) {
+      return catalogue.tests.filter(test => linkedIds.has(String(test.id)));
+    }
+    return catalogue.tests.filter(test => test.date >= batch.start && test.date <= batch.end);
+  }, [catalogue.tests, batch]);
   const latest = (classId, subject) => {
     const matching = duties
       .filter(

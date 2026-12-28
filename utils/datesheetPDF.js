@@ -316,7 +316,8 @@ function findBestLayoutForStudent(student, schedule, invoiceStart, invoiceEnd) {
 
 export async function downloadDatesheetsPDF({
   title,
-  schedule,
+  schedule = [],
+  scheduleByClass = null,
   students,
   invoiceStart,
   invoiceEnd,
@@ -334,8 +335,16 @@ export async function downloadDatesheetsPDF({
       subtitle: title,
     });
 
-    const { fontSize } = findBestLayoutForStudent(student, schedule, invoiceStart, invoiceEnd);
-    renderStudentTables(doc, student, schedule, invoiceStart, invoiceEnd, fontSize);
+    const studentSchedule =
+      (scheduleByClass && scheduleByClass[String(student.class_id)]) || schedule;
+
+    const { fontSize } = findBestLayoutForStudent(
+      student,
+      studentSchedule,
+      invoiceStart,
+      invoiceEnd
+    );
+    renderStudentTables(doc, student, studentSchedule, invoiceStart, invoiceEnd, fontSize);
 
     doc.setFont('helvetica', 'italic');
     doc.setFontSize(7.5);

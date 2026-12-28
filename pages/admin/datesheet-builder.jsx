@@ -9,6 +9,7 @@ import { Input } from '../../components/ui/input';
 import {
   CalendarDays,
   CheckCircle2,
+  Copy,
   FileDown,
   Loader2,
   MessageSquare,
@@ -22,10 +23,22 @@ import { downloadDatesheetsPDF } from '../../utils/datesheetPDF';
 import { summarizeDatesheetAttendance } from '../../utils/datesheetAttendance.mjs';
 import { getClassAccess } from '../../utils/classAccess';
 import { queueClassTeacherAlerts } from '../../utils/staffNotifications';
+import {
+  createScheduleTrack,
+  emptyPaperRow,
+  getAllSelectedClassIds,
+  getAvailableSubjectsForClasses,
+  getClassScheduleMap,
+  getExamDateRange,
+  getScheduleCounts,
+  getScheduleForClass,
+  getValidRows,
+  reconstructSchedulesFromBatch,
+  validateSchedules,
+} from '../../utils/datesheetSchedules.mjs';
 
 import { loadClassSubjects } from '../../utils/subjects';
 const today = () => new Date().toISOString().slice(0, 10);
-const emptyRow = () => ({ subject: '', test_name: '', date: '' });
 
 async function loadAttendanceRecords(classIds, startDate, endDate) {
   const pageSize = 1000;
@@ -52,8 +65,7 @@ async function loadAttendanceRecords(classIds, startDate, endDate) {
 export default function DatesheetBuilder() {
   const [classSubjects, setClassSubjects] = useState({});
   const [classes, setClasses] = useState([]),
-    [selected, setSelected] = useState([]),
-    [rows, setRows] = useState([emptyRow()]);
+    [schedules, setSchedules] = useState([createScheduleTrack({ label: 'Schedule 1' })]);
   const [title, setTitle] = useState('Terminal Examination'),
     [testType, setTestType] = useState('Terminal-1');
   const [invoiceStart, setInvoiceStart] = useState(
@@ -88,7 +100,7 @@ export default function DatesheetBuilder() {
       const { data } = await query;
       setClasses(data || []);
       // Choosing classes is deliberate: a new datesheet must never silently include everyone.
-      setSelected([]);
+      setSchedules([createScheduleTrack({ label: 'Schedule 1' })]);
       await loadBatches(data || []);
       setLoading(false);
     })().catch(error => {
@@ -100,7 +112,7 @@ export default function DatesheetBuilder() {
     const { data, error } = await supabase
       .from('datesheet_batches')
       .select(
-        'id,title,exam_start_date,exam_end_date,is_active,datesheet_batch_classes(class_id,classes(name))'
+        'id,title,exam_start_date,exam_end_date,is_active,datesheet_batch_schedules(id,label,sort_order),datesheet_batch_classes(class_id,schedule_id,classes(name))'
       )
       .order('created_at', { ascending: false });
     if (error) throw error;
@@ -113,30 +125,82 @@ export default function DatesheetBuilder() {
       )
     );
   }
-  const updateRow = (index, key, value) =>
-    setRows(previous => previous.map((row, i) => (i === index ? { ...row, [key]: value } : row)));
-  const toggle = id =>
-    setSelected(previous =>
-      previous.includes(id) ? previous.filter(item => item !== id) : [...previous, id]
-    );
-  const validRows = rows
-    .filter(row => row.subject && row.date)
-    .sort((a, b) => a.date.localeCompare(b.date));
-  const scheduleComplete = validRows.length === rows.length && validRows.length > 0;
+  const selected = getAllSelectedClassIds(schedules);
+  const selectedKey = selected.map(String).sort().join(',');
+  const scheduleCounts = getScheduleCounts(schedules);
+  const scheduleComplete = scheduleCounts.complete;
+  const examRange = getExamDateRange(schedules);
+  const scheduleError = validateSchedules(schedules, classSubjects);
   const draftReady = Boolean(
     title.trim() &&
       selected.length &&
       scheduleComplete &&
+      !scheduleError &&
       invoiceStart &&
       invoiceEnd >= invoiceStart &&
       attendanceStart &&
       attendanceEnd >= attendanceStart &&
       (!ptmStart || !ptmEnd || ptmEnd >= ptmStart)
   );
+  const updateTrack = (trackKey, updater) =>
+    setSchedules(previous =>
+      previous.map(track => (track.key === trackKey ? updater(track) : track))
+    );
+  const updateTrackLabel = (trackKey, value) =>
+    updateTrack(trackKey, track => ({ ...track, label: value }));
+  const toggleTrackClass = (trackKey, classId) =>
+    updateTrack(trackKey, track => ({
+      ...track,
+      classIds: track.classIds.some(id => String(id) === String(classId))
+        ? track.classIds.filter(id => String(id) !== String(classId))
+        : [...track.classIds, classId],
+    }));
+  const updateTrackRow = (trackKey, rowIndex, key, value) =>
+    updateTrack(trackKey, track => ({
+      ...track,
+      rows: track.rows.map((row, i) => (i === rowIndex ? { ...row, [key]: value } : row)),
+    }));
+  const addTrackRow = trackKey =>
+    updateTrack(trackKey, track => ({ ...track, rows: [...track.rows, emptyPaperRow()] }));
+  const removeTrackRow = (trackKey, rowIndex) =>
+    updateTrack(trackKey, track => ({
+      ...track,
+      rows: track.rows.filter((_, i) => i !== rowIndex),
+    }));
+  const addScheduleTrack = () =>
+    setSchedules(previous => [
+      ...previous,
+      createScheduleTrack({ label: `Schedule ${previous.length + 1}` }),
+    ]);
+  const duplicateScheduleTrack = track =>
+    setSchedules(previous => [
+      ...previous,
+      createScheduleTrack({
+        label: `${track.label || 'Schedule'} (copy)`,
+        classIds: [],
+        rows: track.rows.map(row => ({
+          subject: row.subject,
+          test_name: row.test_name,
+          date: row.date,
+          ids: {},
+        })),
+      }),
+    ]);
+  const removeScheduleTrack = trackKey =>
+    setSchedules(previous => previous.filter(track => track.key !== trackKey));
+  const assignRemainingToTrack = trackKey => {
+    const taken = new Set(
+      schedules.filter(track => track.key !== trackKey).flatMap(track => track.classIds.map(String))
+    );
+    const available = classes.map(item => item.id).filter(id => !taken.has(String(id)));
+    updateTrack(trackKey, track => ({
+      ...track,
+      classIds: track.classIds.length === available.length ? [] : available,
+    }));
+  };
   const resetDraft = () => {
     setEditingId(null);
-    setSelected([]);
-    setRows([emptyRow()]);
+    setSchedules([createScheduleTrack({ label: 'Schedule 1' })]);
     setTitle('Terminal Examination');
     setTestType('Terminal-1');
     setAttendanceStart(invoiceStart);
@@ -145,14 +209,14 @@ export default function DatesheetBuilder() {
     setPtmEnd('');
     setStudents([]);
     setShowMessageSetup(false);
-    setNotice('New datesheet ready. Choose classes and add the examination papers.');
+    setNotice('New examination period ready. Add one or more class schedules below.');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   useEffect(() => {
     setStudents([]);
     setShowMessageSetup(false);
     setRecipientIds([]);
-  }, [selected, invoiceStart, invoiceEnd, attendanceStart, attendanceEnd]);
+  }, [selectedKey, invoiceStart, invoiceEnd, attendanceStart, attendanceEnd]);
   async function loadStudents() {
     if (
       !selected.length ||
@@ -244,62 +308,29 @@ export default function DatesheetBuilder() {
     }
   }
   async function createTests() {
-    if (!selected.length || !validRows.length)
-      return setNotice('Add at least one dated subject and select classes.');
+    if (!selected.length || !scheduleCounts.validPapers)
+      return setNotice('Add at least one dated subject and select classes in a schedule.');
     setBusy('tests');
     try {
-      if (
-        validRows.some(row =>
-          selected.some(id => !(classSubjects[id] || []).some(s => s.name === row.subject))
-        )
-      )
-        throw new Error(
-          'Each paper subject must be assigned to every selected class. Configure subjects in Timetable, or create separate datesheets for classes with different subjects.'
-        );
+      const validationMessage = validateSchedules(schedules, classSubjects);
+      if (validationMessage) throw new Error(validationMessage);
       if (
         !title.trim() ||
-        validRows.length !== rows.length ||
         !invoiceStart ||
         invoiceEnd < invoiceStart ||
         !attendanceStart ||
         attendanceEnd < attendanceStart ||
         (ptmStart && ptmEnd && ptmEnd < ptmStart)
       )
-        throw new Error('Complete every paper and check the invoice, attendance and PTM periods.');
-      const payload = selected.flatMap(classId => {
-        const className = classes.find(item => item.id === classId)?.name || '';
-        return validRows.map(row => ({
-          ...(editingId && row.ids?.[classId] ? { id: row.ids[classId] } : {}),
-          subject: row.subject,
-          date: row.date,
-          test_name: row.test_name || `${title} – ${row.subject}`,
-          test_type: testType,
-          class_id: classId,
-          class_name: className,
-        }));
-      });
-      const createdTests = [];
-      for (const { id, ...paper } of payload.filter(p => p.id)) {
-        const { error } = await supabase
-          .from('tests')
-          .update(paper)
-          .eq('id', id)
-          .select('id')
-          .single();
-        if (error) throw error;
-        createdTests.push({ id });
-      }
-      const additions = payload.filter(p => !p.id);
-      if (additions.length) {
-        const { data, error } = await supabase.from('tests').insert(additions).select('id');
-        if (error) throw error;
-        createdTests.push(...data);
-      }
-      const dates = validRows.map(row => row.date).sort();
+        throw new Error(
+          'Complete the exam period title and check invoice, attendance and PTM dates.'
+        );
+
+      const range = getExamDateRange(schedules);
       const batchData = {
-        title,
-        exam_start_date: dates[0],
-        exam_end_date: dates.at(-1),
+        title: title.trim(),
+        exam_start_date: range.start,
+        exam_end_date: range.end,
         invoice_start_date: invoiceStart,
         invoice_end_date: invoiceEnd,
         attendance_start_date: attendanceStart,
@@ -307,6 +338,7 @@ export default function DatesheetBuilder() {
         ptm_start_date: ptmStart || null,
         ptm_end_date: ptmEnd || null,
       };
+
       let batchId = editingId;
       if (editingId) {
         const { error: updateError } = await supabase
@@ -314,11 +346,14 @@ export default function DatesheetBuilder() {
           .update(batchData)
           .eq('id', editingId);
         if (updateError) throw updateError;
-        const [{ error: oldClassesError }, { error: oldTestsError }] = await Promise.all([
-          supabase.from('datesheet_batch_classes').delete().eq('batch_id', editingId),
-          supabase.from('datesheet_batch_tests').delete().eq('batch_id', editingId),
-        ]);
-        if (oldClassesError || oldTestsError) throw oldClassesError || oldTestsError;
+        const [{ error: oldClassesError }, { error: oldTestsError }, { error: oldSchedulesError }] =
+          await Promise.all([
+            supabase.from('datesheet_batch_classes').delete().eq('batch_id', editingId),
+            supabase.from('datesheet_batch_tests').delete().eq('batch_id', editingId),
+            supabase.from('datesheet_batch_schedules').delete().eq('batch_id', editingId),
+          ]);
+        if (oldClassesError || oldTestsError || oldSchedulesError)
+          throw oldClassesError || oldTestsError || oldSchedulesError;
       } else {
         const { data: auth } = await supabase.auth.getUser();
         const { data: batch, error: batchError } = await supabase
@@ -329,15 +364,75 @@ export default function DatesheetBuilder() {
         if (batchError) throw batchError;
         batchId = batch.id;
       }
+
+      const scheduleRowsToInsert = schedules.map((track, sort_order) => ({
+        batch_id: batchId,
+        label: track.label.trim(),
+        sort_order,
+      }));
+      const { data: insertedSchedules, error: insertSchedulesError } = await supabase
+        .from('datesheet_batch_schedules')
+        .insert(scheduleRowsToInsert)
+        .select('id,sort_order')
+        .order('sort_order');
+      if (insertSchedulesError) throw insertSchedulesError;
+
+      const classLinks = [];
+      const testLinks = [];
+      let totalTests = 0;
+
+      for (let i = 0; i < schedules.length; i += 1) {
+        const track = schedules[i];
+        const savedSchedule = insertedSchedules.find(item => item.sort_order === i);
+        const scheduleId = savedSchedule?.id || null;
+        const valid = getValidRows(track.rows);
+        const payload = track.classIds.flatMap(classId => {
+          const className = classes.find(item => String(item.id) === String(classId))?.name || '';
+          return valid.map(row => ({
+            ...(editingId && row.ids?.[classId] ? { id: row.ids[classId] } : {}),
+            subject: row.subject,
+            date: row.date,
+            test_name: row.test_name || `${title.trim()} – ${row.subject}`,
+            test_type: testType,
+            class_id: classId,
+            class_name: className,
+          }));
+        });
+        totalTests += payload.length;
+
+        const updates = payload.filter(item => item.id);
+        for (const { id, ...paper } of updates) {
+          const { error } = await supabase
+            .from('tests')
+            .update(paper)
+            .eq('id', id)
+            .select('id')
+            .single();
+          if (error) throw error;
+          testLinks.push({ batch_id: batchId, test_id: id, schedule_id: scheduleId });
+        }
+        const additions = payload.filter(item => !item.id);
+        if (additions.length) {
+          const { data: created, error } = await supabase
+            .from('tests')
+            .insert(additions)
+            .select('id');
+          if (error) throw error;
+          for (const test of created || []) {
+            testLinks.push({ batch_id: batchId, test_id: test.id, schedule_id: scheduleId });
+          }
+        }
+        for (const classId of track.classIds) {
+          classLinks.push({ batch_id: batchId, class_id: classId, schedule_id: scheduleId });
+        }
+      }
+
       const [{ error: classesError }, { error: testsError }] = await Promise.all([
-        supabase
-          .from('datesheet_batch_classes')
-          .insert(selected.map(class_id => ({ batch_id: batchId, class_id }))),
-        supabase
-          .from('datesheet_batch_tests')
-          .insert((createdTests || []).map(test => ({ batch_id: batchId, test_id: test.id }))),
+        supabase.from('datesheet_batch_classes').insert(classLinks),
+        supabase.from('datesheet_batch_tests').insert(testLinks),
       ]);
       if (classesError || testsError) throw classesError || testsError;
+
       let alerts = 0;
       let alertFailed = false;
       if (!editingId) {
@@ -349,7 +444,7 @@ export default function DatesheetBuilder() {
           alerts = await queueClassTeacherAlerts(
             selected,
             teacher =>
-              `*New Datesheet Created*\n\nDear ${teacher.name || 'Teacher'}, a datesheet has been created for your assigned class(es).\n\n*${title}*\nClasses: ${classNames || 'Assigned classes'}\nExams: ${dates[0]} to ${dates.at(-1)}\n\nPlease sign in to review the schedule.`
+              `*New Datesheet Created*\n\nDear ${teacher.name || 'Teacher'}, a datesheet has been created for your assigned class(es).\n\n*${title.trim()}*\nSchedules: ${schedules.length}\nClasses: ${classNames || 'Assigned classes'}\nExams: ${range.start} to ${range.end}\n\nPlease sign in to review the schedule.`
           );
         } catch (error) {
           console.error('Unable to queue datesheet alerts:', error);
@@ -360,8 +455,8 @@ export default function DatesheetBuilder() {
       await loadBatch({ id: batchId });
       setNotice(
         editingId
-          ? 'Datesheet updated. Existing papers retain their marks.'
-          : `${payload.length} tests created and datesheet saved as inactive. ${alertFailed ? 'Teacher alerts could not be queued.' : `${alerts} teacher alert${alerts === 1 ? '' : 's'} queued.`} Activate it below when ready for parents.`
+          ? `Examination period updated across ${schedules.length} schedule${schedules.length === 1 ? '' : 's'}. Existing papers retain their marks.`
+          : `${totalTests} tests created across ${schedules.length} schedule${schedules.length === 1 ? '' : 's'} and saved as inactive. ${alertFailed ? 'Teacher alerts could not be queued.' : `${alerts} teacher alert${alerts === 1 ? '' : 's'} queued.`} Activate it below when ready for parents.`
       );
     } catch (error) {
       setNotice(error.message || 'Unable to create tests.');
@@ -375,20 +470,12 @@ export default function DatesheetBuilder() {
       const { data, error } = await supabase
         .from('datesheet_batches')
         .select(
-          'id,title,exam_start_date,exam_end_date,invoice_start_date,invoice_end_date,attendance_start_date,attendance_end_date,ptm_start_date,ptm_end_date,datesheet_batch_classes(class_id),datesheet_batch_tests(tests(id,class_id,subject,test_name,date,test_type))'
+          'id,title,exam_start_date,exam_end_date,invoice_start_date,invoice_end_date,attendance_start_date,attendance_end_date,ptm_start_date,ptm_end_date,datesheet_batch_schedules(id,label,sort_order),datesheet_batch_classes(class_id,schedule_id),datesheet_batch_tests(schedule_id,tests(id,class_id,subject,test_name,date,test_type))'
         )
         .eq('id', batch.id)
         .single();
       if (error) throw error;
-      const unique = new Map();
-      (data.datesheet_batch_tests || []).forEach(row => {
-        const test = row.tests;
-        if (!test) return;
-        const key = JSON.stringify([test.subject, test.test_name, test.date]);
-        const paper = unique.get(key) || { ...test, ids: {} };
-        paper.ids[test.class_id] = test.id;
-        unique.set(key, paper);
-      });
+      const reconstructed = reconstructSchedulesFromBatch(data, reuse);
       setTitle(reuse ? `${data.title} (copy)` : data.title);
       setInvoiceStart(data.invoice_start_date);
       setInvoiceEnd(data.invoice_end_date);
@@ -398,22 +485,13 @@ export default function DatesheetBuilder() {
       setAttendanceEnd(data.attendance_end_date || data.exam_end_date || data.invoice_end_date);
       setPtmStart(data.ptm_start_date || '');
       setPtmEnd(data.ptm_end_date || '');
-      const scheduled = [...unique.values()];
-      setSelected((data.datesheet_batch_classes || []).map(row => row.class_id));
-      setRows(
-        (scheduled.length ? scheduled : [emptyRow()]).map(test => ({
-          subject: test.subject,
-          ids: reuse ? {} : test.ids,
-          test_name: test.test_name,
-          date: test.date,
-        }))
-      );
-      setTestType(scheduled[0]?.test_type || 'Terminal-1');
+      setSchedules(reconstructed.schedules);
+      setTestType(reconstructed.testType || 'Terminal-1');
       setEditingId(reuse ? null : data.id);
       setNotice(
         reuse
-          ? 'Datesheet loaded as a new inactive copy. Adjust it and create when ready.'
-          : 'Datesheet loaded for update. Existing papers keep their marks; papers removed from this schedule remain safely available as standalone tests.'
+          ? 'Examination period loaded as a new inactive copy. Adjust any class schedule and save when ready.'
+          : 'Examination period loaded for update. Existing papers keep their marks; removed papers remain safely available as standalone tests.'
       );
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
@@ -444,9 +522,11 @@ export default function DatesheetBuilder() {
     if (!students.length) return setNotice('Load students, balances, and attendance first.');
     setBusy('pdf');
     try {
+      const scheduleByClass = getClassScheduleMap(schedules);
       await downloadDatesheetsPDF({
         title,
-        schedule: validRows,
+        schedule: [],
+        scheduleByClass,
         students,
         invoiceStart,
         invoiceEnd,
@@ -479,29 +559,34 @@ export default function DatesheetBuilder() {
     if (!recipients.length) return setNotice('Choose at least one recipient first.');
     setBusy('messages');
     try {
-      if (!validRows.length || rows.length !== validRows.length)
-        throw new Error('Complete the exam schedule before preparing notices.');
-      const schedule = validRows.map(row => `${row.subject} — ${messageDate(row.date)}`).join('\n');
+      if (!scheduleComplete || scheduleError)
+        throw new Error(scheduleError || 'Complete every exam schedule before preparing notices.');
       const payload = recipients
         .filter(student => student.mobilenumber)
-        .map(student => ({
-          student_id: student.studentid,
-          class_id: student.class_id,
-          number: student.mobilenumber,
-          sent: false,
-          text: parentMessage(
-            'Examination datesheet',
-            [
-              `Student: ${student.name} · ${student.className}`,
-              `Examination: ${title}`,
-              '',
-              '*Exam schedule*',
-              schedule,
-              `Outstanding fees for the selected period: ${rupees(student.balance)}`,
-            ],
-            'Please arrive on time with the required stationery. For exam or fee queries, contact the school office.'
-          ),
-        }));
+        .map(student => {
+          const studentSchedule = getScheduleForClass(schedules, student.class_id);
+          const scheduleText = studentSchedule
+            .map(row => `${row.subject} — ${messageDate(row.date)}`)
+            .join('\n');
+          return {
+            student_id: student.studentid,
+            class_id: student.class_id,
+            number: student.mobilenumber,
+            sent: false,
+            text: parentMessage(
+              'Examination datesheet',
+              [
+                `Student: ${student.name} · ${student.className}`,
+                `Examination: ${title}`,
+                '',
+                '*Exam schedule*',
+                scheduleText || 'Schedule will be shared by the school office.',
+                `Outstanding fees for the selected period: ${rupees(student.balance)}`,
+              ],
+              'Please arrive on time with the required stationery. For exam or fee queries, contact the school office.'
+            ),
+          };
+        });
       if (!payload.length) throw new Error('None of the selected students has a mobile number.');
       const { error } = await supabase.from('messages').insert(payload);
       if (error) throw error;
@@ -537,8 +622,8 @@ export default function DatesheetBuilder() {
               Datesheet builder
             </h1>
             <p className="mt-3 text-sm leading-6 text-indigo-100">
-              Plan a multi-class examination, publish it only when ready, then reuse the same
-              schedule next term without starting from scratch.
+              Create one examination period with multiple class-specific datesheets so rechecking
+              duties, reports, parent PDFs, and notices stay grouped together.
             </p>
           </div>
           <div className="pointer-events-none absolute -right-10 -top-14 h-52 w-52 rounded-full bg-white/10 blur-2xl" />
@@ -560,11 +645,34 @@ export default function DatesheetBuilder() {
         <section className={`${card} overflow-hidden`}>
           <div className="grid divide-y divide-gray-100 dark:divide-white/10 md:grid-cols-3 md:divide-x md:divide-y-0">
             {[
-              ['1', 'Choose classes', selected.length ? `${selected.length} selected` : 'Required'],
-              ['2', 'Add papers', scheduleComplete ? `${validRows.length} ready` : 'Required'],
-              ['3', 'Save & share', editingId ? 'Updating saved draft' : 'Publish when ready'],
+              [
+                '1',
+                'Add class schedules',
+                `${schedules.length} schedule${schedules.length === 1 ? '' : 's'} · ${selected.length} class${selected.length === 1 ? '' : 'es'}`,
+              ],
+              [
+                '2',
+                'Add papers',
+                scheduleComplete
+                  ? `${scheduleCounts.validPapers} papers (${scheduleCounts.classPapers} class tests)`
+                  : `${scheduleCounts.validPapers}/${scheduleCounts.totalPapers} ready`,
+              ],
+              [
+                '3',
+                'Save & share',
+                editingId
+                  ? examRange.start
+                    ? `${examRange.start} → ${examRange.end}`
+                    : 'Updating saved draft'
+                  : 'Publish when ready',
+              ],
             ].map(([step, name, status], index) => {
-              const done = index === 0 ? selected.length : index === 1 ? scheduleComplete : false;
+              const done =
+                index === 0
+                  ? selected.length > 0 && !scheduleError
+                  : index === 1
+                    ? scheduleComplete
+                    : false;
               return (
                 <div key={step} className="flex items-center gap-3 px-5 py-4">
                   <span
@@ -663,106 +771,185 @@ export default function DatesheetBuilder() {
             </div>
           </div>
         </section>
-        <section className={`${card} p-5`}>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <section className="space-y-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <label className={label}>Classes included</label>
+              <h2 className="text-lg font-semibold">Class schedules in this examination period</h2>
               <p className="text-sm text-gray-500 dark:text-slate-400">
-                Only the selected classes receive these papers.
+                Put classes with the same papers and dates together, or add separate schedules per
+                class. Rechecking duties and reports automatically group them under this period.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() =>
-                setSelected(selected.length === classes.length ? [] : classes.map(item => item.id))
-              }
-              className="text-sm font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-300"
-            >
-              {classes.length && selected.length === classes.length
-                ? 'Clear selection'
-                : 'Select all available'}
-            </button>
+            <Button type="button" onClick={addScheduleTrack} variant="outline">
+              <Plus className="mr-1.5 h-4 w-4" />
+              Add another schedule
+            </Button>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {classes.map(item => (
-              <label
-                key={item.id}
-                className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm ${selected.includes(item.id) ? 'border-blue-500 bg-blue-600 text-white' : 'border-gray-200 dark:border-white/10'}`}
-              >
-                <input
-                  className="sr-only"
-                  type="checkbox"
-                  checked={selected.includes(item.id)}
-                  onChange={() => toggle(item.id)}
-                />
-                {item.name}
-              </label>
-            ))}
-          </div>
-        </section>
-        <section className={card}>
-          <div className="flex items-center justify-between border-b border-gray-200 p-5 dark:border-white/10">
-            <div>
-              <h2 className="font-semibold">Exam schedule</h2>
-              <p className="text-sm text-gray-500">
-                Each paper is created for every selected class.
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <span
-                className={`hidden text-xs font-semibold sm:inline ${scheduleComplete ? 'text-emerald-600' : 'text-gray-400'}`}
-              >
-                {validRows.length}/{rows.length} complete
-              </span>
-              <Button size="sm" onClick={() => setRows(previous => [...previous, emptyRow()])}>
-                <Plus className="mr-1 h-4 w-4" />
-                Add paper
-              </Button>
-            </div>
-          </div>
-          <div className="divide-y divide-gray-100 dark:divide-white/5">
-            {rows.map((row, index) => (
-              <div key={index} className="grid grid-cols-1 gap-3 p-4 md:grid-cols-12">
-                <select
-                  className={`${input} h-10 px-3 md:col-span-3`}
-                  value={row.subject}
-                  onChange={e => updateRow(index, 'subject', e.target.value)}
-                >
-                  <option value="">Subject…</option>
-                  {(selected.length
-                    ? (classSubjects[selected[0]] || [])
-                        .map(s => s.name)
-                        .filter(name =>
-                          selected.every(id => (classSubjects[id] || []).some(s => s.name === name))
-                        )
-                    : []
-                  ).map(subject => (
-                    <option key={subject}>{subject}</option>
+          {schedules.map((track, trackIndex) => {
+            const otherAssigned = new Map();
+            schedules.forEach(other => {
+              if (other.key === track.key) return;
+              other.classIds.forEach(id =>
+                otherAssigned.set(String(id), other.label || 'another schedule')
+              );
+            });
+            const trackSubjects = getAvailableSubjectsForClasses(track.classIds, classSubjects);
+            const trackValid = getValidRows(track.rows);
+            const trackComplete = trackValid.length === track.rows.length && trackValid.length > 0;
+            const remainingCount = classes.filter(
+              item => !otherAssigned.has(String(item.id))
+            ).length;
+            return (
+              <div key={track.key} className={`${card} overflow-hidden`}>
+                <div className="flex flex-col gap-3 border-b border-gray-200 bg-gray-50/70 p-4 dark:border-white/10 dark:bg-white/[.03] sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-1 flex-col gap-1 sm:max-w-sm">
+                    <label className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400">
+                      Schedule {trackIndex + 1} label
+                    </label>
+                    <Input
+                      className={input}
+                      placeholder="e.g. Primary (Classes 1–3)"
+                      value={track.label}
+                      onChange={e => updateTrackLabel(track.key, e.target.value)}
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`text-xs font-semibold ${trackComplete ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400'}`}
+                    >
+                      {track.classIds.length} class{track.classIds.length === 1 ? '' : 'es'} ·{' '}
+                      {trackValid.length}/{track.rows.length} papers
+                    </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => duplicateScheduleTrack(track)}
+                    >
+                      <Copy className="mr-1 h-3.5 w-3.5" />
+                      Duplicate
+                    </Button>
+                    {schedules.length > 1 && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="text-red-500"
+                        onClick={() => removeScheduleTrack(track.key)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+                <div className="border-b border-gray-100 p-4 dark:border-white/5">
+                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <span className={label}>Classes in this schedule</span>
+                    <button
+                      type="button"
+                      onClick={() => assignRemainingToTrack(track.key)}
+                      className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-300"
+                    >
+                      {remainingCount > 0 && track.classIds.length === remainingCount
+                        ? 'Clear classes'
+                        : 'Select remaining available'}
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {classes.map(item => {
+                      const isChecked = track.classIds.some(id => String(id) === String(item.id));
+                      const ownerLabel = otherAssigned.get(String(item.id));
+                      return (
+                        <label
+                          key={item.id}
+                          title={ownerLabel ? `Assigned to ${ownerLabel}` : undefined}
+                          className={`rounded-full border px-3 py-1.5 text-sm transition ${
+                            isChecked
+                              ? 'cursor-pointer border-blue-500 bg-blue-600 text-white'
+                              : ownerLabel
+                                ? 'cursor-not-allowed border-dashed border-gray-200 bg-gray-100 text-gray-400 dark:border-white/10 dark:bg-white/5 dark:text-slate-500'
+                                : 'cursor-pointer border-gray-200 hover:border-blue-300 dark:border-white/10'
+                          }`}
+                        >
+                          <input
+                            className="sr-only"
+                            type="checkbox"
+                            checked={isChecked}
+                            disabled={Boolean(ownerLabel) && !isChecked}
+                            onChange={() => toggleTrackClass(track.key, item.id)}
+                          />
+                          {item.name}
+                          {ownerLabel && !isChecked ? (
+                            <span className="ml-1 text-[11px] opacity-80">({ownerLabel})</span>
+                          ) : null}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="divide-y divide-gray-100 dark:divide-white/5">
+                  {track.rows.map((row, index) => (
+                    <div key={index} className="grid grid-cols-1 gap-3 p-4 md:grid-cols-12">
+                      <select
+                        className={`${input} h-10 px-3 md:col-span-3`}
+                        value={row.subject}
+                        onChange={e => updateTrackRow(track.key, index, 'subject', e.target.value)}
+                      >
+                        <option value="">
+                          {track.classIds.length ? 'Subject…' : 'Select class first…'}
+                        </option>
+                        {trackSubjects.map(subject => (
+                          <option key={subject}>{subject}</option>
+                        ))}
+                        {row.subject && !trackSubjects.includes(row.subject) && (
+                          <option value={row.subject}>{row.subject} (check class subjects)</option>
+                        )}
+                      </select>
+                      <Input
+                        className={`md:col-span-5 ${input}`}
+                        placeholder="Test name (optional)"
+                        value={row.test_name}
+                        onChange={e =>
+                          updateTrackRow(track.key, index, 'test_name', e.target.value)
+                        }
+                      />
+                      <Input
+                        type="date"
+                        className={`md:col-span-3 ${input}`}
+                        value={row.date}
+                        onChange={e => updateTrackRow(track.key, index, 'date', e.target.value)}
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        className="md:col-span-1 text-red-500"
+                        disabled={track.rows.length === 1}
+                        onClick={() => removeTrackRow(track.key, index)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   ))}
-                </select>
-                <Input
-                  className={`md:col-span-5 ${input}`}
-                  placeholder="Test name (optional)"
-                  value={row.test_name}
-                  onChange={e => updateRow(index, 'test_name', e.target.value)}
-                />
-                <Input
-                  type="date"
-                  className={`md:col-span-3 ${input}`}
-                  value={row.date}
-                  onChange={e => updateRow(index, 'date', e.target.value)}
-                />
-                <Button
-                  variant="ghost"
-                  className="md:col-span-1 text-red-500"
-                  disabled={rows.length === 1}
-                  onClick={() => setRows(previous => previous.filter((_, i) => i !== index))}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                </div>
+                <div className="border-t border-gray-100 px-4 py-3 dark:border-white/5">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => addTrackRow(track.key)}
+                  >
+                    <Plus className="mr-1 h-4 w-4" />
+                    Add paper to {track.label || `Schedule ${trackIndex + 1}`}
+                  </Button>
+                </div>
               </div>
-            ))}
-          </div>
+            );
+          })}
+          {scheduleError && selected.length > 0 && (
+            <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
+              {scheduleError}
+            </p>
+          )}
         </section>
         <section
           className={`${card} flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between`}
@@ -950,7 +1137,14 @@ export default function DatesheetBuilder() {
                   className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div>
-                    <p className="font-medium">{batch.title}</p>
+                    <p className="font-medium">
+                      {batch.title}{' '}
+                      {(batch.datesheet_batch_schedules || []).length > 1 && (
+                        <span className="ml-1.5 rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+                          {batch.datesheet_batch_schedules.length} schedules
+                        </span>
+                      )}
+                    </p>
                     <p className="text-sm text-gray-500">
                       {batch.exam_start_date} — {batch.exam_end_date} ·{' '}
                       {(batch.datesheet_batch_classes || [])
