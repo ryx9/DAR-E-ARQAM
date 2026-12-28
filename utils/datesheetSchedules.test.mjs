@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createScheduleTrack,
+  findScheduleClassConflicts,
   getAllSelectedClassIds,
   getAvailableSubjectsForClasses,
   getClassScheduleMap,
@@ -68,7 +69,15 @@ test('validateSchedules enforces distinct class assignment, labels, and per-trac
       rows: [{ subject: 'Urdu', test_name: '', date: '2027-02-02' }],
     }),
   ];
-  assert.match(validateSchedules(duplicateClass, classSubjects), /one schedule/);
+  assert.match(validateSchedules(duplicateClass, classSubjects, { 1: 'Grade 1' }), /one schedule/);
+  assert.match(validateSchedules(duplicateClass, classSubjects, { 1: 'Grade 1' }), /Grade 1/);
+  assert.deepEqual(findScheduleClassConflicts(duplicateClass), [
+    {
+      classId: 1,
+      scheduleKeys: [duplicateClass[0].key, duplicateClass[1].key],
+      scheduleLabels: ['A', 'B'],
+    },
+  ]);
 
   const wrongSubject = [
     createScheduleTrack({

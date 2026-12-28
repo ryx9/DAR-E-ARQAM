@@ -116,11 +116,38 @@ export function getScheduleCounts(schedules = []) {
   };
 }
 
-export function validateSchedules(schedules = [], classSubjects = {}) {
+export function findScheduleClassConflicts(schedules = []) {
+  const byClass = new Map();
+  for (let i = 0; i < schedules.length; i += 1) {
+    const track = schedules[i];
+    const label = String(track.label || '').trim() || `Schedule ${i + 1}`;
+    for (const classId of track.classIds || []) {
+      const key = String(classId);
+      const entry = byClass.get(key) || { classId, scheduleKeys: [], scheduleLabels: [] };
+      if (!entry.scheduleKeys.includes(track.key)) {
+        entry.scheduleKeys.push(track.key);
+        entry.scheduleLabels.push(label);
+      }
+      byClass.set(key, entry);
+    }
+  }
+  return [...byClass.values()].filter(entry => entry.scheduleKeys.length > 1);
+}
+
+export function validateSchedules(schedules = [], classSubjects = {}, classNamesById = {}) {
   if (!schedules.length) {
     return 'Add at least one datesheet schedule.';
   }
-  const assignedClasses = new Set();
+  const conflicts = findScheduleClassConflicts(schedules);
+  if (conflicts.length) {
+    const details = conflicts
+      .map(conflict => {
+        const className = classNamesById[String(conflict.classId)] || `Class ${conflict.classId}`;
+        return `${className} (${conflict.scheduleLabels.join(' & ')})`;
+      })
+      .join(', ');
+    return `Each class can only belong to one schedule inside the same examination period. Duplicate: ${details}.`;
+  }
   for (let i = 0; i < schedules.length; i += 1) {
     const track = schedules[i];
     const name = String(track.label || '').trim() || `Schedule ${i + 1}`;
@@ -129,13 +156,6 @@ export function validateSchedules(schedules = [], classSubjects = {}) {
     }
     if (!track.classIds?.length) {
       return `Select at least one class for "${name}".`;
-    }
-    for (const classId of track.classIds) {
-      const key = String(classId);
-      if (assignedClasses.has(key)) {
-        return 'Each class can only belong to one schedule inside the same examination period.';
-      }
-      assignedClasses.add(key);
     }
     const rows = track.rows || [];
     const valid = getValidRows(rows);

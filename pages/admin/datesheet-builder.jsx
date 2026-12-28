@@ -7,6 +7,7 @@ import { parentMessage, messageDate, rupees } from '../../utils/parentMessages';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import {
+  AlertTriangle,
   CalendarDays,
   CheckCircle2,
   Copy,
@@ -26,6 +27,7 @@ import { queueClassTeacherAlerts } from '../../utils/staffNotifications';
 import {
   createScheduleTrack,
   emptyPaperRow,
+  findScheduleClassConflicts,
   getAllSelectedClassIds,
   getAvailableSubjectsForClasses,
   getClassScheduleMap,
@@ -65,7 +67,8 @@ async function loadAttendanceRecords(classIds, startDate, endDate) {
 export default function DatesheetBuilder() {
   const [classSubjects, setClassSubjects] = useState({});
   const [classes, setClasses] = useState([]),
-    [schedules, setSchedules] = useState([createScheduleTrack({ label: 'Schedule 1' })]);
+    [schedules, setSchedules] = useState(() => [createScheduleTrack({ label: 'Schedule 1' })]),
+    [activeTrackKey, setActiveTrackKey] = useState('');
   const [title, setTitle] = useState('Terminal Examination'),
     [testType, setTestType] = useState('Terminal-1');
   const [invoiceStart, setInvoiceStart] = useState(
@@ -79,6 +82,7 @@ export default function DatesheetBuilder() {
   const [students, setStudents] = useState([]),
     [batches, setBatches] = useState([]),
     [editingId, setEditingId] = useState(null),
+    [loadedTestIds, setLoadedTestIds] = useState([]),
     [messageMode, setMessageMode] = useState('all'),
     [recipientIds, setRecipientIds] = useState([]),
     [showMessageSetup, setShowMessageSetup] = useState(false),
@@ -100,7 +104,9 @@ export default function DatesheetBuilder() {
       const { data } = await query;
       setClasses(data || []);
       // Choosing classes is deliberate: a new datesheet must never silently include everyone.
-      setSchedules([createScheduleTrack({ label: 'Schedule 1' })]);
+      const initialTrack = createScheduleTrack({ label: 'Schedule 1' });
+      setSchedules([initialTrack]);
+      setActiveTrackKey(initialTrack.key);
       await loadBatches(data || []);
       setLoading(false);
     })().catch(error => {
@@ -125,12 +131,21 @@ export default function DatesheetBuilder() {
       )
     );
   }
+  const classNamesById = Object.fromEntries(classes.map(item => [String(item.id), item.name]));
   const selected = getAllSelectedClassIds(schedules);
   const selectedKey = selected.map(String).sort().join(',');
   const scheduleCounts = getScheduleCounts(schedules);
   const scheduleComplete = scheduleCounts.complete;
   const examRange = getExamDateRange(schedules);
-  const scheduleError = validateSchedules(schedules, classSubjects);
+  const classConflicts = findScheduleClassConflicts(schedules);
+  const scheduleError = validateSchedules(schedules, classSubjects, classNamesById);
+  const activeTrack = schedules.find(track => track.key === activeTrackKey) || schedules[0] || null;
+  const activeTrackIndex = activeTrack
+    ? schedules.findIndex(track => track.key === activeTrack.key)
+    : -1;
+  const unassignedClasses = classes.filter(
+    item => !selected.some(id => String(id) === String(item.id))
+  );
   const draftReady = Boolean(
     title.trim() &&
       selected.length &&
@@ -167,27 +182,70 @@ export default function DatesheetBuilder() {
       ...track,
       rows: track.rows.filter((_, i) => i !== rowIndex),
     }));
-  const addScheduleTrack = () =>
-    setSchedules(previous => [
-      ...previous,
-      createScheduleTrack({ label: `Schedule ${previous.length + 1}` }),
-    ]);
-  const duplicateScheduleTrack = track =>
-    setSchedules(previous => [
-      ...previous,
-      createScheduleTrack({
-        label: `${track.label || 'Schedule'} (copy)`,
-        classIds: [],
-        rows: track.rows.map(row => ({
-          subject: row.subject,
-          test_name: row.test_name,
-          date: row.date,
-          ids: {},
-        })),
-      }),
-    ]);
-  const removeScheduleTrack = trackKey =>
-    setSchedules(previous => previous.filter(track => track.key !== trackKey));
+  const addScheduleTrack = () => {
+    const nextTrack = createScheduleTrack({ label: `Schedule ${schedules.length + 1}` });
+    setSchedules(previous => [...previous, nextTrack]);
+    setActiveTrackKey(nextTrack.key);
+  };
+  const duplicateScheduleTrack = track => {
+    const nextTrack = createScheduleTrack({
+      label: `${track.label || 'Schedule'} (copy)`,
+      classIds: [],
+      rows: track.rows.map(row => ({
+        subject: row.subject,
+        test_name: row.test_name,
+        date: row.date,
+        ids: {},
+      })),
+    });
+    setSchedules(previous => [...previous, nextTrack]);
+    setActiveTrackKey(nextTrack.key);
+  };
+  const removeScheduleTrack = async trackKey => {
+    const target = schedules.find(track => track.key === trackKey);
+    if (!target) return;
+    if (schedules.length <= 1) {
+      setNotice('An examination period must keep at least one schedule.');
+      return;
+    }
+    if (editingId && target.id) {
+      const ok = window.confirm(
+        `Delete schedule "${target.label || 'Schedule'}"?\n\nAny tests in this schedule with NO marks entered will be permanently deleted. Tests that already have marks will be kept safely as standalone tests.`
+      );
+      if (!ok) return;
+      setBusy(`delete-schedule-${target.id}`);
+      try {
+        const { data: result, error } = await supabase.rpc('delete_unmarked_datesheet_schedule', {
+          p_batch_id: editingId,
+          p_schedule_id: target.id,
+        });
+        if (error) throw error;
+        await loadBatches();
+        await loadBatch({ id: editingId });
+        const deletedCount = Number(result?.deleted_tests || 0);
+        const preservedCount = Number(result?.preserved_tests || 0);
+        setNotice(
+          `Schedule "${target.label}" deleted. ${deletedCount} unmarked test${deletedCount === 1 ? '' : 's'} removed${
+            preservedCount
+              ? `; ${preservedCount} test${preservedCount === 1 ? '' : 's'} with existing marks preserved.`
+              : '.'
+          }`
+        );
+      } catch (error) {
+        setNotice(error.message || 'Unable to delete schedule.');
+      } finally {
+        setBusy('');
+      }
+      return;
+    }
+    setSchedules(previous => {
+      const next = previous.filter(track => track.key !== trackKey);
+      if (trackKey === activeTrack?.key && next.length) {
+        setActiveTrackKey(next[0].key);
+      }
+      return next;
+    });
+  };
   const assignRemainingToTrack = trackKey => {
     const taken = new Set(
       schedules.filter(track => track.key !== trackKey).flatMap(track => track.classIds.map(String))
@@ -199,8 +257,11 @@ export default function DatesheetBuilder() {
     }));
   };
   const resetDraft = () => {
+    const initialTrack = createScheduleTrack({ label: 'Schedule 1' });
     setEditingId(null);
-    setSchedules([createScheduleTrack({ label: 'Schedule 1' })]);
+    setLoadedTestIds([]);
+    setSchedules([initialTrack]);
+    setActiveTrackKey(initialTrack.key);
     setTitle('Terminal Examination');
     setTestType('Terminal-1');
     setAttendanceStart(invoiceStart);
@@ -312,7 +373,7 @@ export default function DatesheetBuilder() {
       return setNotice('Add at least one dated subject and select classes in a schedule.');
     setBusy('tests');
     try {
-      const validationMessage = validateSchedules(schedules, classSubjects);
+      const validationMessage = validateSchedules(schedules, classSubjects, classNamesById);
       if (validationMessage) throw new Error(validationMessage);
       if (
         !title.trim() ||
@@ -433,6 +494,23 @@ export default function DatesheetBuilder() {
       ]);
       if (classesError || testsError) throw classesError || testsError;
 
+      let cleanupSummary = { deleted_tests: 0, preserved_tests: 0 };
+      if (editingId && loadedTestIds.length) {
+        const keptTestIds = new Set(testLinks.map(link => Number(link.test_id)));
+        const removedTestIds = loadedTestIds
+          .map(Number)
+          .filter(id => Number.isFinite(id) && !keptTestIds.has(id));
+        if (removedTestIds.length) {
+          const { data: cleanupData, error: cleanupError } = await supabase.rpc(
+            'cleanup_unmarked_tests',
+            { p_test_ids: removedTestIds }
+          );
+          if (!cleanupError && cleanupData) {
+            cleanupSummary = cleanupData;
+          }
+        }
+      }
+
       let alerts = 0;
       let alertFailed = false;
       if (!editingId) {
@@ -453,9 +531,19 @@ export default function DatesheetBuilder() {
       }
       await loadBatches();
       await loadBatch({ id: batchId });
+      const deletedRemoved = Number(cleanupSummary.deleted_tests || 0);
+      const preservedRemoved = Number(cleanupSummary.preserved_tests || 0);
+      const cleanupNote =
+        deletedRemoved || preservedRemoved
+          ? ` ${deletedRemoved} removed unmarked test${deletedRemoved === 1 ? '' : 's'} deleted${
+              preservedRemoved
+                ? `, ${preservedRemoved} test${preservedRemoved === 1 ? '' : 's'} with marks preserved.`
+                : '.'
+            }`
+          : '';
       setNotice(
         editingId
-          ? `Examination period updated across ${schedules.length} schedule${schedules.length === 1 ? '' : 's'}. Existing papers retain their marks.`
+          ? `Examination period updated across ${schedules.length} schedule${schedules.length === 1 ? '' : 's'}. Existing papers retain their marks.${cleanupNote}`
           : `${totalTests} tests created across ${schedules.length} schedule${schedules.length === 1 ? '' : 's'} and saved as inactive. ${alertFailed ? 'Teacher alerts could not be queued.' : `${alerts} teacher alert${alerts === 1 ? '' : 's'} queued.`} Activate it below when ready for parents.`
       );
     } catch (error) {
@@ -486,12 +574,20 @@ export default function DatesheetBuilder() {
       setPtmStart(data.ptm_start_date || '');
       setPtmEnd(data.ptm_end_date || '');
       setSchedules(reconstructed.schedules);
+      setActiveTrackKey(reconstructed.schedules[0]?.key || '');
       setTestType(reconstructed.testType || 'Terminal-1');
       setEditingId(reuse ? null : data.id);
+      setLoadedTestIds(
+        reuse
+          ? []
+          : (data.datesheet_batch_tests || [])
+              .map(row => Number(row.tests?.id))
+              .filter(id => Number.isFinite(id) && id > 0)
+      );
       setNotice(
         reuse
           ? 'Examination period loaded as a new inactive copy. Adjust any class schedule and save when ready.'
-          : 'Examination period loaded for update. Existing papers keep their marks; removed papers remain safely available as standalone tests.'
+          : 'Examination period loaded for update. Existing papers keep their marks; deleting a schedule or removing a paper deletes its tests only if no marks are entered.'
       );
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
@@ -627,15 +723,22 @@ export default function DatesheetBuilder() {
             </p>
           </div>
           <div className="pointer-events-none absolute -right-10 -top-14 h-52 w-52 rounded-full bg-white/10 blur-2xl" />
-          {editingId && (
-            <div className="relative mt-5 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold">
-              <CalendarDays className="h-3.5 w-3.5" />
-              Editing saved datesheet #{editingId}
-              <button onClick={() => setEditingId(null)} className="underline">
-                Create new instead
-              </button>
-            </div>
-          )}
+          <div className="relative mt-5 flex flex-wrap items-center gap-2">
+            {editingId ? (
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold">
+                <CalendarDays className="h-3.5 w-3.5" />
+                Editing saved examination period #{editingId}
+                <button type="button" onClick={resetDraft} className="underline">
+                  Create new instead
+                </button>
+              </div>
+            ) : (
+              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-400/20 px-3 py-1.5 text-xs font-semibold text-emerald-100 ring-1 ring-inset ring-emerald-200/30">
+                <Plus className="h-3.5 w-3.5" />
+                Creating new examination period
+              </div>
+            )}
+          </div>
         </div>
         {notice && (
           <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-200">
@@ -771,184 +874,410 @@ export default function DatesheetBuilder() {
             </div>
           </div>
         </section>
-        <section className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="text-lg font-semibold">Class schedules in this examination period</h2>
+        <section className={`${card} overflow-hidden`}>
+          <div className="flex flex-col gap-4 border-b border-gray-200 bg-gray-50/70 p-5 dark:border-white/10 dark:bg-white/[.03] lg:flex-row lg:items-end lg:justify-between">
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-semibold">Schedules in this examination period</h2>
+                <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+                  {schedules.length} schedule{schedules.length === 1 ? '' : 's'}
+                </span>
+              </div>
               <p className="text-sm text-gray-500 dark:text-slate-400">
-                Put classes with the same papers and dates together, or add separate schedules per
-                class. Rechecking duties and reports automatically group them under this period.
+                Pick a schedule from the dropdown or cards below to edit it, or create a new one.
+                Each class should belong to only one schedule in the same period.
               </p>
             </div>
-            <Button type="button" onClick={addScheduleTrack} variant="outline">
-              <Plus className="mr-1.5 h-4 w-4" />
-              Add another schedule
-            </Button>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+              <div className="sm:w-72">
+                <label className={label}>Active schedule</label>
+                <select
+                  className={`${input} h-10 px-3 font-medium`}
+                  value={activeTrack?.key || ''}
+                  onChange={e => {
+                    if (e.target.value === '__new__') {
+                      addScheduleTrack();
+                    } else {
+                      setActiveTrackKey(e.target.value);
+                    }
+                  }}
+                >
+                  {schedules.map((track, idx) => {
+                    const trackValid = getValidRows(track.rows);
+                    const names = track.classIds
+                      .map(id => classNamesById[String(id)])
+                      .filter(Boolean);
+                    const isSaved = Boolean(editingId && track.id);
+                    return (
+                      <option key={track.key} value={track.key}>
+                        {track.label || `Schedule ${idx + 1}`} ({isSaved ? 'Saved' : 'New'} ·{' '}
+                        {names.length ? names.join(', ') : 'No classes'} · {trackValid.length} paper
+                        {trackValid.length === 1 ? '' : 's'})
+                      </option>
+                    );
+                  })}
+                  <option value="__new__">+ Create new schedule…</option>
+                </select>
+              </div>
+              <Button
+                type="button"
+                onClick={addScheduleTrack}
+                className="h-10 bg-indigo-600 text-white hover:bg-indigo-700"
+              >
+                <Plus className="mr-1.5 h-4 w-4" />
+                New schedule
+              </Button>
+            </div>
           </div>
-          {schedules.map((track, trackIndex) => {
-            const otherAssigned = new Map();
-            schedules.forEach(other => {
-              if (other.key === track.key) return;
-              other.classIds.forEach(id =>
-                otherAssigned.set(String(id), other.label || 'another schedule')
-              );
-            });
-            const trackSubjects = getAvailableSubjectsForClasses(track.classIds, classSubjects);
-            const trackValid = getValidRows(track.rows);
-            const trackComplete = trackValid.length === track.rows.length && trackValid.length > 0;
-            const remainingCount = classes.filter(
-              item => !otherAssigned.has(String(item.id))
-            ).length;
-            return (
-              <div key={track.key} className={`${card} overflow-hidden`}>
-                <div className="flex flex-col gap-3 border-b border-gray-200 bg-gray-50/70 p-4 dark:border-white/10 dark:bg-white/[.03] sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex flex-1 flex-col gap-1 sm:max-w-sm">
-                    <label className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400">
-                      Schedule {trackIndex + 1} label
-                    </label>
-                    <Input
-                      className={input}
-                      placeholder="e.g. Primary (Classes 1–3)"
-                      value={track.label}
-                      onChange={e => updateTrackLabel(track.key, e.target.value)}
-                    />
+
+          <div className="border-b border-gray-100 p-4 dark:border-white/5">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {schedules.map((track, idx) => {
+                const isActive = activeTrack?.key === track.key;
+                const isSaved = Boolean(editingId && track.id);
+                const trackValid = getValidRows(track.rows);
+                const trackComplete =
+                  trackValid.length === track.rows.length && trackValid.length > 0;
+                const dates = trackValid.map(row => row.date).sort();
+                const classNames = track.classIds.map(id => ({
+                  id,
+                  name: classNamesById[String(id)] || `Class ${id}`,
+                }));
+                const hasConflict = track.classIds.some(id =>
+                  classConflicts.some(conflict => String(conflict.classId) === String(id))
+                );
+                return (
+                  <div
+                    key={track.key}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setActiveTrackKey(track.key)}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setActiveTrackKey(track.key);
+                      }
+                    }}
+                    className={`cursor-pointer rounded-xl border p-3.5 text-left transition ${
+                      isActive
+                        ? 'border-indigo-500 bg-indigo-50/70 shadow-sm ring-1 ring-indigo-500/30 dark:border-indigo-400 dark:bg-indigo-500/10'
+                        : hasConflict
+                          ? 'border-amber-300 bg-amber-50/50 hover:border-amber-400 dark:border-amber-500/40 dark:bg-amber-500/5'
+                          : 'border-gray-200 bg-white hover:border-indigo-300 dark:border-white/10 dark:bg-white/[.02]'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="truncate text-sm font-semibold">
+                            {track.label || `Schedule ${idx + 1}`}
+                          </p>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                              isSaved
+                                ? 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300'
+                                : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+                            }`}
+                          >
+                            {isSaved ? 'Saved' : 'New'}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
+                          <span
+                            className={
+                              trackComplete
+                                ? 'font-medium text-emerald-600 dark:text-emerald-400'
+                                : ''
+                            }
+                          >
+                            {trackValid.length}/{track.rows.length} papers
+                          </span>
+                          {dates.length ? ` · ${dates[0]} → ${dates.at(-1)}` : ''}
+                        </p>
+                      </div>
+                      <div
+                        className="flex shrink-0 items-center gap-0.5"
+                        onClick={e => e.stopPropagation()}
+                      >
+                        <button
+                          type="button"
+                          title="Duplicate schedule"
+                          onClick={() => duplicateScheduleTrack(track)}
+                          className="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/10 dark:hover:text-slate-200"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                        </button>
+                        {schedules.length > 1 && (
+                          <button
+                            type="button"
+                            title="Delete schedule"
+                            onClick={() => removeScheduleTrack(track.key)}
+                            className="rounded-md p-1 text-gray-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {classNames.length ? (
+                        classNames.map(item => {
+                          const conflicted = classConflicts.some(
+                            conflict => String(conflict.classId) === String(item.id)
+                          );
+                          return (
+                            <span
+                              key={item.id}
+                              className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                                conflicted
+                                  ? 'bg-amber-200/80 text-amber-900 dark:bg-amber-500/30 dark:text-amber-200'
+                                  : 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-slate-200'
+                              }`}
+                            >
+                              {item.name}
+                            </span>
+                          );
+                        })
+                      ) : (
+                        <span className="text-[11px] italic text-gray-400">
+                          No classes assigned yet
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`text-xs font-semibold ${trackComplete ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400'}`}
-                    >
-                      {track.classIds.length} class{track.classIds.length === 1 ? '' : 'es'} ·{' '}
-                      {trackValid.length}/{track.rows.length} papers
-                    </span>
+                );
+              })}
+            </div>
+            {unassignedClasses.length > 0 && (
+              <p className="mt-3 text-xs text-gray-500 dark:text-slate-400">
+                <span className="font-semibold">Not scheduled in this period:</span>{' '}
+                {unassignedClasses.map(item => item.name).join(', ')}
+              </p>
+            )}
+          </div>
+
+          {classConflicts.length > 0 && (
+            <div className="flex items-start gap-2.5 border-b border-amber-200 bg-amber-50 px-5 py-3.5 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <div>
+                <p className="font-semibold">
+                  Duplicate class assignment detected in this examination period
+                </p>
+                <p className="mt-0.5 text-xs">
+                  {classConflicts
+                    .map(conflict => {
+                      const name =
+                        classNamesById[String(conflict.classId)] || `Class ${conflict.classId}`;
+                      return `${name} is selected in both ${conflict.scheduleLabels.join(' and ')}`;
+                    })
+                    .join(' · ')}
+                  . Remove duplicate classes so each class has one clean schedule.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {activeTrack &&
+            (() => {
+              const otherOwners = new Map();
+              schedules.forEach(other => {
+                if (other.key === activeTrack.key) return;
+                other.classIds.forEach(id => {
+                  const list = otherOwners.get(String(id)) || [];
+                  list.push(other.label || 'another schedule');
+                  otherOwners.set(String(id), list);
+                });
+              });
+              const trackSubjects = getAvailableSubjectsForClasses(
+                activeTrack.classIds,
+                classSubjects
+              );
+              const trackValid = getValidRows(activeTrack.rows);
+              const isSaved = Boolean(editingId && activeTrack.id);
+              const remainingCount = classes.filter(
+                item => !otherOwners.has(String(item.id))
+              ).length;
+              return (
+                <div>
+                  <div className="flex flex-col gap-3 border-b border-gray-200 p-5 dark:border-white/10 sm:flex-row sm:items-end sm:justify-between">
+                    <div className="flex flex-1 flex-col gap-1.5 sm:max-w-md">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400">
+                          Schedule {activeTrackIndex + 1} name
+                        </label>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            isSaved
+                              ? 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-200'
+                              : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200'
+                          }`}
+                        >
+                          {isSaved ? 'Editing existing schedule' : 'Creating new schedule'}
+                        </span>
+                      </div>
+                      <Input
+                        className={input}
+                        placeholder="e.g. Primary (Classes 1–3)"
+                        value={activeTrack.label}
+                        onChange={e => updateTrackLabel(activeTrack.key, e.target.value)}
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => duplicateScheduleTrack(activeTrack)}
+                      >
+                        <Copy className="mr-1.5 h-3.5 w-3.5" />
+                        Duplicate as new
+                      </Button>
+                      {schedules.length > 1 && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          className="text-red-500"
+                          onClick={() => removeScheduleTrack(activeTrack.key)}
+                        >
+                          <Trash2 className="mr-1 h-4 w-4" />
+                          Delete schedule
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="border-b border-gray-100 p-5 dark:border-white/5">
+                    <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className={label}>Classes included in this schedule</span>
+                        <p className="text-xs text-gray-500 dark:text-slate-400">
+                          Only selected classes receive these papers. Selecting a class already in
+                          another schedule shows a warning.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => assignRemainingToTrack(activeTrack.key)}
+                        className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-300"
+                      >
+                        {remainingCount > 0 &&
+                        activeTrack.classIds.every(id => !otherOwners.has(String(id))) &&
+                        activeTrack.classIds.length === remainingCount
+                          ? 'Clear classes'
+                          : 'Select unassigned classes'}
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {classes.map(item => {
+                        const isChecked = activeTrack.classIds.some(
+                          id => String(id) === String(item.id)
+                        );
+                        const owners = otherOwners.get(String(item.id)) || [];
+                        const isOverlap = isChecked && owners.length > 0;
+                        return (
+                          <label
+                            key={item.id}
+                            title={owners.length ? `Also in: ${owners.join(', ')}` : undefined}
+                            className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm transition ${
+                              isOverlap
+                                ? 'border-amber-500 bg-amber-500 text-white'
+                                : isChecked
+                                  ? 'border-blue-500 bg-blue-600 text-white'
+                                  : owners.length
+                                    ? 'border-dashed border-amber-300 bg-amber-50/40 text-gray-600 hover:border-amber-400 dark:border-amber-500/30 dark:bg-amber-500/5 dark:text-slate-300'
+                                    : 'border-gray-200 hover:border-blue-300 dark:border-white/10'
+                            }`}
+                          >
+                            <input
+                              className="sr-only"
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={() => toggleTrackClass(activeTrack.key, item.id)}
+                            />
+                            {item.name}
+                            {owners.length > 0 ? (
+                              <span className="ml-1 text-[11px] opacity-85">
+                                ({isOverlap ? 'duplicate · ' : 'in '}
+                                {owners.join(', ')})
+                              </span>
+                            ) : null}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className="divide-y divide-gray-100 dark:divide-white/5">
+                    {activeTrack.rows.map((row, index) => (
+                      <div key={index} className="grid grid-cols-1 gap-3 p-4 md:grid-cols-12">
+                        <select
+                          className={`${input} h-10 px-3 md:col-span-3`}
+                          value={row.subject}
+                          onChange={e =>
+                            updateTrackRow(activeTrack.key, index, 'subject', e.target.value)
+                          }
+                        >
+                          <option value="">
+                            {activeTrack.classIds.length ? 'Subject…' : 'Select class first…'}
+                          </option>
+                          {trackSubjects.map(subject => (
+                            <option key={subject}>{subject}</option>
+                          ))}
+                          {row.subject && !trackSubjects.includes(row.subject) && (
+                            <option value={row.subject}>
+                              {row.subject} (check class subjects)
+                            </option>
+                          )}
+                        </select>
+                        <Input
+                          className={`md:col-span-5 ${input}`}
+                          placeholder="Test name (optional)"
+                          value={row.test_name}
+                          onChange={e =>
+                            updateTrackRow(activeTrack.key, index, 'test_name', e.target.value)
+                          }
+                        />
+                        <Input
+                          type="date"
+                          className={`md:col-span-3 ${input}`}
+                          value={row.date}
+                          onChange={e =>
+                            updateTrackRow(activeTrack.key, index, 'date', e.target.value)
+                          }
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          className="md:col-span-1 text-red-500"
+                          disabled={activeTrack.rows.length === 1}
+                          onClick={() => removeTrackRow(activeTrack.key, index)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 px-5 py-3 dark:border-white/5">
                     <Button
                       type="button"
                       size="sm"
                       variant="outline"
-                      onClick={() => duplicateScheduleTrack(track)}
+                      onClick={() => addTrackRow(activeTrack.key)}
                     >
-                      <Copy className="mr-1 h-3.5 w-3.5" />
-                      Duplicate
+                      <Plus className="mr-1 h-4 w-4" />
+                      Add paper to {activeTrack.label || `Schedule ${activeTrackIndex + 1}`}
                     </Button>
-                    {schedules.length > 1 && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        className="text-red-500"
-                        onClick={() => removeScheduleTrack(track.key)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    )}
+                    <span className="text-xs text-gray-500 dark:text-slate-400">
+                      {trackValid.length}/{activeTrack.rows.length} papers ready
+                    </span>
                   </div>
                 </div>
-                <div className="border-b border-gray-100 p-4 dark:border-white/5">
-                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <span className={label}>Classes in this schedule</span>
-                    <button
-                      type="button"
-                      onClick={() => assignRemainingToTrack(track.key)}
-                      className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-300"
-                    >
-                      {remainingCount > 0 && track.classIds.length === remainingCount
-                        ? 'Clear classes'
-                        : 'Select remaining available'}
-                    </button>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {classes.map(item => {
-                      const isChecked = track.classIds.some(id => String(id) === String(item.id));
-                      const ownerLabel = otherAssigned.get(String(item.id));
-                      return (
-                        <label
-                          key={item.id}
-                          title={ownerLabel ? `Assigned to ${ownerLabel}` : undefined}
-                          className={`rounded-full border px-3 py-1.5 text-sm transition ${
-                            isChecked
-                              ? 'cursor-pointer border-blue-500 bg-blue-600 text-white'
-                              : ownerLabel
-                                ? 'cursor-not-allowed border-dashed border-gray-200 bg-gray-100 text-gray-400 dark:border-white/10 dark:bg-white/5 dark:text-slate-500'
-                                : 'cursor-pointer border-gray-200 hover:border-blue-300 dark:border-white/10'
-                          }`}
-                        >
-                          <input
-                            className="sr-only"
-                            type="checkbox"
-                            checked={isChecked}
-                            disabled={Boolean(ownerLabel) && !isChecked}
-                            onChange={() => toggleTrackClass(track.key, item.id)}
-                          />
-                          {item.name}
-                          {ownerLabel && !isChecked ? (
-                            <span className="ml-1 text-[11px] opacity-80">({ownerLabel})</span>
-                          ) : null}
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-                <div className="divide-y divide-gray-100 dark:divide-white/5">
-                  {track.rows.map((row, index) => (
-                    <div key={index} className="grid grid-cols-1 gap-3 p-4 md:grid-cols-12">
-                      <select
-                        className={`${input} h-10 px-3 md:col-span-3`}
-                        value={row.subject}
-                        onChange={e => updateTrackRow(track.key, index, 'subject', e.target.value)}
-                      >
-                        <option value="">
-                          {track.classIds.length ? 'Subject…' : 'Select class first…'}
-                        </option>
-                        {trackSubjects.map(subject => (
-                          <option key={subject}>{subject}</option>
-                        ))}
-                        {row.subject && !trackSubjects.includes(row.subject) && (
-                          <option value={row.subject}>{row.subject} (check class subjects)</option>
-                        )}
-                      </select>
-                      <Input
-                        className={`md:col-span-5 ${input}`}
-                        placeholder="Test name (optional)"
-                        value={row.test_name}
-                        onChange={e =>
-                          updateTrackRow(track.key, index, 'test_name', e.target.value)
-                        }
-                      />
-                      <Input
-                        type="date"
-                        className={`md:col-span-3 ${input}`}
-                        value={row.date}
-                        onChange={e => updateTrackRow(track.key, index, 'date', e.target.value)}
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        className="md:col-span-1 text-red-500"
-                        disabled={track.rows.length === 1}
-                        onClick={() => removeTrackRow(track.key, index)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-                <div className="border-t border-gray-100 px-4 py-3 dark:border-white/5">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => addTrackRow(track.key)}
-                  >
-                    <Plus className="mr-1 h-4 w-4" />
-                    Add paper to {track.label || `Schedule ${trackIndex + 1}`}
-                  </Button>
-                </div>
-              </div>
-            );
-          })}
-          {scheduleError && selected.length > 0 && (
-            <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
+              );
+            })()}
+
+          {scheduleError && !classConflicts.length && selected.length > 0 && (
+            <div className="border-t border-amber-200 bg-amber-50/70 px-5 py-3 text-xs font-medium text-amber-800 dark:border-amber-500/20 dark:bg-amber-950/20 dark:text-amber-300">
               {scheduleError}
-            </p>
+            </div>
           )}
         </section>
         <section
@@ -1136,9 +1465,14 @@ export default function DatesheetBuilder() {
                   key={batch.id}
                   className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <p className="font-medium">
-                      {batch.title}{' '}
+                      {batch.title}
+                      {String(editingId) === String(batch.id) && (
+                        <span className="ml-2 rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-semibold text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">
+                          Editing
+                        </span>
+                      )}
                       {(batch.datesheet_batch_schedules || []).length > 1 && (
                         <span className="ml-1.5 rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
                           {batch.datesheet_batch_schedules.length} schedules
@@ -1146,12 +1480,36 @@ export default function DatesheetBuilder() {
                       )}
                     </p>
                     <p className="text-sm text-gray-500">
-                      {batch.exam_start_date} — {batch.exam_end_date} ·{' '}
-                      {(batch.datesheet_batch_classes || [])
-                        .map(row => row.classes?.name)
-                        .filter(Boolean)
-                        .join(', ')}
+                      {batch.exam_start_date} — {batch.exam_end_date}
                     </p>
+                    {(batch.datesheet_batch_schedules || []).length > 0 ? (
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {[...(batch.datesheet_batch_schedules || [])]
+                          .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+                          .map(schedule => {
+                            const names = (batch.datesheet_batch_classes || [])
+                              .filter(row => String(row.schedule_id) === String(schedule.id))
+                              .map(row => row.classes?.name)
+                              .filter(Boolean);
+                            return (
+                              <span
+                                key={schedule.id}
+                                className="rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-700 dark:bg-white/10 dark:text-slate-200"
+                              >
+                                <span className="font-semibold">{schedule.label}:</span>{' '}
+                                {names.length ? names.join(', ') : 'No classes'}
+                              </span>
+                            );
+                          })}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-gray-500">
+                        {(batch.datesheet_batch_classes || [])
+                          .map(row => row.classes?.name)
+                          .filter(Boolean)
+                          .join(', ')}
+                      </p>
+                    )}
                   </div>
                   <Button
                     size="sm"
