@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { supabase } from "../../utils/supabaseClient"
 import { queueSpecialClassTeacherAlerts } from "../../utils/staffNotifications"
 import Navbar from "../../components/Navbar"
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../components/PageHeader"
 import Loader from "../../components/Loader"
 import { Button } from "../../components/ui/button"
 import { Input } from "../../components/ui/input"
@@ -278,36 +279,30 @@ function ManageStudentContent() {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 dark:from-[#0b1220] dark:via-[#1a1c2e] dark:to-[#0f0718] p-4 md:p-8 transition-colors duration-500">
-        <div className="max-w-5xl mx-auto">
+      <div className={PAGE_SHELL}>
+        <div className={PAGE_CONTAINER}>
            
           {/* HEADER */}
-          <div className="flex items-center justify-between mb-8">
-            <div className="flex items-center gap-4">
-              <Button variant="outline" size="icon" onClick={() => router.back()} className="rounded-full h-10 w-10 bg-white/30 backdrop-blur border-white/20 hover:bg-white/50">
-                <ArrowLeft className="w-5 h-5" />
-              </Button>
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-white drop-shadow-sm">
-                  {isEditing ? "Edit Student" : "New Admission"}
-                </h1>
-                <p className="text-gray-600 dark:text-slate-400 text-sm font-medium">
-                  {isEditing ? "Update existing records" : "Enroll a new student manually"}
-                </p>
-              </div>
-            </div>
-             
-            {!isEditing && (
-              <Button 
-                variant="ghost" 
-                onClick={() => setShowInquirySearch(!showInquirySearch)}
-                className="bg-white/30 backdrop-blur hover:bg-white/50 border border-white/20 text-blue-700 dark:text-blue-300"
-              >
-                <Download className="w-4 h-4 mr-2" />
-                {showInquirySearch ? "Close Import" : "Import from Inquiry"}
-              </Button>
-            )}
-          </div>
+          <PageHeader
+            icon={User}
+            title={isEditing ? "Edit Student" : "New Admission"}
+            breadcrumbs={[
+              { label: 'Admin', href: '/admin' },
+              { label: 'Students', href: '/admin/crud' },
+              { label: isEditing ? "Edit Student" : "New Admission" },
+            ]}
+            actions={
+              !isEditing && (
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowInquirySearch(!showInquirySearch)}
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  {showInquirySearch ? "Close Import" : "Import from Inquiry"}
+                </Button>
+              )
+            }
+          />
 
           {/* INQUIRY IMPORT (Glass) */}
           {showInquirySearch && (

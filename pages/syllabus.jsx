@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { supabase } from "../utils/supabaseClient";
 import { canAccessClass, getClassAccess } from "../utils/classAccess";
 import Navbar from "../components/Navbar";
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../components/PageHeader";
 import {
   Table,
   TableHeader,
@@ -310,41 +311,39 @@ export default function SyllabusTracker() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-200 dark:from-[#0b1220] dark:to-[#05070c] text-gray-900 dark:text-slate-100 transition-colors">
+    <div className={PAGE_SHELL}>
       <Navbar />
 
-      <div className="container mx-auto max-w-6xl p-4 md:p-8 space-y-8">
+      <div className={PAGE_CONTAINER}>
         
         {/* Header Section */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight">Syllabus Tracker</h1>
-            <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
-              Monitor weekly/fortnightly progress per class and subject.
-            </p>
-          </div>
-          
-          <div className="flex flex-col sm:flex-row w-full sm:w-auto gap-2">
-            <div className="relative">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500 dark:text-slate-400" />
+        <PageHeader
+          icon={BookOpen}
+          title="Syllabus Tracker"
+          breadcrumbs={[{ label: 'Syllabus Tracker' }]}
+          actions={
+            <>
+              <div className="relative">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input 
-                    placeholder="Filter classes..." 
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    className={`${inputClass} pl-9 w-full sm:w-48 bg-white dark:bg-white/5 border-transparent shadow-sm`}
+                  placeholder="Filter classes..." 
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className={`${inputClass} pl-9 w-full sm:w-48 bg-card`}
                 />
-            </div>
-            <Button
+              </div>
+              <Button
                 variant="outline"
                 onClick={() => fetchClassesAndRecords()}
                 disabled={loading || isPending}
-                className="w-full sm:w-auto rounded-full border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10 bg-white dark:bg-white/5 text-gray-700 dark:text-slate-300"
-            >
+                className="w-full sm:w-auto rounded-full"
+              >
                 <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
                 Refresh
-            </Button>
-          </div>
-        </div>
+              </Button>
+            </>
+          }
+        />
 
         {/* Input Form Card */}
         <div className={glassCardClass}>

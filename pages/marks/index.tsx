@@ -6,6 +6,7 @@ import { queueSubjectTeacherAlerts } from '../../utils/staffNotifications';
 import { canAccessClass, getClassAccess } from '../../utils/classAccess';
 import { Button } from '../../components/ui/button';
 import Navbar from '../../components/Navbar';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
 import AssessmentNav from '../../components/AssessmentNav';
 import {
   Select,
@@ -387,10 +388,32 @@ export default function MarksDashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-200 dark:from-[#0b1220] dark:to-[#05070c] text-gray-900 dark:text-slate-100 transition-colors">
+    <div className={PAGE_SHELL}>
       <Navbar />
 
-      <div className="container mx-auto max-w-6xl p-4 md:p-8 space-y-8">
+      <div className={PAGE_CONTAINER}>
+        <PageHeader
+          icon={BookOpen}
+          title="Marks Dashboard"
+          breadcrumbs={[{ label: 'Marks' }]}
+          actions={
+            isAdmin ? (
+              <Link href="/admin/datesheet-builder">
+                <Button className="w-full sm:w-auto rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-sm">
+                  <Plus className="mr-2 h-4 w-4" /> Plan datesheet
+                </Button>
+              </Link>
+            ) : (
+              <Button
+                disabled={!canAddTestToDatesheet}
+                onClick={() => setShowAddTest(current => !current)}
+                className="w-full rounded-full bg-blue-600 text-white shadow-sm hover:bg-blue-700 sm:w-auto"
+              >
+                <Plus className="mr-2 h-4 w-4" /> Add test to datesheet
+              </Button>
+            )
+          }
+        />
         <AssessmentNav />
         {subjectError && (
           <p
@@ -400,31 +423,6 @@ export default function MarksDashboard() {
             {subjectError}
           </p>
         )}
-
-        {/* Header Section */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight">Marks Dashboard</h1>
-            <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
-              Select a datesheet, enter marks, then move directly to its result reports.
-            </p>
-          </div>
-          {isAdmin ? (
-            <Link href="/admin/datesheet-builder">
-              <Button className="w-full sm:w-auto rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow hover:shadow-blue-500/20 transition-all">
-                <Plus className="mr-2 h-4 w-4" /> Plan datesheet
-              </Button>
-            </Link>
-          ) : (
-            <Button
-              disabled={!canAddTestToDatesheet}
-              onClick={() => setShowAddTest(current => !current)}
-              className="w-full rounded-full bg-blue-600 text-white shadow transition-all hover:bg-blue-700 hover:shadow-blue-500/20 sm:w-auto"
-            >
-              <Plus className="mr-2 h-4 w-4" /> Add test to datesheet
-            </Button>
-          )}
-        </div>
 
         {/* Filters Card */}
         <div className="rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 backdrop-blur-xl shadow-sm dark:shadow-xl p-5">

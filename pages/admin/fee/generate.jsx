@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { supabase } from "../../../utils/supabaseClient"
 import { parentMessage, feeLines, rupees, messageDate } from '../../../utils/parentMessages';
 import Navbar from "../../../components/Navbar"
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../../components/PageHeader"
 import Loader from "../../../components/Loader"
 import { Button } from "../../../components/ui/button"
 import { Input } from "../../../components/ui/input"
@@ -435,18 +436,19 @@ export default function GenerateInvoicesContent() {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-[#0b1220] p-4 transition-colors duration-500 pb-20">
-        <div className="max-w-7xl mx-auto space-y-4">
+      <div className={PAGE_SHELL}>
+        <div className={PAGE_CONTAINER}>
 
           {/* HEADER */}
-          <div className="flex items-center gap-3">
-            <Button variant="outline" size="sm" onClick={() => router.back()} className="rounded-full bg-white/10  text-black dark:text-white hover:bg-white/20 border-white/20 backdrop-blur h-8 w-8 p-0">
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
-            <div>
-              <h1 className="text-2xl font-bold text-black dark:text-white">Fee Generation</h1>
-            </div>
-          </div>
+          <PageHeader
+            icon={DollarSign}
+            title="Fee Generation"
+            breadcrumbs={[
+              { label: 'Admin', href: '/admin' },
+              { label: 'Fees', href: '/admin/invoices' },
+              { label: 'Generate' },
+            ]}
+          />
 
           {/* TOP CONFIGURATION BAR */}
           <div className={glassCardClass}>

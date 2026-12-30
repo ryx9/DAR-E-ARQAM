@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import Navbar from '../components/Navbar';
-import Breadcrumbs from '../components/Breadcrumbs';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../components/PageHeader';
 import Loader from '../components/Loader';
 import { supabase } from '../utils/supabaseClient';
 import { getClassAccess } from '../utils/classAccess';
@@ -703,41 +703,29 @@ export default function RecheckingPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-12 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className={`${PAGE_SHELL} pb-12`}>
       <Navbar />
-      <main className="mx-auto max-w-7xl space-y-5 px-4 pb-10 pt-24 sm:px-6">
-        <Breadcrumbs
-          items={[
+      <main className={PAGE_CONTAINER}>
+        <PageHeader
+          icon={ClipboardCheck}
+          title="Rechecking control centre"
+          breadcrumbs={[
             { label: 'Dashboard', href: '/dashboard' },
-            { label: 'Rechecking', href: '/rechecking' },
+            { label: 'Rechecking' },
           ]}
+          actions={
+            <>
+              <div className="rounded-xl border border-border bg-card px-3.5 py-2 shadow-sm">
+                <p className="text-[11px] font-medium text-muted-foreground">Logged today</p>
+                <p className="text-sm font-bold text-foreground">{todayLoggedItems} items</p>
+              </div>
+              <div className="rounded-xl border border-border bg-card px-3.5 py-2 shadow-sm">
+                <p className="text-[11px] font-medium text-muted-foreground">In progress</p>
+                <p className="text-sm font-bold text-foreground">{inProgressCount} duties</p>
+              </div>
+            </>
+          }
         />
-
-        {/* Compact Hero Banner */}
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-700 via-indigo-700 to-violet-700 p-5 text-white shadow-lg sm:p-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[.18em] text-indigo-200">
-                Academic quality assurance
-              </p>
-              <h1 className="mt-1.5 text-2xl font-bold sm:text-3xl">Rechecking control centre</h1>
-              <p className="mt-1.5 max-w-2xl text-sm text-indigo-100/90">
-                Log partial rechecking progress day by day, finish exam and routine reviews cleanly,
-                and monitor daily throughput across classes and subjects.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <div className="rounded-xl bg-white/10 px-3.5 py-2 backdrop-blur-sm">
-                <p className="text-[11px] font-medium text-indigo-200">Logged today</p>
-                <p className="text-lg font-extrabold">{todayLoggedItems} items</p>
-              </div>
-              <div className="rounded-xl bg-white/10 px-3.5 py-2 backdrop-blur-sm">
-                <p className="text-[11px] font-medium text-indigo-200">In progress</p>
-                <p className="text-lg font-extrabold">{inProgressCount} duties</p>
-              </div>
-            </div>
-          </div>
-        </section>
 
         {/* Navigation Tabs */}
         <div className="flex flex-wrap items-center gap-2">

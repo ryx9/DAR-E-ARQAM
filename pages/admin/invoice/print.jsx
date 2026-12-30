@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { supabase } from "../../../utils/supabaseClient"
 import Navbar from "../../../components/Navbar"
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../../components/PageHeader"
 import Loader from "../../../components/Loader"
 import { Button } from "../../../components/ui/button"
 import { Label } from "../../../components/ui/label"
@@ -476,17 +477,18 @@ function PrintInvoicesContent() {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-slate-50 dark:bg-[#0b1220] p-4">
-        <div className="max-w-7xl mx-auto space-y-6">
+      <div className={PAGE_SHELL}>
+        <div className={PAGE_CONTAINER}>
           
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Button variant="outline" size="sm" onClick={() => router.back()} className="rounded-full h-9 w-9 p-0">
-                <ArrowLeft className="w-4 h-4" />
-              </Button>
-              <h1 className="text-2xl font-bold">Print Invoices</h1>
-            </div>
-          </div>
+          <PageHeader
+            icon={Printer}
+            title="Print Invoices"
+            breadcrumbs={[
+              { label: 'Admin', href: '/admin' },
+              { label: 'Invoices', href: '/admin/invoices' },
+              { label: 'Print' },
+            ]}
+          />
 
           <div className="bg-white/40 dark:bg-black/40 backdrop-blur-xl p-6 rounded-xl border border-white/20 shadow-sm">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">

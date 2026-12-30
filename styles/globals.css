@@ -511,6 +511,51 @@
     box-shadow: var(--card-shadow);
   }
 
+  /* ---- Standard data table (matches components/ui/table.tsx) ---- */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .data-table thead {
+    background: hsl(var(--muted) / 0.6);
+    border-bottom: 1px solid hsl(var(--border));
+  }
+  .data-table th {
+    height: 2.75rem;
+    padding: 0 1rem;
+    text-align: left;
+    vertical-align: middle;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground));
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 0.75rem 1rem;
+    vertical-align: middle;
+  }
+  .data-table tbody tr {
+    border-bottom: 1px solid hsl(var(--border) / 0.7);
+    transition: background-color 150ms ease;
+  }
+  .data-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .data-table tbody tr:hover {
+    background: hsl(var(--muted) / 0.4);
+  }
+  .data-table tfoot {
+    border-top: 1px solid hsl(var(--border));
+    background: hsl(var(--muted) / 0.6);
+    font-weight: 500;
+  }
+
   /* ---- Login / landing: the one place that gets a bold background ----
      Deep school colour, a bright glow, and faint ruled-notebook lines. */
   .auth-surface {

@@ -35,7 +35,7 @@ import {
   toKarachiTimeInput,
 } from '../../utils/studentLeaves.mjs';
 import Navbar from '../../components/Navbar';
-import Breadcrumbs from '../../components/Breadcrumbs';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
 import Loader from '../../components/Loader';
 import { Button } from '../../components/ui/button';
 import {
@@ -696,57 +696,36 @@ export default function AttendanceRecordPage() {
 
   return (
     // Cleaned up padding since footer is static
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-200 dark:from-[#0b1220] dark:to-[#05070c] text-gray-900 dark:text-slate-100 transition-colors">
+    <div className={PAGE_SHELL}>
       <Navbar />
 
-      <div className="container mx-auto max-w-6xl p-4 md:p-8 space-y-6">
-        {/* Breadcrumbs (Desktop) */}
-        <div className="hidden md:block">
-          <Breadcrumbs
-            items={[
-              { label: 'Dashboard', href: '/dashboard' },
-              { label: classData?.name || 'Class', href: `/class/${id}` },
-              { label: 'Attendance', href: `/attendance-record/${id}` },
-            ]}
-          />
-        </div>
-
-        {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-          <div className="space-y-2 w-full">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => router.back()}
-              className="pl-0 text-gray-500 hover:text-gray-900 dark:text-slate-400 hover:bg-transparent"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" /> Back to Class
-            </Button>
-            <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center gap-3">
-              <CheckCheck className="h-8 w-8 text-blue-600" />
-              Attendance Register
-            </h1>
-            <p className="text-gray-500 dark:text-slate-400">
-              {classData?.name} • {format(selectedDate, 'EEEE, dd MMMM yyyy')}
-            </p>
-          </div>
-
-          <div className="flex w-full flex-col gap-2 sm:flex-row md:w-auto">
-            <Link
-              href={id ? `/leaves?classId=${id}` : '/leaves'}
-              className="inline-flex h-10 items-center justify-center rounded-full border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-            >
-              Manage leave
-            </Link>
-            <Button
-              onClick={markAllPresent}
-              variant="outline"
-              className="w-full md:w-auto rounded-full border-blue-200 dark:border-blue-900 text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20"
-            >
-              <CheckCircle2 className="w-4 h-4 mr-2" /> Mark All Present
-            </Button>
-          </div>
-        </div>
+      <div className={PAGE_CONTAINER}>
+        <PageHeader
+          icon={CheckCheck}
+          title={classData?.name ? `${classData.name} Attendance` : 'Attendance Register'}
+          breadcrumbs={[
+            { label: 'Dashboard', href: '/dashboard' },
+            { label: classData?.name || 'Class', href: `/class/${id}` },
+            { label: 'Attendance' },
+          ]}
+          actions={
+            <div className="flex w-full flex-col gap-2 sm:flex-row md:w-auto">
+              <Link
+                href={id ? `/leaves?classId=${id}` : '/leaves'}
+                className="inline-flex h-10 items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground hover:bg-muted"
+              >
+                Manage leave
+              </Link>
+              <Button
+                onClick={markAllPresent}
+                variant="outline"
+                className="w-full md:w-auto rounded-full border-blue-200 dark:border-blue-900 text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+              >
+                <CheckCircle2 className="w-4 h-4 mr-2" /> Mark All Present
+              </Button>
+            </div>
+          }
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           {/* Left: Calendar & Stats */}

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { supabase } from "../../utils/supabaseClient"
 import Navbar from "../../components/Navbar"
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../components/PageHeader"
 import Loader from "../../components/Loader"
 import { Button } from "../../components/ui/button"
 import { Input } from "../../components/ui/input"
@@ -404,20 +405,19 @@ export default function ProfilesPage() {
     <>
       <Navbar />
 
-      <div className="min-h-screen transition-colors duration-300 bg-gradient-to-b from-gray-50 to-gray-200 dark:from-slate-900 dark:to-slate-950 text-gray-900 dark:text-slate-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div className={PAGE_SHELL}>
+        <div className={PAGE_CONTAINER}>
 
           {/* --- HEADER ROW --- */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight">Staff Profiles</h1>
-              <p className="text-gray-500 dark:text-slate-400 mt-1">
-                Manage roles, access, and contact details.
-                {showBlocked && (
-                  <span className="ml-2 text-red-500 dark:text-red-400 font-medium">Viewing blocked users</span>
-                )}
-              </p>
-            </div>
+          <PageHeader
+            icon={UserCog}
+            title={showBlocked ? "Blocked Staff" : "Staff Profiles"}
+            breadcrumbs={[
+              { label: 'Admin', href: '/admin' },
+              { label: 'Staff Profiles' },
+            ]}
+          />
+          <div className="flex flex-col md:flex-row justify-end items-start md:items-center gap-3">
 
             <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
               <div className="relative flex-grow sm:w-72">

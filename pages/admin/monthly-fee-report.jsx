@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Navbar from '../../components/Navbar';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
+import { FileBarChart2 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { supabase } from '../../utils/supabaseClient';
@@ -163,20 +165,17 @@ export default function MonthlyFeeReport() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-slate-50 p-4 text-slate-900 dark:bg-slate-950 dark:text-slate-100 md:p-8">
-        <div className="mx-auto max-w-7xl space-y-5">
-          <div>
-            <button
-              onClick={() => router.push('/admin/report')}
-              className="mb-3 text-sm font-semibold text-indigo-600 dark:text-indigo-400"
-            >
-              ← Fee reports
-            </button>
-            <h1 className="text-2xl font-bold">Monthly Fee Overview</h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Compare each student's invoices and payments across the selected months.
-            </p>
-          </div>
+      <main className={PAGE_SHELL}>
+        <div className={PAGE_CONTAINER}>
+          <PageHeader
+            icon={FileBarChart2}
+            title="Monthly Fee Overview"
+            breadcrumbs={[
+              { label: 'Admin', href: '/admin' },
+              { label: 'Reports', href: '/admin/report' },
+              { label: 'Monthly Fee Overview' },
+            ]}
+          />
           <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-4">
             <label className="text-sm font-medium">
               Class

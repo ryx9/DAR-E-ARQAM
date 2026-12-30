@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from "react"
 import { supabase } from "../../utils/supabaseClient"
 import Navbar from "../../components/Navbar"
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../components/PageHeader"
 import Loader from "../../components/Loader"
 import { Button } from "../../components/ui/button"
 import {
@@ -260,25 +261,26 @@ export default function ReportGeneratorPage() {
     <>
       <Navbar />
 
-      <div className="min-h-screen transition-colors duration-300 bg-gradient-to-b from-gray-50 to-gray-200 dark:from-[#0b1220] dark:to-[#05070c] text-gray-900 dark:text-slate-100">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+      <div className={PAGE_SHELL}>
+        <div className={PAGE_CONTAINER}>
 
           {/* --- HEADER --- */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight">Report Generator</h1>
-              <p className="text-gray-500 dark:text-slate-400 mt-1">
-                Configure and download student reports or printable award sheets.
-              </p>
-            </div>
-
-            {!loading && totalStudentCount > 0 && (
-              <div className="flex items-center gap-2 bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 px-4 py-2 rounded-lg text-sm font-semibold border border-blue-100 dark:border-blue-800/50">
-                <Users className="w-4 h-4" />
-                {totalStudentCount} Student{totalStudentCount !== 1 ? "s" : ""}{selectedClass ? ` · ${selectedClass.name}` : " · All Classes"}
-              </div>
-            )}
-          </div>
+          <PageHeader
+            icon={TableProperties}
+            title="Report Generator"
+            breadcrumbs={[
+              { label: 'Admin', href: '/admin' },
+              { label: 'Report Generator' },
+            ]}
+            actions={
+              !loading && totalStudentCount > 0 ? (
+                <div className="flex items-center gap-2 rounded-lg border border-blue-100 bg-blue-50 px-3.5 py-2 text-sm font-semibold text-blue-700 dark:border-blue-800/50 dark:bg-blue-900/30 dark:text-blue-400">
+                  <Users className="w-4 h-4" />
+                  {totalStudentCount} Student{totalStudentCount !== 1 ? "s" : ""}{selectedClass ? ` · ${selectedClass.name}` : " · All Classes"}
+                </div>
+              ) : null
+            }
+          />
 
           {loading ? (
             <div className="flex justify-center py-20"><Loader /></div>

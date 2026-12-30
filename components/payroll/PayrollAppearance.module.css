@@ -1,20 +1,28 @@
 .workspace table {
   @apply w-full border-collapse text-left text-sm;
+  font-variant-numeric: tabular-nums;
 }
 .workspace table thead {
-  @apply bg-slate-50 dark:bg-slate-800/70;
+  background: hsl(var(--muted) / 0.6);
+  border-bottom: 1px solid hsl(var(--border));
 }
 .workspace table th {
-  @apply px-3 py-3 text-xs font-bold text-slate-500 dark:text-slate-400;
+  @apply h-11 whitespace-nowrap px-4 text-left align-middle text-xs font-semibold uppercase tracking-wide text-muted-foreground;
 }
 .workspace table td {
-  @apply px-3 py-3 align-middle;
+  @apply px-4 py-3 align-middle;
 }
 .workspace table tbody tr {
-  @apply border-t border-slate-200/80 transition-colors hover:bg-slate-50/70 dark:border-slate-800 dark:hover:bg-slate-800/40;
+  border-bottom: 1px solid hsl(var(--border) / 0.7);
+  @apply transition-colors hover:bg-muted/40;
+}
+.workspace table tbody tr:last-child {
+  border-bottom: 0;
 }
 .workspace table tfoot {
-  @apply bg-slate-50 dark:bg-slate-800/70;
+  background: hsl(var(--muted) / 0.6);
+  border-top: 1px solid hsl(var(--border));
+  @apply font-medium;
 }
 .workspace input[type='checkbox'] {
   @apply h-4 w-4 shrink-0 align-middle accent-indigo-600;

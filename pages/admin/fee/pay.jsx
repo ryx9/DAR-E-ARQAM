@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '../../../utils/supabaseClient';
 import { parentMessage, feeLines, rupees, messageDate } from '../../../utils/parentMessages';
 import Navbar from '../../../components/Navbar';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../../components/PageHeader';
 import Loader from '../../../components/Loader';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
@@ -633,38 +634,31 @@ export default function PayInvoiceContent() {
   return (
     <>
       <Navbar />
-      <main className={pageBackground}>
-        <div className="mx-auto max-w-7xl px-3 py-4 md:px-6 md:py-7">
-          <header className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-3">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => router.back()}
-                className="rounded-full border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
+      <main className={PAGE_SHELL}>
+        <div className={PAGE_CONTAINER}>
+          <PageHeader
+            icon={CreditCard}
+            title={`Record payment${invoiceId ? ` #${invoiceId}` : ''}`}
+            breadcrumbs={[
+              { label: 'Admin', href: '/admin' },
+              { label: 'Invoices', href: '/admin/invoices' },
+              { label: 'Record payment' },
+            ]}
+            actions={
+              <label
+                className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2 text-sm transition ${sendMessageToParent ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200' : 'border-border bg-card text-muted-foreground'}`}
               >
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-              <div>
-                <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Record payment</h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400">
-                  Invoice #{invoiceId} · Select the fee items being paid.
-                </p>
-              </div>
-            </div>
-            <label
-              className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm transition ${sendMessageToParent ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200' : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'}`}
-            >
-              <input
-                type="checkbox"
-                checked={sendMessageToParent}
-                onChange={e => setSendMessageToParent(e.target.checked)}
-                className="h-4 w-4 accent-emerald-600"
-              />
-              <BellRing className="h-4 w-4" />
-              <span className="font-semibold">Send parent receipt</span>
-            </label>
-          </header>
+                <input
+                  type="checkbox"
+                  checked={sendMessageToParent}
+                  onChange={e => setSendMessageToParent(e.target.checked)}
+                  className="h-4 w-4 accent-emerald-600"
+                />
+                <BellRing className="h-4 w-4" />
+                <span className="font-semibold">Send parent receipt</span>
+              </label>
+            }
+          />
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-5">
             <section className="order-2 min-w-0 space-y-6 md:col-span-2">
               <div className={`${cardClass} overflow-hidden`}>

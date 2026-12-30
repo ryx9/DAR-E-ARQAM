@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../utils/supabaseClient';
 import Navbar from '../components/Navbar';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../components/PageHeader';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import ActivityRichEditor from '../components/ActivityRichEditor';
@@ -271,25 +272,24 @@ export default function OfficeOrders() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-200 text-gray-900 transition-colors dark:from-[#0b1220] dark:to-[#05070c] dark:text-slate-100">
+    <div className={PAGE_SHELL}>
       <Navbar />
-      <main className="container mx-auto max-w-7xl space-y-6 p-4 pt-24 md:p-8 md:pt-28">
-        <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight">Office orders</h1>
-            <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
-              Official directions for the teachers assigned to each order.
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            onClick={initialise}
-            disabled={loading}
-            className="rounded-full"
-          >
-            <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-          </Button>
-        </header>
+      <main className={PAGE_CONTAINER}>
+        <PageHeader
+          icon={FileText}
+          title="Office orders"
+          breadcrumbs={[{ label: 'Office orders' }]}
+          actions={
+            <Button
+              variant="outline"
+              onClick={initialise}
+              disabled={loading}
+              className="rounded-full"
+            >
+              <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
+            </Button>
+          }
+        />
         {notice && (
           <div className="rounded-xl border border-purple-200 bg-purple-50 px-4 py-3 text-sm text-purple-900 dark:border-purple-900/60 dark:bg-purple-950/30 dark:text-purple-200">
             {notice}

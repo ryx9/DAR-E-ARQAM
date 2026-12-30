@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Navbar from "../../components/Navbar"
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../components/PageHeader"
 import Loader from "../../components/Loader"
 import { Button } from "../../components/ui/button"
 import { Input } from "../../components/ui/input"
@@ -172,26 +173,21 @@ export default function ReportsPage() {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 dark:from-[#0b1220] dark:via-[#1a1c2e] dark:to-[#0f0718] p-4 md:p-8 transition-colors duration-500">
-        <div className="max-w-2xl mx-auto">
+      <div className={PAGE_SHELL}>
+        <div className={PAGE_CONTAINER}>
             
           {/* HEADER */}
-          <div className="flex items-center gap-4 mb-8">
-            <Button variant="outline" size="icon" onClick={() => router.back()} className="rounded-full h-10 w-10 bg-white/30 backdrop-blur border-white/20 hover:bg-white/50 dark:bg-white/5 dark:hover:bg-white/10 dark:text-white dark:border-white/10">
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white drop-shadow-sm transition-all">
-                {title}
-              </h1>
-              <p className="text-gray-600 dark:text-slate-400 text-sm font-medium transition-all">
-                {description}
-              </p>
-            </div>
-          </div>
+          <PageHeader
+            icon={FileBarChart}
+            title={title}
+            breadcrumbs={[
+              { label: 'Admin', href: '/admin' },
+              { label: title },
+            ]}
+          />
 
           {/* REPORT CARD */}
-          <div className={`${glassCardClass} flex flex-col`}>
+          <div className={`${glassCardClass} max-w-3xl flex flex-col`}>
             <div className={`absolute top-0 right-0 p-4 opacity-10 pointer-events-none transition-all`}>
               <BgIcon className={`w-24 h-24 text-${themeColor}-500`} />
             </div>

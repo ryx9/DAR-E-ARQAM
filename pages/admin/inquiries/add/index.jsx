@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 
 import Navbar from "../../../../components/Navbar";
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../../../components/PageHeader";
 import Loader from "../../../../components/Loader";
 import { Input } from "../../../../components/ui/input";
 import { Button } from "../../../../components/ui/button";
@@ -169,30 +170,19 @@ export default function AddInquiryPage() {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 dark:from-[#0b1220] dark:via-[#1a1c2e] dark:to-[#0f0718] p-4 md:p-8 transition-colors duration-500">
-        <div className="max-w-5xl mx-auto">
+      <div className={PAGE_SHELL}>
+        <div className={PAGE_CONTAINER}>
 
           {/* HEADER */}
-          <div className="flex items-center justify-between mb-8">
-            <div className="flex items-center gap-4">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => router.push("/admin/inquiries")}
-                className="rounded-full h-10 w-10 bg-white/30 backdrop-blur border-white/20 hover:bg-white/50"
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </Button>
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-white drop-shadow-sm">
-                  New Application
-                </h1>
-                <p className="text-gray-600 dark:text-slate-400 text-sm font-medium">
-                  Register one or more siblings in a single submission
-                </p>
-              </div>
-            </div>
-          </div>
+          <PageHeader
+            icon={GraduationCap}
+            title="New Application"
+            breadcrumbs={[
+              { label: 'Admin', href: '/admin' },
+              { label: 'Inquiries', href: '/admin/inquiries' },
+              { label: 'New Application' },
+            ]}
+          />
 
           <div className="space-y-6">
 

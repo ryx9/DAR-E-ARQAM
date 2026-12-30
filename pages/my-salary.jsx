@@ -95,7 +95,7 @@ export default function MySalary() {
       <PayrollHeading
         icon={Banknote}
         title="My salary"
-        description="Pay periods made available by the school appear here."
+        breadcrumbs={[{ label: 'My salary' }]}
       />
       {error && <p role="alert">{error}</p>}
       <div className="flex flex-wrap gap-2">

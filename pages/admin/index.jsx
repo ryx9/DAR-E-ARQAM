@@ -4,7 +4,7 @@ import { supabase } from '../../utils/supabaseClient';
 import Navbar from '../../components/Navbar';
 import SchoolTools from '../../components/SchoolTools';
 import { useSchoolSession } from '../../utils/schoolSession';
-import Breadcrumbs from '../../components/Breadcrumbs';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
 import {
   Users,
   UserPlus,
@@ -133,11 +133,32 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-500 font-sans selection:bg-indigo-500/30">
+    <div className={`${PAGE_SHELL} font-sans selection:bg-indigo-500/30`}>
       <Navbar />
 
-      <main className="container mx-auto px-4 py-6 md:py-10 space-y-8 md:space-y-10 pb-20">
-        <Breadcrumbs items={[{ label: 'Admin Dashboard', href: '/admin' }]} />
+      <main className={`${PAGE_CONTAINER} pb-20`}>
+        <PageHeader
+          icon={LayoutGrid}
+          title={`Welcome back${userName ? `, ${userName}` : ''}`}
+          breadcrumbs={[{ label: 'Admin Dashboard' }]}
+          actions={
+            <div className="flex items-center rounded-full border border-border bg-card p-1 shadow-sm">
+              {[7, 30, 90, 365].map(days => (
+                <button
+                  key={days}
+                  onClick={() => setDaysFilter(days)}
+                  className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors md:px-4 ${
+                    daysFilter === days
+                      ? 'bg-[hsl(var(--brand))] text-white shadow-sm'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  }`}
+                >
+                  {days}d
+                </button>
+              ))}
+            </div>
+          }
+        />
         {router.query.restricted === '1' && (
           <p
             role="alert"
@@ -147,39 +168,6 @@ export default function AdminDashboard() {
             Manage Teachers.
           </p>
         )}
-
-        {/* HEADER & FILTER */}
-        <div className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 border-b border-slate-200 dark:border-gray-800/50 pb-4">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white mb-1">
-              Welcome back{userName ? `, ${userName}` : ''}
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <CalendarDays className="w-4 h-4" /> Admin overview · Tracking data for the last{' '}
-              {daysFilter} days
-            </p>
-          </div>
-
-          {/* Days Filter Widget */}
-          <div className="flex items-center bg-white dark:bg-slate-900 rounded-full p-1 border border-slate-200 dark:border-slate-800 shadow-sm">
-            {[7, 30, 90, 365].map(days => (
-              <button
-                key={days}
-                onClick={() => setDaysFilter(days)}
-                className={`
-                  px-3 py-1.5 md:px-4 md:py-1.5 text-xs font-bold rounded-full transition-all duration-300
-                  ${
-                    daysFilter === days
-                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
-                      : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }
-                `}
-              >
-                {days}d
-              </button>
-            ))}
-          </div>
-        </div>
 
         {/* STATS WIDGETS */}
         {isLoading ? (

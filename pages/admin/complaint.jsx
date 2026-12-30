@@ -4,6 +4,7 @@ import { supabase } from '../../utils/supabaseClient';
 import { complaintParentMessage } from '../../utils/parentMessages';
 import { complaintTeacherMessage, hasNoBlockedStaff, staffName } from '../../utils/complaintStaff';
 import Navbar from '../../components/Navbar';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
 
 // UI component imports
 import {
@@ -357,19 +358,18 @@ export default function ComplaintsAdmin() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-200 dark:from-[#0b1220] dark:to-[#05070c] text-gray-900 dark:text-slate-100 transition-colors">
+    <div className={PAGE_SHELL}>
       <Navbar />
 
-      <main className="container mx-auto max-w-7xl p-4 md:p-6 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-        {/* Header */}
-        <div className="flex flex-col space-y-1.5">
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-            Complaints Admin
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-300">
-            Lodge new complaints, assign staff, and track resolutions.
-          </p>
-        </div>
+      <main className={`${PAGE_CONTAINER} animate-in fade-in slide-in-from-bottom-4 duration-500`}>
+        <PageHeader
+          icon={Megaphone}
+          title="Complaints Admin"
+          breadcrumbs={[
+            { label: 'Admin', href: '/admin' },
+            { label: 'Complaints' },
+          ]}
+        />
 
         {/* Stats Cards - Glass Style */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">

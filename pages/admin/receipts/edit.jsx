@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '../../../utils/supabaseClient';
 import Navbar from '../../../components/Navbar';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../../components/PageHeader';
 import Loader from '../../../components/Loader';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
@@ -198,20 +199,18 @@ function EditReceiptContent() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 p-4 md:p-8">
-        <div className="max-w-4xl mx-auto space-y-6">
-          <div className="flex items-center gap-4">
-            <Button variant="outline" size="icon" onClick={() => router.back()}>
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
-            <div>
-              <h1 className="text-2xl font-bold">Edit Fee Receipt</h1>
-              <p className="text-sm text-slate-500">
-                {student?.name} · Invoice #{invoice?.id}
-              </p>
-            </div>
-          </div>
-          <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-5">
+      <main className={PAGE_SHELL}>
+        <div className={PAGE_CONTAINER}>
+          <PageHeader
+            icon={Save}
+            title="Edit Fee Receipt"
+            breadcrumbs={[
+              { label: 'Admin', href: '/admin' },
+              { label: 'Receipts', href: '/admin/receipts' },
+              { label: `Edit${invoice?.id ? ` #${invoice.id}` : ''}` },
+            ]}
+          />
+          <section className="bg-card border border-border/80 rounded-2xl p-5 shadow-sm space-y-5">
             <div className="max-w-xs space-y-2">
               <Label>Receipt date</Label>
               <Input
@@ -220,14 +219,14 @@ function EditReceiptContent() {
                 onChange={event => setReceiptDate(event.target.value)}
               />
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="border-b">
+            <div className="overflow-x-auto rounded-xl border border-border/80">
+              <table className="data-table">
+                <thead>
                   <tr>
-                    <th className="text-left p-3">Fee head</th>
-                    <th className="text-left p-3">Amount</th>
-                    <th className="text-left p-3">Payment method</th>
-                    <th className="text-left p-3">Notes</th>
+                    <th>Fee head</th>
+                    <th>Amount</th>
+                    <th>Payment method</th>
+                    <th>Notes</th>
                   </tr>
                 </thead>
                 <tbody>

@@ -12,7 +12,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
-import Breadcrumbs from '../components/Breadcrumbs';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../components/PageHeader';
 import Loader from '../components/Loader';
 import { Button } from '../components/ui/button';
 import {
@@ -257,31 +257,17 @@ export default function MyLeavesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-16 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className={`${PAGE_SHELL} pb-16`}>
       <Navbar />
-      <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
-        <Breadcrumbs
-          items={[
+      <main className={PAGE_CONTAINER}>
+        <PageHeader
+          icon={CalendarOff}
+          title="My Leave Requests"
+          breadcrumbs={[
             { label: 'Dashboard', href: '/dashboard' },
-            { label: 'My leaves', href: '/my-leaves' },
+            { label: 'My leaves' },
           ]}
         />
-
-        <section className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              Staff self-service
-            </p>
-            <h1 className="mt-1 flex items-center gap-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
-              <CalendarOff className="h-7 w-7 text-indigo-600 dark:text-indigo-400" />
-              My Leave Requests
-            </h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Apply for full-day, half-day, or short leave. All requests are approved or rejected
-              solely by a Super Admin.
-            </p>
-          </div>
-        </section>
 
         {/* Summary KPI Strip */}
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">

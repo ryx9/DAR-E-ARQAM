@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import Navbar from '../../components/Navbar';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
 import Loader from '../../components/Loader';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -290,24 +291,17 @@ export default function StudentStatementPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-        <div className="mx-auto max-w-7xl px-4 py-8 md:px-6">
-          <div className="mb-8 flex items-start gap-4">
-            <Button
-              variant="outline"
-              size="icon"
-              className="mt-1 rounded-full border-slate-200 dark:border-slate-700 dark:bg-slate-900"
-              onClick={() => router.push('/admin/report')}
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight">Student Fee Statement</h1>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                A line-by-line record of invoices and payments for selected students.
-              </p>
-            </div>
-          </div>
+      <main className={PAGE_SHELL}>
+        <div className={PAGE_CONTAINER}>
+          <PageHeader
+            icon={FileText}
+            title="Student Fee Statement"
+            breadcrumbs={[
+              { label: 'Admin', href: '/admin' },
+              { label: 'Reports', href: '/admin/report' },
+              { label: 'Student Fee Statement' },
+            ]}
+          />
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr_1fr_auto] lg:items-end">
               <div>

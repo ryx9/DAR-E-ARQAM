@@ -170,7 +170,7 @@ export default function RequestAdvancePage() {
       <PayrollHeading
         icon={Wallet}
         title="Advances and loans"
-        description="Submit a request or check its status and repayment balance."
+        breadcrumbs={[{ label: 'Advances and loans' }]}
       />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
         {/* Left Column: Request Form */}

@@ -23,7 +23,7 @@ import {
 import { supabase } from '../../utils/supabaseClient'
 import { canAccessClass, getClassAccess } from '../../utils/classAccess'
 import Navbar from '../../components/Navbar'
-import Breadcrumbs from '../../components/Breadcrumbs'
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader'
 import Loader from '../../components/Loader' 
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
@@ -315,54 +315,35 @@ export default function ClassPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-200 dark:from-[#0b1220] dark:to-[#05070c] text-gray-900 dark:text-slate-100 transition-colors pb-20">
+    <div className={`${PAGE_SHELL} pb-20`}>
       <Navbar />
        
-      <div className="container mx-auto max-w-6xl p-4 md:p-8 space-y-6">
+      <div className={PAGE_CONTAINER}>
        
-        {/* Breadcrumbs */}
-        <div className="hidden md:block">
-          <Breadcrumbs items={[
-            { label: 'Dashboard', href: '/dashboard' },
-            { label: classData?.name || 'Class', href: `/class/${id}` }
-          ]} />
-        </div>
-
         {/* Header Section */}
         <div className="flex flex-col gap-6">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-            <div className="space-y-2 w-full">
-              <Button 
-                variant="ghost" 
-                size="sm"
-                onClick={() => router.back()} 
-                className="pl-0 text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-transparent"
-              >
-                <ArrowLeft className="w-4 h-4 mr-2" /> Back
-              </Button>
-              
-              <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-gray-900 dark:text-white">
-                {classData?.name}
-              </h1>
-              <p className="text-gray-500 dark:text-slate-400 max-w-2xl">
-                {classData?.description || 'Manage students and attendance for this class.'}
-              </p>
-            </div>
+          <PageHeader
+            icon={Users}
+            title={classData?.name || 'Class'}
+            breadcrumbs={[
+              { label: 'Dashboard', href: '/dashboard' },
+              { label: classData?.name || 'Class' },
+            ]}
+            actions={
+              <div className="flex flex-wrap items-center gap-2">
+                <Link href={`/notice?class=${id}`}>
+                  <Button variant="outline" className="rounded-full">
+                    <Send className="mr-2 h-4 w-4" /> Send Notice
+                  </Button>
+                </Link>
 
-            <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-              <Link href={`/notice?class=${id}`} className="flex-1 md:flex-none">
-                <Button variant="outline" className="w-full md:w-auto rounded-full border-gray-200 dark:border-white/10 dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-white/10">
-                  <Send className="mr-2 h-4 w-4" /> Send Notice
-                </Button>
-              </Link>
-
-              <Link href={`/attendance-record/${id}`} className="flex-1 md:flex-none">
-                <Button className="w-full md:w-auto rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow hover:shadow-blue-500/20 transition-all">
-                  <CheckCircle2 className="mr-2 h-4 w-4" /> Mark Attendance
-                </Button>
-              </Link>
-              
-              <Link href={`/attendance-record/report`} className="flex-1 md:flex-none">
+                <Link href={`/attendance-record/${id}`}>
+                  <Button className="rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-sm">
+                    <CheckCircle2 className="mr-2 h-4 w-4" /> Mark Attendance
+                  </Button>
+                </Link>
+                
+                <Link href={`/attendance-record/report`}>
                 <Button variant="outline" className="w-full md:w-auto rounded-full border-gray-200 dark:border-white/10 dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-white/10">
                   <FileText className="mr-2 h-4 w-4" /> Report
                 </Button>
@@ -410,8 +391,9 @@ export default function ClassPage() {
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
-            </div>
-          </div>
+              </div>
+            }
+          />
         </div>
 
         {/* Main Content Grid */}

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import Navbar from '../components/Navbar';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../components/PageHeader';
+import { ClipboardCheck } from 'lucide-react';
 import DailyRoundEditor from '../components/DailyRoundEditor';
 import { getClassAccess } from '../utils/classAccess';
 import { supabase } from '../utils/supabaseClient';
@@ -328,36 +330,34 @@ export default function DailyRounds() {
       <Head>
         <title>Daily Rounds | DAR-E-ARQAM</title>
       </Head>
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 text-foreground dark:from-slate-900 dark:to-slate-950">
+      <div className={PAGE_SHELL}>
         <Navbar />
-        <main className="mx-auto max-w-7xl space-y-4 px-4 pb-10 pt-5 sm:px-6">
-          <header className={panel + ' flex flex-wrap items-center justify-between gap-3'}>
-            <div>
-              <h1 className="text-2xl font-bold">Daily Rounds</h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {canEdit
-                  ? 'Record class visits and follow up on actionables.'
-                  : 'Class visit reports and actionables.'}
-              </p>
-            </div>
-            {canEdit && panelMode !== 'editor' && (
-              <div className="flex flex-wrap items-center gap-2">
-                <Link href="/reports?tab=daily-rounds" className={secondary}>
-                  HR Daily Round Report
-                </Link>
-                <button
-                  className={primary}
-                  onClick={() => {
-                    setNotice('');
-                    setSelectedVisit(null);
-                    setPanelMode('editor');
-                  }}
-                >
-                  Record visit
-                </button>
-              </div>
-            )}
-          </header>
+        <main className={PAGE_CONTAINER}>
+          <PageHeader
+            icon={ClipboardCheck}
+            title="Daily Rounds"
+            breadcrumbs={[{ label: 'Daily Rounds' }]}
+            actions={
+              canEdit &&
+              panelMode !== 'editor' && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link href="/reports?tab=daily-rounds" className={secondary}>
+                    HR Daily Round Report
+                  </Link>
+                  <button
+                    className={primary}
+                    onClick={() => {
+                      setNotice('');
+                      setSelectedVisit(null);
+                      setPanelMode('editor');
+                    }}
+                  >
+                    Record visit
+                  </button>
+                </div>
+              )
+            }
+          />
           {error && (
             <p
               role="alert"

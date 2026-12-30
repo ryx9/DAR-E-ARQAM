@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { ArrowLeft, CalendarDays, FileText, Loader2, MapPin, UserRound } from 'lucide-react';
 import Navbar from '../../components/Navbar';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
 import { Button } from '../../components/ui/button';
 import { getClassAccess } from '../../utils/classAccess';
 import { supabase } from '../../utils/supabaseClient';
@@ -109,27 +110,21 @@ export default function ActivityDetail() {
     [UserRound, 'Responsible person', activity.responsible_name || 'Not specified'],
   ];
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-200 dark:from-[#0b1220] dark:to-[#05070c] text-gray-900 dark:text-slate-100">
+    <div className={PAGE_SHELL}>
       <Navbar />
-      <main className="container mx-auto max-w-5xl p-4 md:p-8 space-y-6">
-        <Button variant="ghost" asChild>
-          <Link href="/activities">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            All activities
-          </Link>
-        </Button>
-        <section className={`${card} overflow-hidden`}>
-          <div className="border-l-4 border-indigo-500 bg-gradient-to-r from-indigo-50 to-white p-6 dark:from-indigo-950/30 dark:to-transparent md:p-8">
-            <div className="flex flex-col gap-4 md:flex-row md:justify-between">
-              <div>
-                <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass}`}>
-                  {statusLabel}
-                </span>
-                <h1 className="mt-4 text-3xl font-semibold tracking-tight">{activity.title}</h1>
-                <p className="mt-2 text-sm text-gray-500 dark:text-slate-400">
-                  Activity record · Created {date(activity.created_at?.slice(0, 10))}
-                </p>
-              </div>
+      <main className={PAGE_CONTAINER}>
+        <PageHeader
+          icon={CalendarDays}
+          title={activity.title}
+          breadcrumbs={[
+            { label: 'Activities', href: '/activities' },
+            { label: activity.title },
+          ]}
+          actions={
+            <>
+              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass}`}>
+                {statusLabel}
+              </span>
               <Button
                 onClick={() => downloadActivityReport(activity)}
                 className="h-10 bg-blue-600 hover:bg-blue-700 text-white"
@@ -137,8 +132,10 @@ export default function ActivityDetail() {
                 <FileText className="mr-2 h-4 w-4" />
                 Download brief
               </Button>
-            </div>
-          </div>
+            </>
+          }
+        />
+        <section className={`${card} overflow-hidden`}>
           <div className="grid grid-cols-1 gap-px bg-gray-200 dark:bg-white/10 sm:grid-cols-3">
             {info.map(([Icon, label, value]) => (
               <div key={label} className="bg-white p-5 dark:bg-slate-950/20">

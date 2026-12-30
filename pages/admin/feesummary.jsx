@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from "react"
 import { supabase } from "../../utils/supabaseClient"
 import Navbar from "../../components/Navbar"
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../components/PageHeader"
 import Loader from "../../components/Loader"
 import { Button } from "../../components/ui/button"
 import {
@@ -148,20 +149,24 @@ export default function FeeAnalyticsPage() {
     <>
       <Navbar />
 
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 dark:from-[#0b1220] dark:to-[#05070c] text-gray-900 dark:text-slate-100">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div className={PAGE_SHELL}>
+        <div className={PAGE_CONTAINER}>
 
           {/* Header */}
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight">Fee Analytics</h1>
-              <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">Monthly fee distribution across all active students.</p>
-            </div>
-            <Button onClick={exportPDF} disabled={loading || !feeSlabs.length}
-              className="h-10 px-5 bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2 shrink-0">
-              <FileText className="w-4 h-4" /> Export PDF Report
-            </Button>
-          </div>
+          <PageHeader
+            icon={BarChart3}
+            title="Fee Analytics"
+            breadcrumbs={[
+              { label: 'Admin', href: '/admin' },
+              { label: 'Fee Analytics' },
+            ]}
+            actions={
+              <Button onClick={exportPDF} disabled={loading || !feeSlabs.length}
+                className="h-10 px-5 bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2 shrink-0">
+                <FileText className="w-4 h-4" /> Export PDF Report
+              </Button>
+            }
+          />
 
           {loading ? (
             <div className="flex justify-center py-32"><Loader /></div>

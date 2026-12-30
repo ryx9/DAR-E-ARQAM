@@ -220,11 +220,11 @@ const DashboardHome = () => {
   const canEditOrDelete = userRole === 'admin' || userRole === 'superadmin';
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-500 font-sans">
+    <div className="min-h-screen text-foreground font-sans">
       <Navbar />
 
       {/* --- MAIN CONTENT --- */}
-      <main className="container mx-auto px-4 py-6 md:py-10 space-y-8 md:space-y-10">
+      <main className="mx-auto w-full max-w-7xl space-y-8 px-4 pb-10 pt-6 sm:px-6 lg:px-8">
         {/* 1. Hero / Welcome Section */}
         <div className="flex flex-col items-center justify-center text-center">
           <div className="relative mb-6">

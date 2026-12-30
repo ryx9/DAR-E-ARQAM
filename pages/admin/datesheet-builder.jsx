@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Navbar from '../../components/Navbar';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
 import AssessmentNav from '../../components/AssessmentNav';
 import { supabase } from '../../utils/supabaseClient';
 import { parentMessage, messageDate, rupees } from '../../utils/parentMessages';
@@ -697,49 +698,37 @@ export default function DatesheetBuilder() {
     }
   }
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-200 dark:from-[#0b1220] dark:to-[#05070c] text-gray-900 dark:text-slate-100">
+    <div className={PAGE_SHELL}>
       <Navbar />
-      <main className="container mx-auto max-w-6xl p-4 md:p-8 space-y-6">
+      <main className={PAGE_CONTAINER}>
+        <PageHeader
+          icon={CalendarDays}
+          title="Datesheet builder"
+          breadcrumbs={[
+            { label: 'Admin', href: '/admin' },
+            { label: 'Datesheet builder' },
+          ]}
+          actions={
+            <>
+              {editingId ? (
+                <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200">
+                  <CalendarDays className="h-3.5 w-3.5" />
+                  Editing #{editingId}
+                  <button type="button" onClick={resetDraft} className="underline">
+                    New
+                  </button>
+                </div>
+              ) : null}
+              <Link
+                href="/rechecking"
+                className="inline-flex items-center rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-muted"
+              >
+                Open rechecking control centre
+              </Link>
+            </>
+          }
+        />
         <AssessmentNav />
-        <div className="flex justify-end">
-          <Link
-            href="/rechecking"
-            className="rounded-lg border border-indigo-200 bg-white px-3 py-2 text-sm font-semibold text-indigo-700 shadow-sm hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-950 dark:text-indigo-300"
-          >
-            Open rechecking control centre
-          </Link>
-        </div>
-        <div className="relative overflow-hidden rounded-2xl border border-indigo-200/70 bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-700 p-6 text-white shadow-xl shadow-indigo-500/20 md:p-8">
-          <div className="relative max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[.2em] text-indigo-200">
-              Examination workspace
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">
-              Datesheet builder
-            </h1>
-            <p className="mt-3 text-sm leading-6 text-indigo-100">
-              Create one examination period with multiple class-specific datesheets so rechecking
-              duties, reports, parent PDFs, and notices stay grouped together.
-            </p>
-          </div>
-          <div className="pointer-events-none absolute -right-10 -top-14 h-52 w-52 rounded-full bg-white/10 blur-2xl" />
-          <div className="relative mt-5 flex flex-wrap items-center gap-2">
-            {editingId ? (
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold">
-                <CalendarDays className="h-3.5 w-3.5" />
-                Editing saved examination period #{editingId}
-                <button type="button" onClick={resetDraft} className="underline">
-                  Create new instead
-                </button>
-              </div>
-            ) : (
-              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-400/20 px-3 py-1.5 text-xs font-semibold text-emerald-100 ring-1 ring-inset ring-emerald-200/30">
-                <Plus className="h-3.5 w-3.5" />
-                Creating new examination period
-              </div>
-            )}
-          </div>
-        </div>
         {notice && (
           <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-200">
             {notice}

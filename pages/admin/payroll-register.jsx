@@ -58,7 +58,15 @@ export default function PayrollRegister() {
   return (
     <PayrollPage printable>
       <div className="print:hidden">
-        <PayrollHeading icon={FileText} title="Payroll register" />
+        <PayrollHeading
+          icon={FileText}
+          title="Payroll register"
+          breadcrumbs={[
+            { label: 'Admin', href: '/admin' },
+            { label: 'Payroll', href: payrollUrl('payments', run.period.slice(0, 7)) },
+            { label: 'Payroll register' },
+          ]}
+        />
       </div>
       <div className="flex flex-wrap items-center gap-2 print:hidden">
         <Link className={secondary} href={payrollUrl('payments', run.period.slice(0, 7))}>

@@ -6,6 +6,7 @@ import { supabase } from "../../utils/supabaseClient"
 import { parentMessage, feeLines, rupees, messageDate } from '../../utils/parentMessages';
 import { exportToCSV, exportToPDF } from "../../utils/exportUtils"
 import Navbar from "../../components/Navbar"
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../components/PageHeader"
 import Loader from "../../components/Loader"
 import { Button } from "../../components/ui/button"
 import { Input } from "../../components/ui/input"
@@ -364,34 +365,28 @@ function DefaulterListContent() {
         <Navbar />
       </div>
       
-      <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 dark:from-[#0b1220] dark:via-[#1a1c2e] dark:to-[#0f0718] p-4 md:p-8 transition-colors duration-500 pb-20 print:bg-white print:p-0 print:m-0">
-        <div className="max-w-7xl mx-auto space-y-6 print:max-w-full print:space-y-0">
+      <div className={`${PAGE_SHELL} print:min-h-0 print:bg-white print:p-0 print:m-0`}>
+        <div className={`${PAGE_CONTAINER} print:max-w-full print:space-y-0 print:p-0`}>
           
           {/* HEADER */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 print:hidden">
-            <div className="flex items-center gap-4">
-              <Button variant="outline" size="icon" onClick={() => router.back()} className="rounded-full h-10 w-10 bg-white/30 backdrop-blur border-white/20 hover:bg-white/50 dark:bg-white/5 dark:hover:bg-white/10 dark:text-white dark:border-white/10">
-                <ArrowLeft className="w-5 h-5" />
-              </Button>
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-white drop-shadow-sm transition-all">
-                  Defaulter List
-                </h1>
-                <p className="text-gray-600 dark:text-slate-400 text-sm font-medium transition-all">
-                  Manage and notify students with pending fees.
-                </p>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-2">
-              <Button onClick={() => exportToCSV(defaulters)} variant="outline" className="h-10 gap-2 text-sm font-semibold bg-white/40 dark:bg-white/5 backdrop-blur-md border-white/20 text-gray-800 dark:text-gray-200 hover:bg-white/60 dark:hover:bg-white/10 transition-all rounded-lg shadow-sm">
-                <Download className="w-4 h-4" /> Export Excel
-              </Button>
-              <Button onClick={() => exportToPDF(defaulters, startDate, endDate)} variant="outline" className="h-10 gap-2 text-sm font-semibold bg-white/40 dark:bg-white/5 backdrop-blur-md border-white/20 text-gray-800 dark:text-gray-200 hover:bg-white/60 dark:hover:bg-white/10 transition-all rounded-lg shadow-sm">
-                <Printer className="w-4 h-4" /> Print / PDF
-              </Button>
-            </div>
-          </div>
+          <PageHeader
+            icon={Users}
+            title="Defaulter List"
+            breadcrumbs={[
+              { label: 'Admin', href: '/admin' },
+              { label: 'Defaulter List' },
+            ]}
+            actions={
+              <>
+                <Button onClick={() => exportToCSV(defaulters)} variant="outline" className="h-10 gap-2 text-sm font-semibold">
+                  <Download className="w-4 h-4" /> Export Excel
+                </Button>
+                <Button onClick={() => exportToPDF(defaulters, startDate, endDate)} variant="outline" className="h-10 gap-2 text-sm font-semibold">
+                  <Printer className="w-4 h-4" /> Print / PDF
+                </Button>
+              </>
+            }
+          />
 
           {/* TOP CONFIGURATION BAR */}
           <div className={glassCardClass}>

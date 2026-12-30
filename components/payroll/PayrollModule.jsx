@@ -151,8 +151,14 @@ export default function PayrollModule({ section, children, needsProfiles = false
       <PayrollHeading
         icon={active[2]}
         title={title}
-        description={
-          !section ? 'Manage attendance, monthly salaries and staff repayments.' : undefined
+        breadcrumbs={
+          section
+            ? [
+                { label: 'Admin', href: '/admin' },
+                { label: 'Payroll', href: payrollUrl('', month) },
+                { label: title },
+              ]
+            : [{ label: 'Admin', href: '/admin' }, { label: 'Payroll' }]
         }
         actions={
           section !== 'advances' && <PayrollMonthPicker month={month} onChange={changeMonth} />

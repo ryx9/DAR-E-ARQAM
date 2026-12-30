@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '../../utils/supabaseClient';
 import { printReceipt } from '../../utils/printReceipt';
 import Navbar from '../../components/Navbar';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
 import Loader from '../../components/Loader';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -334,42 +335,37 @@ function FeeReceiptsContent() {
   return (
     <>
       <Navbar />
-      <div className={pageBackground}>
-        <div className="w-full max-w-7xl mx-auto p-4 md:p-8 space-y-8">
+      <div className={PAGE_SHELL}>
+        <div className={PAGE_CONTAINER}>
           {/* --- HEADER --- */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600 text-white dark:bg-white/10 dark:text-white shadow-sm">
-                  <FileText className="h-5 w-5" />
-                </span>
-                <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                  Payment Receipts
-                </h1>
-              </div>
-              <p className="text-slate-500 dark:text-slate-400 font-medium ml-1">
-                View transaction history and generate print receipts.
-              </p>
-            </div>
+          <PageHeader
+            icon={FileText}
+            title="Payment Receipts"
+            breadcrumbs={[
+              { label: 'Admin', href: '/admin' },
+              { label: 'Payment Receipts' },
+            ]}
+            actions={
+              <>
+                <Button
+                  onClick={() => router.push('/admin/fee/pay')}
+                  className="bg-blue-600 hover:bg-blue-700 text-white border-0 shadow-sm dark:bg-emerald-600 dark:hover:bg-emerald-700"
+                >
+                  <Banknote className="w-4 h-4 mr-2" />
+                  Pay Fee
+                </Button>
 
-            <div className="flex flex-wrap gap-3">
-              <Button
-                onClick={() => router.push('/admin/fee/pay')}
-                className="bg-blue-600 hover:bg-blue-700 text-white border-0 shadow-md dark:bg-emerald-600 dark:hover:bg-emerald-700 dark:shadow-emerald-900/20"
-              >
-                <Banknote className="w-4 h-4 mr-2" />
-                Pay Fee
-              </Button>
-
-              <Button
-                variant="ghost"
-                onClick={fetchReceipts}
-                className="h-10 w-10 p-0 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10 dark:text-slate-300 shadow-sm"
-              >
-                <RefreshCcw className="w-4 h-4" />
-              </Button>
-            </div>
-          </div>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={fetchReceipts}
+                  className="h-10 w-10 rounded-full"
+                >
+                  <RefreshCcw className="w-4 h-4" />
+                </Button>
+              </>
+            }
+          />
 
           {/* --- MAIN CARD --- */}
           <div className={`${panelStyle} flex flex-col overflow-hidden`}>

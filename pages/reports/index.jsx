@@ -5,6 +5,7 @@ import { supabase } from '../../utils/supabaseClient';
 import { parentMessage, messageDate } from '../../utils/parentMessages';
 import { canAccessClass, getClassAccess } from '../../utils/classAccess';
 import Navbar from '../../components/Navbar';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
 import AssessmentNav from '../../components/AssessmentNav';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -2452,26 +2453,14 @@ export default function ResultCenterPage() {
   return (
     <>
       <Navbar />
-      <div className="reports-theme min-h-screen bg-background text-foreground">
-        <div className="pointer-events-none fixed inset-0 overflow-hidden">
-          <div className="absolute -left-[10%] -top-[10%] h-[50%] w-[50%] rounded-full bg-indigo-300/20 blur-[120px] dark:bg-indigo-900/20" />
-          <div className="absolute -right-[5%] bottom-0 h-[40%] w-[40%] rounded-full bg-sky-200/30 blur-[100px] dark:bg-slate-700/10" />
-        </div>
-
-        <main className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-28 md:px-6">
+      <div className={`reports-theme ${PAGE_SHELL}`}>
+        <main className={`${PAGE_CONTAINER} relative z-10 pb-16`}>
+          <PageHeader
+            icon={GraduationCap}
+            title="Academic Reports"
+            breadcrumbs={[{ label: 'Academic Reports' }]}
+          />
           <AssessmentNav />
-          <header className="mb-6 flex flex-col gap-1">
-            <h1 className="flex items-center gap-3 text-3xl font-black tracking-tight md:text-4xl">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white shadow-lg shadow-indigo-600/30">
-                <GraduationCap className="h-7 w-7" />
-              </span>
-              Academic Reports
-            </h1>
-            <p className="text-muted-foreground">
-              Analytics, grade sheets, student profiles, class comparison, result cards and WhatsApp
-              — in one place.
-            </p>
-          </header>
 
           {/* Tabs */}
           <nav className="sticky top-20 z-30 -mx-1 mb-6 overflow-x-auto px-1 py-2">

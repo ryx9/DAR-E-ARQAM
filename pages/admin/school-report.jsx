@@ -33,7 +33,7 @@ import {
 } from 'chart.js';
 import { Bar, Doughnut } from 'react-chartjs-2';
 import Navbar from '../../components/Navbar';
-import Breadcrumbs from '../../components/Breadcrumbs';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
 import Loader from '../../components/Loader';
 import { Button } from '../../components/ui/button';
 import {
@@ -484,40 +484,24 @@ export default function SuperAdminSchoolReportPage() {
   const ops = report?.operations;
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className={`${PAGE_SHELL} pb-20`}>
       <Navbar />
 
-      <main className="mx-auto max-w-[1440px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
-        <Breadcrumbs
-          items={[
+      <main className={PAGE_CONTAINER}>
+        <PageHeader
+          icon={FileBarChart2}
+          title="Executive School Report"
+          breadcrumbs={[
             { label: 'Admin', href: '/admin' },
-            { label: 'Executive School Report', href: '/admin/school-report' },
+            { label: 'Executive School Report' },
           ]}
-        />
-
-        {/* Header */}
-        <section className="relative overflow-hidden rounded-2xl border border-indigo-900/20 bg-gradient-to-br from-[#282650] via-[#312e6b] to-slate-900 p-5 text-white shadow-lg sm:p-6">
-          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-100">
-                <FileBarChart2 className="h-3.5 w-3.5" /> Super Admin Master Report
-              </span>
-              <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
-                Executive School Report
-              </h1>
-              <p className="mt-1 max-w-2xl text-sm text-indigo-100/85">
-                Unified view of fee collection, defaulters, attendance, tests &amp; results entry,
-                notebook checking &amp; rechecking audits, daily rounds, diary compliance, syllabus,
-                PTMs, and student profiles.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
+          actions={
+            <>
               <Button
                 type="button"
                 variant="outline"
                 disabled={!report || loading}
                 onClick={handleExportExcel}
-                className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
               >
                 <FileSpreadsheet className="mr-2 h-4 w-4" />
                 Export Excel
@@ -526,14 +510,14 @@ export default function SuperAdminSchoolReportPage() {
                 type="button"
                 disabled={!report || loading}
                 onClick={() => setPdfDialogOpen(true)}
-                className="bg-white text-[#282650] hover:bg-indigo-50"
+                className="bg-[#282650] text-white hover:bg-indigo-900 dark:bg-indigo-600 dark:hover:bg-indigo-500"
               >
                 <Download className="mr-2 h-4 w-4" />
                 Branded PDF
               </Button>
-            </div>
-          </div>
-        </section>
+            </>
+          }
+        />
 
         {/* Controls Bar */}
         <section className={`${cardCls} space-y-3 p-4`}>

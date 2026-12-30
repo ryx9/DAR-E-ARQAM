@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { ArrowLeft, FileText, Loader2, Printer, Save, Users } from 'lucide-react';
 import Navbar from '../../../components/Navbar';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../../components/PageHeader';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
 import { supabase } from '../../../utils/supabaseClient';
@@ -150,28 +151,23 @@ export default function InquiryWorkspace() {
       </>
     );
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className={PAGE_SHELL}>
       <Navbar />
-      <main className="mx-auto flex max-w-[1500px] flex-col gap-6 px-4 pb-6 pt-24 md:px-8 md:pb-8 lg:gap-4">
-        <Link
-          href="/admin/inquiries"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:underline"
-        >
-          <ArrowLeft className="h-4 w-4" /> Admissions pipeline
-        </Link>
-        <header className="shrink-0 rounded-2xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-700 p-5 text-white shadow-xl shadow-indigo-500/20">
-          <p className="text-xs font-bold uppercase tracking-[.18em] text-indigo-200">
-            Family workspace
-          </p>
-          <h1 className="mt-2 text-3xl font-bold">{draft.fathername || 'Applicant family'}</h1>
-          <p className="mt-1 text-sm text-indigo-100">
-            {family.length} applicant{family.length === 1 ? '' : 's'} linked by {draft.mobilenumber}
-          </p>
-          <p className="mt-4 max-w-2xl text-sm text-indigo-100/90">
-            Open one applicant to edit their details. Tick one or more family members only when a
-            shared stage update should apply to them.
-          </p>
-        </header>
+      <main className={`${PAGE_CONTAINER} flex flex-col`}>
+        <PageHeader
+          icon={Users}
+          title={draft.fathername || 'Applicant family'}
+          breadcrumbs={[
+            { label: 'Admin', href: '/admin' },
+            { label: 'Inquiries', href: '/admin/inquiries' },
+            { label: draft.fathername || 'Family' },
+          ]}
+          actions={
+            <span className="rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">
+              {family.length} applicant{family.length === 1 ? '' : 's'} · {draft.mobilenumber}
+            </span>
+          }
+        />
         {notice && (
           <p className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-800">
             {notice}

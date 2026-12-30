@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { supabase } from '../utils/supabaseClient';
 import { getClassAccess } from '../utils/classAccess';
 import Navbar from '../components/Navbar';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../components/PageHeader';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import ActivityRichEditor from '../components/ActivityRichEditor';
@@ -367,26 +368,20 @@ export default function Activities() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-200 dark:from-[#0b1220] dark:to-[#05070c] text-gray-900 dark:text-slate-100 transition-colors">
+    <div className={PAGE_SHELL}>
       <Navbar />
-      <main className="container mx-auto max-w-6xl p-4 md:p-8 space-y-7">
-        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight">Activities</h1>
-            <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
-              School events, class assignments and calendars in one place.
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            onClick={initialise}
-            disabled={loading}
-            className="rounded-full border-gray-200 dark:border-white/10 bg-white dark:bg-white/5"
-          >
-            <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </Button>
-        </div>
+      <main className={PAGE_CONTAINER}>
+        <PageHeader
+          icon={CalendarDays}
+          title="Activities"
+          breadcrumbs={[{ label: 'Activities' }]}
+          actions={
+            <Button variant="outline" onClick={initialise} disabled={loading} className="rounded-full">
+              <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
+          }
+        />
         {notice && (
           <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-200">
             {notice}

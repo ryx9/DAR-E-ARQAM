@@ -14,7 +14,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import Navbar from '../../components/Navbar';
-import Breadcrumbs from '../../components/Breadcrumbs';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
 import Loader from '../../components/Loader';
 import { Button } from '../../components/ui/button';
 import {
@@ -392,51 +392,39 @@ export default function AdminEmployeeLeavesPage() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className={PAGE_SHELL}>
       <Navbar />
-      <main className="mx-auto max-w-[1400px] space-y-5 px-4 py-6 sm:px-6">
-        <Breadcrumbs
-          items={[
+      <main className={PAGE_CONTAINER}>
+        <PageHeader
+          icon={CalendarCheck2}
+          title="Employee Leave Management"
+          breadcrumbs={[
             { label: 'Admin', href: '/admin' },
-            { label: 'Employee leaves', href: '/admin/employee-leaves' },
+            { label: 'Employee leaves' },
           ]}
+          actions={
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={exportCsv}
+                disabled={!filteredRequests.length}
+              >
+                <Download className="mr-2 h-4 w-4" /> Export CSV
+              </Button>
+              <Button type="button" variant="outline" onClick={loadData} disabled={loading}>
+                <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
+              </Button>
+              <Button
+                type="button"
+                onClick={() => setCreateOpen(true)}
+                className="bg-[#282650] text-white hover:bg-indigo-900 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+              >
+                <Plus className="mr-2 h-4 w-4" /> Record Leave
+              </Button>
+            </>
+          }
         />
-
-        <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              Super Admin HR Control
-            </p>
-            <h1 className="mt-1 flex items-center gap-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
-              <CalendarCheck2 className="h-7 w-7 text-[#282650] dark:text-indigo-400" />
-              Employee Leave Management
-            </h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Review, approve, or reject staff leave requests. Notifications are queued
-              automatically for superadmins on request and employees on decision.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={exportCsv}
-              disabled={!filteredRequests.length}
-            >
-              <Download className="mr-2 h-4 w-4" /> Export CSV
-            </Button>
-            <Button type="button" variant="outline" onClick={loadData} disabled={loading}>
-              <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-            </Button>
-            <Button
-              type="button"
-              onClick={() => setCreateOpen(true)}
-              className="bg-[#282650] text-white hover:bg-indigo-900 dark:bg-indigo-600 dark:hover:bg-indigo-500"
-            >
-              <Plus className="mr-2 h-4 w-4" /> Record Leave
-            </Button>
-          </div>
-        </section>
 
         {/* KPI Cards */}
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
-import Breadcrumbs from '../components/Breadcrumbs';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../components/PageHeader';
 import Loader from '../components/Loader';
 import {
   Dialog,
@@ -340,43 +340,37 @@ export default function LeavesPage() {
     !visibleStudents.some(s => String(s.studentid) === String(form.studentId));
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-12 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className={PAGE_SHELL}>
       <Navbar />
-      <main className="mx-auto max-w-7xl space-y-5 px-4 pb-10 pt-24 sm:px-6">
-        <Breadcrumbs
-          items={[
+      <main className={PAGE_CONTAINER}>
+        <PageHeader
+          icon={UserRoundCheck}
+          title="Leave desk"
+          breadcrumbs={[
             { label: 'Dashboard', href: '/dashboard' },
-            { label: 'Leave desk', href: '/leaves' },
+            { label: 'Leave desk' },
           ]}
+          actions={
+            <label className="grid gap-1 text-xs font-semibold text-muted-foreground">
+              Class
+              <select
+                className={`${field} min-w-[220px]`}
+                value={classId}
+                onChange={e => {
+                  setClassId(e.target.value);
+                  cancelEdit();
+                }}
+              >
+                {!classes.length && <option value="">No assigned classes</option>}
+                {classes.map(item => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          }
         />
-        <section className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <p className="text-sm font-medium text-blue-600 dark:text-blue-300">Student welfare</p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight">Leave desk</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Record, alter, or delete full-day leaves and short-leave notices while keeping queued
-              parent messages updated.
-            </p>
-          </div>
-          <label className="grid gap-1 text-sm font-semibold">
-            Class
-            <select
-              className={`${field} min-w-[240px]`}
-              value={classId}
-              onChange={e => {
-                setClassId(e.target.value);
-                cancelEdit();
-              }}
-            >
-              {!classes.length && <option value="">No assigned classes</option>}
-              {classes.map(item => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </section>
 
         {!classId ? (
           <section className={panel}>

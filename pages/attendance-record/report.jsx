@@ -23,7 +23,7 @@ import { supabase } from "../../utils/supabaseClient";
 import { parentMessage, messageDate } from '../../utils/parentMessages';
 import { canAccessClass, getClassAccess } from "../../utils/classAccess";
 import Navbar from "../../components/Navbar";
-import Breadcrumbs from "../../components/Breadcrumbs";
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../components/PageHeader";
 import { Button } from "../../components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select";
 import { useToast } from "../../hooks/use-toast";
@@ -465,33 +465,23 @@ export default function AttendanceReportPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-200 dark:from-[#0b1220] dark:to-[#05070c] text-gray-900 dark:text-slate-100 pb-20 print:bg-white print:text-black print:pb-0">
+    <div className={`${PAGE_SHELL} pb-20 print:min-h-0 print:bg-white print:text-black print:pb-0`}>
       
       <div className="print:hidden">
         <Navbar />
       </div>
 
-      <div className="container mx-auto max-w-6xl p-4 md:p-8 space-y-6">
+      <div className={PAGE_CONTAINER}>
         
         <div className="print:hidden space-y-6">
-          <div className="hidden md:block">
-            <Breadcrumbs items={[{ label: "Dashboard", href: "/dashboard" }, { label: "Reports", href: "#" }]} />
-          </div>
-
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-            <div>
-              <Button variant="ghost" size="sm" onClick={() => router.back()} className="pl-0 text-gray-500 hover:bg-transparent">
-                <ArrowLeft className="w-4 h-4 mr-2" /> Back
-              </Button>
-              <h1 className="text-3xl font-bold tracking-tight mt-2 flex items-center gap-3">
-                <FileText className="h-8 w-8 text-blue-600" />
-                Attendance Report
-              </h1>
-              <p className="text-gray-500 dark:text-slate-400 mt-1">
-                Generate detailed attendance summaries for classes.
-              </p>
-            </div>
-          </div>
+          <PageHeader
+            icon={FileText}
+            title="Attendance Report"
+            breadcrumbs={[
+              { label: "Dashboard", href: "/dashboard" },
+              { label: "Attendance Report" },
+            ]}
+          />
 
           {/* Controls Card */}
           <GlassCard className="p-6">

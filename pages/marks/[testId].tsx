@@ -7,6 +7,8 @@ import { queueSubjectTeacherAlerts } from '../../utils/staffNotifications'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
 import Navbar from '../../components/Navbar'
+import Breadcrumbs from '../../components/Breadcrumbs'
+import { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader'
 import { useToast } from '../../hooks/use-toast'
 import { Loader2, Trash2, X, Save, Calendar } from 'lucide-react'
 
@@ -260,9 +262,15 @@ export default function MarksEntryPage() {
   if (!test) return <div className="p-6 text-gray-800 dark:text-slate-200">No test found.</div>
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-200 dark:from-[#0b1220] dark:to-[#05070c] text-gray-900 dark:text-slate-100 transition-colors">
+    <div className={PAGE_SHELL}>
       <Navbar />
-      <div className="container mx-auto p-6">
+      <div className={PAGE_CONTAINER}>
+        <Breadcrumbs
+          items={[
+            { label: 'Marks', href: '/marks' },
+            { label: testName || 'Marks Entry' },
+          ]}
+        />
         
         {/* Header & Controls */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 gap-4">

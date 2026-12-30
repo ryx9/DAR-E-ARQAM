@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Navbar from '../components/Navbar';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../components/PageHeader';
 import { BookOpen, CalendarDays, ChevronRight, MessageSquare } from 'lucide-react';
 
 const tools = [
@@ -28,24 +29,15 @@ const tools = [
 
 export default function ParentCommunication() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-indigo-50/40 to-white text-slate-900 dark:from-slate-950 dark:via-indigo-950/10 dark:to-slate-950 dark:text-slate-100">
+    <div className={PAGE_SHELL}>
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">
-        <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-violet-700 to-slate-900 p-7 text-white shadow-xl shadow-indigo-900/20 md:p-10">
-          <div className="relative max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[.22em] text-indigo-200">
-              Family engagement
-            </p>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">
-              Parent communication
-            </h1>
-            <p className="mt-3 text-sm leading-6 text-indigo-100 md:text-base">
-              One calm place for meeting follow-up, messages and daily class updates.
-            </p>
-          </div>
-          <MessageSquare className="pointer-events-none absolute -right-6 -bottom-8 h-48 w-48 text-white/10" />
-        </header>
-        <section className="mt-7 grid gap-4 md:grid-cols-3">
+      <main className={PAGE_CONTAINER}>
+        <PageHeader
+          icon={MessageSquare}
+          title="Parent communication"
+          breadcrumbs={[{ label: 'Parent communication' }]}
+        />
+        <section className="grid gap-4 md:grid-cols-3">
           {tools.map(({ href, title, text, icon: Icon, tone }) => (
             <Link
               key={href}

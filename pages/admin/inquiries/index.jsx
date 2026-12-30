@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
 import Navbar from '../../../components/Navbar';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../../components/PageHeader';
 import { Input } from '../../../components/ui/input';
 import { Button } from '../../../components/ui/button';
 import { format, isToday, isTomorrow } from 'date-fns';
@@ -301,32 +302,27 @@ export default function InquiryManager() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-200 dark:from-[#0b1220] dark:to-[#05070c] text-gray-900 dark:text-slate-100 transition-colors duration-300 font-sans">
+    <div className={`${PAGE_SHELL} font-sans`}>
       <Navbar />
 
-      <div className="container mx-auto max-w-7xl p-4 md:p-8 space-y-6">
+      <div className={PAGE_CONTAINER}>
         {/* Header */}
-        <div className="relative overflow-hidden rounded-2xl border border-indigo-200/70 bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-700 p-6 text-white shadow-xl shadow-indigo-500/20 md:p-8">
-          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[.2em] text-indigo-200">
-                Admissions workspace
-              </p>
-              <h1 className="mt-2 text-3xl font-bold tracking-tight">Inquiry pipeline</h1>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-indigo-100">
-                Track every family from first enquiry to admission, with fee quotes, test scheduling
-                and parent follow-up in one record.
-              </p>
-            </div>
+        <PageHeader
+          icon={Briefcase}
+          title="Inquiry pipeline"
+          breadcrumbs={[
+            { label: 'Admin', href: '/admin' },
+            { label: 'Inquiries' },
+          ]}
+          actions={
             <Button
               onClick={() => router.push('/admin/inquiries/add')}
-              className="w-full sm:w-auto rounded-xl bg-white text-indigo-700 shadow-md hover:bg-indigo-50 font-semibold"
+              className="w-full sm:w-auto font-semibold"
             >
               <Plus className="mr-2 h-4 w-4" /> New Application
             </Button>
-          </div>
-          <Briefcase className="pointer-events-none absolute -right-8 -bottom-10 h-44 w-44 text-white/10" />
-        </div>
+          }
+        />
 
         {/* Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

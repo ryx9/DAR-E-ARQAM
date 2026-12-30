@@ -4,6 +4,7 @@ import { supabase } from "../utils/supabaseClient";
 import { complaintParentMessage } from '../utils/parentMessages';
 import { hasNoBlockedStaff, staffName } from "../utils/complaintStaff";
 import Navbar from "../components/Navbar";
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../components/PageHeader";
 
 // UI component imports
 import { Button } from "../components/ui/button";
@@ -215,19 +216,16 @@ export default function MyComplaints() {
 
   return (
     // MASTER CONTAINER
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-200 dark:from-[#0b1220] dark:to-[#05070c] text-gray-900 dark:text-slate-100 transition-colors">
+    <div className={PAGE_SHELL}>
       <Navbar />
 
-      <main className="container mx-auto max-w-7xl p-4 md:p-6 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <main className={`${PAGE_CONTAINER} animate-in fade-in slide-in-from-bottom-4 duration-500`}>
         {/* Header */}
-        <div className="flex flex-col space-y-1.5">
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-            Dashboard
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Manage complaints assigned to you and view reports involving you.
-          </p>
-        </div>
+        <PageHeader
+          icon={Inbox}
+          title="My Complaints"
+          breadcrumbs={[{ label: 'My Complaints' }]}
+        />
 
         {/* Stats Cards */}
         <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">

@@ -31,6 +31,7 @@ import {
 import { useToast } from '../hooks/use-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import Breadcrumbs from '../components/Breadcrumbs';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../components/PageHeader';
 
 // --- HELPER: Handle Supabase 1000 Row Limit ---
 const fetchWithPagination = async (query: any) => {
@@ -221,37 +222,32 @@ export default function Dashboard() {
   if (isLoading) return <Loader fullScreen />;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0f172a] dark:bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] dark:from-slate-900 dark:via-[#0a0f1d] dark:to-black text-slate-900 dark:text-slate-100 font-sans selection:bg-blue-500/30 transition-colors duration-300">
+    <div className={`${PAGE_SHELL} font-sans selection:bg-blue-500/30`}>
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-6 py-10 space-y-8">
-        <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }]} />
-
+      <main className={PAGE_CONTAINER}>
         {/* HEADER */}
-        <div className="flex flex-col md:flex-row justify-between items-end gap-6 pb-4 border-b border-slate-200 dark:border-white/5">
-          <div className="space-y-1">
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
-              <Layers className="w-8 h-8 text-blue-600 dark:text-blue-400" /> Classes
-            </h1>
-            <p className="text-slate-500 dark:text-slate-400 font-medium">
-              Overview of academic sessions.
-            </p>
-          </div>
-          <Link
-            href="/timetable"
-            className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-white px-5 py-3 font-semibold text-blue-700 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-blue-400/20 dark:bg-white/5 dark:text-blue-200"
-          >
-            <CalendarDays className="h-5 w-5" /> Open timetable
-          </Link>
+        <PageHeader
+          icon={Layers}
+          title="Classes"
+          breadcrumbs={[{ label: 'Dashboard' }]}
+          actions={
+            <>
+              <Link
+                href="/timetable"
+                className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-muted"
+              >
+                <CalendarDays className="h-4 w-4" /> Open timetable
+              </Link>
 
-          {/* ADDED: Conditionally hide the Create button if they aren't admin/superadmin */}
-          {canEditOrDelete && (
-            <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-              <DialogTrigger asChild>
-                <Button className="rounded-full px-6 bg-blue-600 hover:bg-blue-700 dark:hover:bg-blue-500 text-white shadow-lg shadow-blue-500/20 dark:shadow-[0_4px_20px_rgba(37,99,235,0.4)] transition-all hover:scale-105 font-bold">
-                  <Plus className="w-5 h-5 mr-2" /> New Class
-                </Button>
-              </DialogTrigger>
+              {/* ADDED: Conditionally hide the Create button if they aren't admin/superadmin */}
+              {canEditOrDelete && (
+                <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button className="rounded-full px-5 bg-blue-600 hover:bg-blue-700 text-white shadow-sm font-semibold">
+                      <Plus className="w-4 h-4 mr-2" /> New Class
+                    </Button>
+                  </DialogTrigger>
               <DialogContent className="bg-white dark:bg-slate-900/95 backdrop-blur-2xl border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-[2rem] shadow-2xl">
                 <DialogHeader>
                   <DialogTitle className="text-2xl font-bold">New Class</DialogTitle>
@@ -277,9 +273,11 @@ export default function Dashboard() {
                   </Button>
                 </div>
               </DialogContent>
-            </Dialog>
-          )}
-        </div>
+              </Dialog>
+              )}
+            </>
+          }
+        />
 
         <section aria-label="School tools" className="space-y-4">
           <div className="flex items-center gap-2.5 border-b border-slate-200/80 pb-3 dark:border-white/10">

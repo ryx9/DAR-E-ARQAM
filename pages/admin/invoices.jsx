@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from "react"
 import { useRouter } from "next/navigation"
 import { supabase } from "../../utils/supabaseClient"
 import Navbar from "../../components/Navbar"
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../components/PageHeader"
 import Loader from "../../components/Loader"
 import { Button } from "../../components/ui/button"
 import { Input } from "../../components/ui/input"
@@ -170,42 +171,38 @@ function InvoicesPageContent() {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-4 md:p-8 font-sans">
+      <div className={`${PAGE_SHELL} font-sans`}>
         
-        <div className="w-full max-w-7xl mx-auto space-y-6">
+        <div className={PAGE_CONTAINER}>
 
           {/* --- HEADER SECTION --- */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-2">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600/10 text-indigo-600 dark:bg-indigo-400/10 dark:text-indigo-400">
-                  <CreditCard className="h-5 w-5" />
-                </span>
-                <h1 className="text-3xl font-bold text-slate-800 dark:text-white tracking-tight">Fee Invoices</h1>
-              </div>
-              <p className="text-slate-500 dark:text-slate-400 font-medium ml-1">
-                Manage financial records and student payments.
-              </p>
-            </div>
-            
-            <div className="flex flex-wrap gap-3">
-              <Button variant="ghost" onClick={fetchInvoices} className="h-10 w-10 p-0 rounded-full bg-white/40 hover:bg-white/80 border border-white/40 shadow-sm transition-all">
-                <RefreshCcw className="w-4 h-4 text-slate-600" />
-              </Button>
-              <Link href="/admin/fee/pay">
-                <Button variant="outline" className={`${glassPanel} hover:bg-white border-white/60 dark:text-white text-slate-700 font-semibold shadow-sm`}>
-                  <Users className="w-4 h-4 mr-2" />
-                  Record Payment
+          <PageHeader
+            icon={CreditCard}
+            title="Fee Invoices"
+            breadcrumbs={[
+              { label: 'Admin', href: '/admin' },
+              { label: 'Fee Invoices' },
+            ]}
+            actions={
+              <>
+                <Button variant="outline" size="icon" onClick={fetchInvoices} className="h-10 w-10 rounded-full">
+                  <RefreshCcw className="w-4 h-4" />
                 </Button>
-              </Link>
-              <Link href="/admin/fee/generate">
-                <Button className="bg-blue-600 hover:from-indigo-700 hover:to-purple-700 dark:hover:bg-white/5 text-white shadow-lg shadow-indigo-500/30 border-0 h-10 px-6 rounded-xl font-medium transition-all hover:scale-105 active:scale-95">
-                  <PlusCircle className="w-4 h-4 mr-2" /> 
-                  Generate Batch
-                </Button>
-              </Link>
-            </div>
-          </div>
+                <Link href="/admin/fee/pay">
+                  <Button variant="outline" className="h-10 font-semibold">
+                    <Users className="w-4 h-4 mr-2" />
+                    Record Payment
+                  </Button>
+                </Link>
+                <Link href="/admin/fee/generate">
+                  <Button className="bg-blue-600 hover:bg-blue-700 text-white h-10 px-5 rounded-xl font-medium">
+                    <PlusCircle className="w-4 h-4 mr-2" /> 
+                    Generate Batch
+                  </Button>
+                </Link>
+              </>
+            }
+          />
 
           {/* --- MAIN CARD --- */}
           <div className={`${glassPanel} flex flex-col overflow-hidden`}>
