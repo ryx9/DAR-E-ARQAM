@@ -10,7 +10,7 @@ export const TABLE_WRAPPER =
 
 interface PageHeaderProps {
   title: React.ReactNode;
-  icon?: React.ComponentType<{ className?: string; size?: number }>;
+  icon?: React.ComponentType<{ className?: string }>;
   breadcrumbs?: BreadcrumbItem[];
   actions?: React.ReactNode;
   className?: string;
