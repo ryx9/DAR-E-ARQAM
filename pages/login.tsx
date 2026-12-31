@@ -1,136 +1,188 @@
-import { useState } from 'react'
-import { useRouter } from 'next/router'
-import { supabase } from '../utils/supabaseClient'
-import { Button } from '../components/ui/button'
-import { Input } from '../components/ui/input'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs"
-import Navbar from '../components/Navbar'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Loader2, Mail, Lock, Eye, EyeOff, Key, ArrowRight } from 'lucide-react'
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
+import { supabase } from '../utils/supabaseClient';
+import { loadSchoolAccess } from '../utils/adminDataAccess';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import Navbar from '../components/Navbar';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Loader2, Mail, Lock, Eye, EyeOff, ArrowRight, User, Phone, Clock } from 'lucide-react';
 
 export default function AuthPage() {
-  const router = useRouter()
+  const router = useRouter();
 
   // Login States
-  const [loginEmail, setLoginEmail] = useState('')
-  const [loginPassword, setLoginPassword] = useState('')
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
 
   // Register States
-  const [registerEmail, setRegisterEmail] = useState('')
-  const [registerPassword, setRegisterPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [secretKey, setSecretKey] = useState('')
+  const [registerName, setRegisterName] = useState('');
+  const [registerMobile, setRegisterMobile] = useState('');
+  const [registerEmail, setRegisterEmail] = useState('');
+  const [registerPassword, setRegisterPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   // UI States
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [showPassword, setShowPassword] = useState(false)
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    if (!router.isReady) return;
+    const reason = router.query.reason;
+    if (reason === 'pending') {
+      setSuccessMessage(null);
+      setError(
+        'Your account is awaiting approval by a superadmin. You will be able to sign in once approved.'
+      );
+    } else if (reason === 'blocked') {
+      setSuccessMessage(null);
+      setError('Your account has been blocked. Please contact the school administration.');
+    }
+  }, [router.isReady, router.query.reason]);
 
   // ---------------------------------------------------------------------------
   // Handlers
   // ---------------------------------------------------------------------------
 
   const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError(null)
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    setSuccessMessage(null);
 
     // 1. Authenticate the user
     const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-      email: loginEmail,
+      email: loginEmail.trim(),
       password: loginPassword,
-    })
+    });
 
     if (authError) {
-      setError(authError.message)
-      setLoading(false)
-      return
+      if (authError.message?.toLowerCase().includes('banned')) {
+        setError('Your account has been blocked. Please contact the school administration.');
+      } else {
+        setError(authError.message);
+      }
+      setLoading(false);
+      return;
     }
 
-    // 2. Check the user's profile and active status immediately
+    // 2. Check the user's profile and active/approval status via RPC (RLS-safe)
     if (authData?.user) {
-      const { data: profileData, error: profileError } = await supabase
-        .from('profiles')
-        .select('role, is_active')
-        .eq('id', authData.user.id)
-        .single()
+      const { data: profileData, error: profileError } = await loadSchoolAccess(
+        supabase,
+        authData.user.id
+      );
 
       if (profileError || !profileData) {
-        console.error('Error fetching user profile:', profileError)
-        await supabase.auth.signOut()
-        setError('Unable to verify your account. Please try again.')
-        setLoading(false)
-        return
+        console.error('Error fetching user profile:', profileError);
+        await supabase.auth.signOut();
+        localStorage.removeItem('UserRole');
+        setError('Unable to verify your account. Please contact the school administration.');
+        setLoading(false);
+        return;
       }
 
-      // 3. Block inactive employees & show error on the login screen
+      // 3. Block unapproved (pending) or blocked employees
       if (profileData.is_active !== true) {
-        await supabase.auth.signOut()
-        // Clear any potentially lingering cache
-        localStorage.removeItem(`user_active_${authData.user.id}`)
-        setError('Your account has been deactivated. Please contact the school administration.')
-        setLoading(false)
-        return
+        await supabase.auth.signOut();
+        localStorage.removeItem('UserRole');
+        if (profileData.account_status === 'pending') {
+          setError(
+            'Your account is awaiting approval by a superadmin. You will be able to sign in once approved.'
+          );
+        } else {
+          setError('Your account has been blocked. Please contact the school administration.');
+        }
+        setLoading(false);
+        return;
       }
 
-      // 4. Store role and active status in cache to ensure _app.tsx loads instantly
-      const userRole = profileData.role || 'user'
-      localStorage.setItem('UserRole', userRole)
-      localStorage.setItem(`user_active_${authData.user.id}`, JSON.stringify({
-        isActive: true,
-        timestamp: Date.now()
-      }))
-
-      // 5. Navigate based on role using window.location.href 
-      // This forces a hard reload so the middleware reliably catches the new cookies
-      const destination = (userRole === 'admin' || userRole === 'superadmin') ? '/admin' : '/'
-      window.location.href = destination
+      // 4. Store role and perform hard reload so middleware reads fresh auth cookies
+      const userRole = profileData.role || 'user';
+      localStorage.setItem('UserRole', userRole);
+      const destination = userRole === 'admin' || userRole === 'superadmin' ? '/admin' : '/';
+      window.location.href = destination;
     } else {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError(null)
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    setSuccessMessage(null);
+
+    if (!registerName.trim()) {
+      setError('Please enter your full name.');
+      setLoading(false);
+      return;
+    }
+
+    if (registerPassword.length < 8) {
+      setError('Password must be at least 8 characters long.');
+      setLoading(false);
+      return;
+    }
 
     if (registerPassword !== confirmPassword) {
-      setError("Passwords do not match")
-      setLoading(false)
-      return
+      setError('Passwords do not match.');
+      setLoading(false);
+      return;
     }
 
-    if (secretKey !== '1234') {
-      setError("Incorrect secret key")
-      setLoading(false)
-      return
-    }
+    const redirectUrl =
+      typeof window !== 'undefined' ? `${window.location.origin}/auth/callback` : undefined;
 
-    const redirectUrl = typeof window !== 'undefined' ? `${window.location.origin}/auth/callback` : undefined
-
-    const { data, error } = await supabase.auth.signUp({
-      email: registerEmail,
+    const { data, error: signUpError } = await supabase.auth.signUp({
+      email: registerEmail.trim(),
       password: registerPassword,
-      options: { emailRedirectTo: redirectUrl },
-    })
+      options: {
+        emailRedirectTo: redirectUrl,
+        data: {
+          name: registerName.trim(),
+          mobilenumber: registerMobile.trim(),
+        },
+      },
+    });
 
-    if (error) {
-      setError(error.message)
-    } else if (data.user) {
-      setError("Registration successful! Check your email.")
+    if (signUpError) {
+      setError(signUpError.message);
+      setLoading(false);
+      return;
     }
-    setLoading(false)
-  }
 
-  // ---------------------------------------------------------------------------
-  // Animation Variants
-  // ---------------------------------------------------------------------------
+    // If Supabase issued a session immediately (e.g. email confirmation disabled),
+    // sign out right away so the account cannot be used before superadmin approval.
+    if (data.session) {
+      await supabase.auth.signOut();
+      localStorage.removeItem('UserRole');
+    }
+
+    if (data.user) {
+      const needsEmailConfirm = !data.session && !data.user.email_confirmed_at;
+      setSuccessMessage(
+        needsEmailConfirm
+          ? 'Registration submitted! Check your email to verify your address, then wait for a superadmin to approve your account.'
+          : 'Registration submitted! Your account is now pending superadmin approval before you can sign in.'
+      );
+      setRegisterName('');
+      setRegisterMobile('');
+      setRegisterEmail('');
+      setRegisterPassword('');
+      setConfirmPassword('');
+    }
+    setLoading(false);
+  };
+
   const fadeIn = {
     hidden: { opacity: 0, y: 10 },
     visible: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: -10 }
-  }
+    exit: { opacity: 0, y: -10 },
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-200 dark:from-[#0b1220] dark:to-[#05070c] text-gray-900 dark:text-slate-100 transition-colors">
@@ -150,7 +202,14 @@ export default function AuthPage() {
             </p>
           </div>
 
-          <Tabs defaultValue="login" className="w-full">
+          <Tabs
+            defaultValue="login"
+            className="w-full"
+            onValueChange={() => {
+              setError(null);
+              setSuccessMessage(null);
+            }}
+          >
             <TabsList className="grid w-full grid-cols-2 mb-6 bg-gray-100 dark:bg-white/10 p-1 rounded-lg">
               <TabsTrigger
                 value="login"
@@ -167,7 +226,6 @@ export default function AuthPage() {
             </TabsList>
 
             <AnimatePresence mode="wait">
-              {/* LOGIN TAB - Added key prop here */}
               <TabsContent value="login" key="login-tab">
                 <motion.form
                   key="login-form"
@@ -185,7 +243,7 @@ export default function AuthPage() {
                       type="email"
                       placeholder="Email Address"
                       value={loginEmail}
-                      onChange={(e) => setLoginEmail(e.target.value)}
+                      onChange={e => setLoginEmail(e.target.value)}
                       required
                       className="pl-10 bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 focus:border-blue-500 dark:focus:border-blue-400 text-gray-900 dark:text-white placeholder:text-gray-400"
                     />
@@ -194,10 +252,10 @@ export default function AuthPage() {
                   <div className="relative group">
                     <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
                     <Input
-                      type={showPassword ? "text" : "password"}
+                      type={showPassword ? 'text' : 'password'}
                       placeholder="Password"
                       value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value)}
+                      onChange={e => setLoginPassword(e.target.value)}
                       required
                       className="pl-10 pr-10 bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 focus:border-blue-500 dark:focus:border-blue-400 text-gray-900 dark:text-white placeholder:text-gray-400"
                     />
@@ -216,15 +274,18 @@ export default function AuthPage() {
                       className="w-full h-11 bg-blue-600 hover:bg-blue-500 text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all font-medium flex items-center justify-center gap-2"
                       disabled={loading}
                     >
-                      {loading ? <Loader2 className="animate-spin" size={18} /> : (
-                        <>Login <ArrowRight size={16} /></>
+                      {loading ? (
+                        <Loader2 className="animate-spin" size={18} />
+                      ) : (
+                        <>
+                          Login <ArrowRight size={16} />
+                        </>
                       )}
                     </Button>
                   </motion.div>
                 </motion.form>
               </TabsContent>
 
-              {/* REGISTER TAB - Added key prop here */}
               <TabsContent value="register" key="register-tab">
                 <motion.form
                   key="register-form"
@@ -237,12 +298,35 @@ export default function AuthPage() {
                   transition={{ duration: 0.3 }}
                 >
                   <div className="relative group">
+                    <User className="absolute left-3 top-3 h-4 w-4 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
+                    <Input
+                      type="text"
+                      placeholder="Full Name"
+                      value={registerName}
+                      onChange={e => setRegisterName(e.target.value)}
+                      required
+                      className="pl-10 bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 focus:border-blue-500 dark:focus:border-blue-400 text-gray-900 dark:text-white placeholder:text-gray-400"
+                    />
+                  </div>
+
+                  <div className="relative group">
+                    <Phone className="absolute left-3 top-3 h-4 w-4 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
+                    <Input
+                      type="tel"
+                      placeholder="Mobile Number (optional)"
+                      value={registerMobile}
+                      onChange={e => setRegisterMobile(e.target.value)}
+                      className="pl-10 bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 focus:border-blue-500 dark:focus:border-blue-400 text-gray-900 dark:text-white placeholder:text-gray-400"
+                    />
+                  </div>
+
+                  <div className="relative group">
                     <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
                     <Input
                       type="email"
                       placeholder="Email Address"
                       value={registerEmail}
-                      onChange={(e) => setRegisterEmail(e.target.value)}
+                      onChange={e => setRegisterEmail(e.target.value)}
                       required
                       className="pl-10 bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 focus:border-blue-500 dark:focus:border-blue-400 text-gray-900 dark:text-white placeholder:text-gray-400"
                     />
@@ -251,10 +335,11 @@ export default function AuthPage() {
                   <div className="relative group">
                     <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
                     <Input
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Create Password"
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="Create Password (min. 8 characters)"
                       value={registerPassword}
-                      onChange={(e) => setRegisterPassword(e.target.value)}
+                      onChange={e => setRegisterPassword(e.target.value)}
+                      minLength={8}
                       required
                       className="pl-10 pr-10 bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 focus:border-blue-500 dark:focus:border-blue-400 text-gray-900 dark:text-white placeholder:text-gray-400"
                     />
@@ -270,26 +355,22 @@ export default function AuthPage() {
                   <div className="relative group">
                     <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
                     <Input
-                      type={showPassword ? "text" : "password"}
+                      type={showPassword ? 'text' : 'password'}
                       placeholder="Confirm Password"
                       value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      onChange={e => setConfirmPassword(e.target.value)}
+                      minLength={8}
                       required
                       className="pl-10 bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 focus:border-blue-500 dark:focus:border-blue-400 text-gray-900 dark:text-white placeholder:text-gray-400"
                     />
                   </div>
 
-                  <div className="relative group">
-                    <Key className="absolute left-3 top-3 h-4 w-4 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-                    <Input
-                      type="password"
-                      placeholder="Admin Secret Key"
-                      value={secretKey}
-                      onChange={(e) => setSecretKey(e.target.value)}
-                      required
-                      className="pl-10 bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 focus:border-blue-500 dark:focus:border-blue-400 text-gray-900 dark:text-white placeholder:text-gray-400"
-                    />
-                  </div>
+                  <p className="flex items-start gap-2 rounded-lg border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/20 dark:bg-amber-950/30 dark:text-amber-200">
+                    <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <span>
+                      New accounts require approval by a superadmin before you can sign in.
+                    </span>
+                  </p>
 
                   <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                     <Button
@@ -297,8 +378,12 @@ export default function AuthPage() {
                       className="w-full h-11 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl shadow-lg shadow-indigo-500/20 transition-all font-medium flex items-center justify-center gap-2"
                       disabled={loading}
                     >
-                      {loading ? <Loader2 className="animate-spin" size={18} /> : (
-                        <>Create Account <ArrowRight size={16} /></>
+                      {loading ? (
+                        <Loader2 className="animate-spin" size={18} />
+                      ) : (
+                        <>
+                          Request Account <ArrowRight size={16} />
+                        </>
                       )}
                     </Button>
                   </motion.div>
@@ -307,15 +392,23 @@ export default function AuthPage() {
             </AnimatePresence>
           </Tabs>
 
-          {/* Error Message */}
+          {successMessage && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              role="status"
+              className="mt-6 p-3 rounded-lg text-sm text-center bg-green-100 text-green-800 dark:bg-green-500/20 dark:text-green-200"
+            >
+              {successMessage}
+            </motion.div>
+          )}
+
           {error && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className={`mt-6 p-3 rounded-lg text-sm text-center ${error.includes("successful")
-                ? "bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-200"
-                : "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-200"
-                }`}
+              role="alert"
+              className="mt-6 p-3 rounded-lg text-sm text-center bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-200"
             >
               {error}
             </motion.div>
@@ -323,5 +416,5 @@ export default function AuthPage() {
         </motion.div>
       </div>
     </div>
-  )
+  );
 }

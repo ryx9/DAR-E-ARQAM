@@ -11,7 +11,7 @@ import { Input } from "../../components/ui/input"
 import {
   Plus, Edit, Trash2, Filter, Search, Shield, ShieldAlert,
   CheckCircle2, XCircle, UserX, UserCheck, EyeOff, Eye,
-  Mail, Phone, Ban, UserCog
+  Mail, Phone, Ban, UserCog, Clock
 } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useToast } from "../../hooks/use-toast"
@@ -30,7 +30,8 @@ export default function ProfilesPage() {
   // Filters
   const [filterRoles, setFilterRoles] = useState([])
   const [searchQuery, setSearchQuery] = useState("")
-  const [showBlocked, setShowBlocked] = useState(false) 
+  const [statusView, setStatusView] = useState("active") // 'active' | 'pending' | 'blocked'
+  const [currentUserId, setCurrentUserId] = useState(null)
 
   // Bulk Actions
   const [selectedProfiles, setSelectedProfiles] = useState([])
@@ -74,6 +75,9 @@ export default function ProfilesPage() {
   useEffect(() => {
     fetchProfiles()
     fetchClasses()
+    supabase.auth.getUser().then(({ data }) => {
+      setCurrentUserId(data?.user?.id || null)
+    })
   }, [])
 
   const fetchProfiles = async () => {
@@ -94,15 +98,18 @@ export default function ProfilesPage() {
     }
   }
 
+  const getProfileStatus = p => {
+    if (p.account_status === "pending" || p.account_status === "blocked" || p.account_status === "active") {
+      return p.account_status
+    }
+    return p.is_active === true ? "active" : "blocked"
+  }
+
   // Filtering Logic
   useEffect(() => {
     let filtered = [...allProfiles]
 
-    if (showBlocked) {
-      filtered = filtered.filter(p => p.is_active === false)
-    } else {
-      filtered = filtered.filter(p => p.is_active !== false)
-    }
+    filtered = filtered.filter(p => getProfileStatus(p) === statusView)
 
     if (filterRoles.length > 0) {
       filtered = filtered.filter(p => filterRoles.includes(p.role))
@@ -118,37 +125,89 @@ export default function ProfilesPage() {
     }
 
     setProfiles(filtered)
-  }, [filterRoles, searchQuery, allProfiles, showBlocked])
+  }, [filterRoles, searchQuery, allProfiles, statusView])
+
+  const getAuthToken = async () => {
+    const { data: { session } } = await supabase.auth.getSession()
+    return session?.access_token || ""
+  }
 
   // Single Actions
-  const handleToggleActive = async (id, currentStatus) => {
-    const newStatus = !currentStatus
-    const actionWord = newStatus ? "Unblock" : "Block"
-    if (!window.confirm(`Are you sure you want to ${actionWord.toLowerCase()} this user?`)) return
-    
-    setActionLoading(id)
-    const { error } = await supabase.from("profiles").update({ is_active: newStatus }).eq("id", id)
-    
-    if (error) {
-      toast({ title: `Failed to ${actionWord.toLowerCase()} user`, variant: "destructive" })
-    } else {
-      setAllProfiles(prev => prev.map(p => p.id === id ? { ...p, is_active: newStatus } : p))
-      toast({ title: `User ${newStatus ? 'reactivated ✅' : 'blocked 🚫'}` })
+  const handleStatusChange = async (profile, action) => {
+    if (profile.id === currentUserId && action === "block") {
+      toast({ title: "You cannot block your own account", variant: "destructive" })
+      return
     }
-    setActionLoading(null)
+    const label = action === "approve" ? "Approve" : action === "unblock" ? "Unblock" : "Block"
+    if (!window.confirm(`Are you sure you want to ${label.toLowerCase()} this user?`)) return
+
+    setActionLoading(profile.id)
+    try {
+      const token = await getAuthToken()
+      const res = await fetch(`/api/admin/profiles/${profile.id}/status`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ action }),
+      })
+      const payload = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(payload.error || `Failed to ${label.toLowerCase()} user`)
+
+      const updated = payload.profile || {
+        ...profile,
+        is_active: action !== "block",
+        account_status: action === "block" ? "blocked" : "active",
+      }
+      setAllProfiles(prev => prev.map(p => p.id === profile.id ? { ...p, ...updated } : p))
+      toast({
+        title:
+          action === "approve"
+            ? "Account approved ✅"
+            : action === "unblock"
+              ? "User reactivated ✅"
+              : "User blocked 🚫",
+      })
+    } catch (error) {
+      toast({
+        title: `Failed to ${label.toLowerCase()} user`,
+        description: error.message,
+        variant: "destructive",
+      })
+    } finally {
+      setActionLoading(null)
+    }
   }
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure? This will permanently delete the profile.")) return
-    setActionLoading(id)
-    const { error } = await supabase.from("profiles").delete().eq("id", id)
-    if (error) {
-      toast({ title: "Failed to delete profile", variant: "destructive" })
-    } else {
-      setAllProfiles(prev => prev.filter(p => p.id !== id))
-      toast({ title: "Profile deleted 🗑️" })
+    if (id === currentUserId) {
+      toast({ title: "You cannot delete your own account", variant: "destructive" })
+      return
     }
-    setActionLoading(null)
+    if (!window.confirm("Are you sure? This will permanently delete the profile and login account.")) return
+    setActionLoading(id)
+    try {
+      const token = await getAuthToken()
+      const res = await fetch(`/api/admin/profiles/${id}/delete`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const payload = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(payload.error || "Failed to delete profile")
+
+      setAllProfiles(prev => prev.filter(p => p.id !== id))
+      setSelectedProfiles(prev => prev.filter(item => item !== id))
+      toast({ title: "Profile deleted 🗑️", description: payload.warning || undefined })
+    } catch (error) {
+      toast({
+        title: "Failed to delete profile",
+        description: error.message,
+        variant: "destructive",
+      })
+    } finally {
+      setActionLoading(null)
+    }
   }
 
   // Edit Modal Handlers
@@ -342,23 +401,40 @@ export default function ProfilesPage() {
   }
 
   // Bulk Actions
-  const handleBulkStatus = async (status) => {
+  const handleBulkStatus = async (action) => {
     if (selectedProfiles.length === 0) return
+    if (action === "block" && selectedProfiles.includes(currentUserId)) {
+      toast({ title: "You cannot block your own account", variant: "destructive" })
+      return
+    }
     setBulkLoading(true)
     try {
-      const { error } = await supabase
-        .from("profiles")
-        .update({ is_active: status })
-        .in("id", selectedProfiles)
-      if (error) throw error
-      
+      const token = await getAuthToken()
+      const res = await fetch("/api/admin/profiles/status", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ ids: selectedProfiles, action }),
+      })
+      const payload = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(payload.error || "Bulk update failed")
+
+      const updatedSet = new Set(payload.updatedIds || selectedProfiles)
+      const nextActive = action !== "block"
+      const nextStatus = nextActive ? "active" : "blocked"
       setAllProfiles(prev => prev.map(p =>
-        selectedProfiles.includes(p.id) ? { ...p, is_active: status } : p
+        updatedSet.has(p.id) ? { ...p, is_active: nextActive, account_status: nextStatus } : p
       ))
-      toast({ title: `${selectedProfiles.length} users ${status ? "unblocked ✅" : "blocked 🚫"}` })
+      toast({
+        title: `${updatedSet.size} user${updatedSet.size === 1 ? "" : "s"} ${
+          action === "approve" ? "approved ✅" : action === "unblock" ? "unblocked ✅" : "blocked 🚫"
+        }`,
+      })
       setSelectedProfiles([])
     } catch (error) {
-      toast({ title: "Bulk update failed", variant: "destructive" })
+      toast({ title: "Bulk update failed", description: error.message, variant: "destructive" })
     } finally {
       setBulkLoading(false)
     }
@@ -399,7 +475,16 @@ export default function ProfilesPage() {
     }
   }
 
-  const blockedCount = allProfiles.filter(p => p.is_active === false).length
+  const activeCount = allProfiles.filter(p => getProfileStatus(p) === "active").length
+  const pendingCount = allProfiles.filter(p => getProfileStatus(p) === "pending").length
+  const blockedCount = allProfiles.filter(p => getProfileStatus(p) === "blocked").length
+
+  const pageTitle =
+    statusView === "pending"
+      ? "Pending Approvals"
+      : statusView === "blocked"
+        ? "Blocked Staff"
+        : "Staff Profiles"
 
   return (
     <>
@@ -411,50 +496,62 @@ export default function ProfilesPage() {
           {/* --- HEADER ROW --- */}
           <PageHeader
             icon={UserCog}
-            title={showBlocked ? "Blocked Staff" : "Staff Profiles"}
+            title={pageTitle}
             breadcrumbs={[
               { label: 'Admin', href: '/admin' },
               { label: 'Staff Profiles' },
             ]}
           />
-          <div className="flex flex-col md:flex-row justify-end items-start md:items-center gap-3">
-
-            <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-              <div className="relative flex-grow sm:w-72">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-slate-500" />
-                <Input
-                  placeholder="Search name, email, or phone..."
-                  className="pl-10 h-10 rounded-lg bg-white border-gray-200 text-gray-900 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100 dark:placeholder:text-slate-400"
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                />
-              </div>
-
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+            <div className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-card p-1 shadow-sm">
               <Button
-                onClick={() => {
-                  setShowBlocked(prev => !prev)
-                  setSelectedProfiles([])
-                }}
-                variant="outline"
-                className={`h-10 px-4 rounded-lg border transition-all gap-2 ${
-                  showBlocked
-                    ? "bg-red-50 border-red-300 text-red-700 hover:bg-red-100 dark:bg-red-900/20 dark:border-red-700 dark:text-red-400 dark:hover:bg-red-900/30"
-                    : "bg-white border-gray-200 text-gray-600 hover:border-gray-300 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700"
-                }`}
+                type="button"
+                size="sm"
+                variant={statusView === "active" ? "default" : "ghost"}
+                onClick={() => { setStatusView("active"); setSelectedProfiles([]) }}
+                className="h-8 gap-1.5 rounded-lg"
               >
-                {showBlocked ? (
-                  <><Eye className="w-4 h-4" /> Active Staff</>
-                ) : (
-                  <>
-                    <Ban className="w-4 h-4" /> Blocked
-                    {blockedCount > 0 && (
-                      <span className="ml-1 bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400 text-xs font-bold px-1.5 py-0.5 rounded-full">
-                        {blockedCount}
-                      </span>
-                    )}
-                  </>
+                <CheckCircle2 className="w-3.5 h-3.5" /> Active
+                <span className="ml-0.5 text-xs opacity-75">({activeCount})</span>
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={statusView === "pending" ? "default" : "ghost"}
+                onClick={() => { setStatusView("pending"); setSelectedProfiles([]) }}
+                className={`h-8 gap-1.5 rounded-lg ${statusView !== "pending" && pendingCount > 0 ? "text-amber-700 dark:text-amber-400" : ""}`}
+              >
+                <Clock className="w-3.5 h-3.5" /> Pending Approval
+                {pendingCount > 0 && (
+                  <span className="ml-0.5 rounded-full bg-amber-500 px-1.5 py-0.5 text-[11px] font-bold text-white">
+                    {pendingCount}
+                  </span>
                 )}
               </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={statusView === "blocked" ? "default" : "ghost"}
+                onClick={() => { setStatusView("blocked"); setSelectedProfiles([]) }}
+                className="h-8 gap-1.5 rounded-lg"
+              >
+                <Ban className="w-3.5 h-3.5" /> Blocked
+                {blockedCount > 0 && (
+                  <span className="ml-0.5 rounded-full bg-red-100 px-1.5 py-0.5 text-[11px] font-bold text-red-700 dark:bg-red-900/40 dark:text-red-300">
+                    {blockedCount}
+                  </span>
+                )}
+              </Button>
+            </div>
+
+            <div className="relative w-full md:w-72">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-slate-500" />
+              <Input
+                placeholder="Search name, email, or phone..."
+                className="pl-10 h-10 rounded-lg bg-white border-gray-200 text-gray-900 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100 dark:placeholder:text-slate-400"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+              />
             </div>
           </div>
 
@@ -516,12 +613,21 @@ export default function ProfilesPage() {
                     <div className="flex items-center gap-2">
                       {bulkLoading ? <Loader small /> : (
                         <>
-                          {showBlocked ? (
-                            <Button size="sm" onClick={() => handleBulkStatus(true)} className="bg-green-600 hover:bg-green-700 text-white border-none h-8">
+                          {statusView === "pending" ? (
+                            <>
+                              <Button size="sm" onClick={() => handleBulkStatus("approve")} className="bg-green-600 hover:bg-green-700 text-white border-none h-8">
+                                <UserCheck className="w-3 h-3 mr-1.5" /> Approve Selected
+                              </Button>
+                              <Button size="sm" onClick={() => handleBulkStatus("block")} className="bg-red-600 hover:bg-red-700 text-white border-none h-8">
+                                <Ban className="w-3 h-3 mr-1.5" /> Block Selected
+                              </Button>
+                            </>
+                          ) : statusView === "blocked" ? (
+                            <Button size="sm" onClick={() => handleBulkStatus("unblock")} className="bg-green-600 hover:bg-green-700 text-white border-none h-8">
                               <UserCheck className="w-3 h-3 mr-1.5" /> Unblock Users
                             </Button>
                           ) : (
-                            <Button size="sm" onClick={() => handleBulkStatus(false)} className="bg-red-600 hover:bg-red-700 text-white border-none h-8">
+                            <Button size="sm" onClick={() => handleBulkStatus("block")} className="bg-red-600 hover:bg-red-700 text-white border-none h-8">
                               <Ban className="w-3 h-3 mr-1.5" /> Block Users
                             </Button>
                           )}
@@ -529,7 +635,7 @@ export default function ProfilesPage() {
                       )}
                     </div>
 
-                    {!showBlocked && (
+                    {statusView !== "blocked" && (
                       <div className="flex items-center gap-2 md:pl-4 md:border-l md:border-blue-200 dark:md:border-blue-800/60">
                         <Shield className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                         <select
@@ -586,14 +692,22 @@ export default function ProfilesPage() {
                     {profiles.length === 0 ? (
                       <tr>
                         <td colSpan={6} className="py-12 text-center text-gray-500 dark:text-slate-500 italic">
-                          {showBlocked ? "No blocked users found." : "No profiles match your filters."}
+                          {statusView === "pending"
+                            ? "No accounts waiting for approval."
+                            : statusView === "blocked"
+                              ? "No blocked users found."
+                              : "No profiles match your filters."}
                         </td>
                       </tr>
                     ) : (
-                      profiles.map(p => (
+                      profiles.map(p => {
+                        const rowStatus = getProfileStatus(p)
+                        const isSelf = p.id === currentUserId
+                        return (
                         <tr key={p.id} className={`group transition-colors ${
                           selectedProfiles.includes(p.id) ? "bg-blue-50 dark:bg-blue-900/20" : 
-                          !p.is_active ? "bg-red-50/30 hover:bg-red-50/60 dark:bg-red-900/10 dark:hover:bg-red-900/20" : 
+                          rowStatus === "pending" ? "bg-amber-50/40 hover:bg-amber-50/70 dark:bg-amber-900/10 dark:hover:bg-amber-900/20" :
+                          rowStatus === "blocked" ? "bg-red-50/30 hover:bg-red-50/60 dark:bg-red-900/10 dark:hover:bg-red-900/20" : 
                           "hover:bg-gray-50 dark:hover:bg-slate-800/50"
                         }`}>
                           <td className="py-3 pl-6">
@@ -605,6 +719,7 @@ export default function ProfilesPage() {
                           <td className="py-3 px-3">
                             <div className="font-semibold text-gray-900 dark:text-slate-200">
                               {p.name || <span className="text-gray-400 italic">Unnamed</span>}
+                              {isSelf && <span className="ml-2 rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">You</span>}
                             </div>
                             <div className="text-xs text-gray-400 dark:text-slate-500 font-mono mt-0.5 truncate w-32 md:w-auto" title={p.id}>
                               ID: {p.id.split('-')[0]}...
@@ -622,9 +737,13 @@ export default function ProfilesPage() {
                             {getRoleBadge(p.role)}
                           </td>
                           <td className="py-3 px-3">
-                            {p.is_active ? (
+                            {rowStatus === "active" ? (
                               <span className="flex items-center text-green-600 dark:text-green-400 text-xs font-medium">
                                 <CheckCircle2 className="w-4 h-4 mr-1" /> Active
+                              </span>
+                            ) : rowStatus === "pending" ? (
+                              <span className="flex items-center text-amber-600 dark:text-amber-400 text-xs font-medium">
+                                <Clock className="w-4 h-4 mr-1" /> Pending Approval
                               </span>
                             ) : (
                               <span className="flex items-center text-red-500 dark:text-red-400 text-xs font-medium">
@@ -633,20 +752,42 @@ export default function ProfilesPage() {
                             )}
                           </td>
                           <td className="py-3 pr-6 text-right">
-                            <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                              <Button size="sm" variant="ghost" className="h-8 px-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/30" onClick={() => openEditModal(p)}>
+                            <div className={`flex items-center justify-end gap-2 transition-opacity ${rowStatus === "pending" ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
+                              {rowStatus === "pending" && (
+                                <Button size="sm" className="h-8 bg-green-600 hover:bg-green-700 text-white px-2.5 text-xs font-semibold" onClick={() => handleStatusChange(p, "approve")} disabled={actionLoading === p.id}>
+                                  {actionLoading === p.id ? <Loader small /> : <><UserCheck className="w-3.5 h-3.5 mr-1" /> Approve</>}
+                                </Button>
+                              )}
+                              <Button size="sm" variant="ghost" className="h-8 px-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/30" onClick={() => openEditModal(p)} title="Edit profile">
                                 <Edit className="w-4 h-4" />
                               </Button>
-                              <Button size="sm" variant="ghost" className={`h-8 px-2 ${p.is_active ? "text-orange-500 hover:text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-900/30" : "text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-900/30"}`} onClick={() => handleToggleActive(p.id, p.is_active)} disabled={actionLoading === p.id}>
-                                {actionLoading === p.id ? <Loader small /> : p.is_active ? <Ban className="w-4 h-4" /> : <UserCheck className="w-4 h-4" />}
-                              </Button>
-                              <Button size="sm" variant="ghost" className="h-8 px-2 text-red-500 hover:text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30" onClick={() => handleDelete(p.id)} disabled={actionLoading === p.id}>
+                              {rowStatus !== "pending" && (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  title={rowStatus === "active" ? "Block user" : "Unblock user"}
+                                  className={`h-8 px-2 ${rowStatus === "active" ? "text-orange-500 hover:text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-900/30" : "text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-900/30"}`}
+                                  onClick={() => handleStatusChange(p, rowStatus === "active" ? "block" : "unblock")}
+                                  disabled={actionLoading === p.id || (isSelf && rowStatus === "active")}
+                                >
+                                  {actionLoading === p.id ? <Loader small /> : rowStatus === "active" ? <Ban className="w-4 h-4" /> : <UserCheck className="w-4 h-4" />}
+                                </Button>
+                              )}
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                title="Delete profile"
+                                className="h-8 px-2 text-red-500 hover:text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30"
+                                onClick={() => handleDelete(p.id)}
+                                disabled={actionLoading === p.id || isSelf}
+                              >
                                 <Trash2 className="w-4 h-4" />
                               </Button>
                             </div>
                           </td>
                         </tr>
-                      ))
+                        )
+                      })
                     )}
                   </tbody>
                 </table>

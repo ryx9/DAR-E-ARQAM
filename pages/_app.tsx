@@ -28,6 +28,7 @@ const EMPTY_SESSION = {
   access: null as SchoolAccess | null,
   loading: true,
   error: '',
+  inactiveReason: '' as '' | 'pending' | 'blocked',
 };
 
 function useAuth(retry: number) {
@@ -50,16 +51,19 @@ function useAuth(retry: number) {
 
       const { data: access, error } = await loadSchoolAccess(supabase, user.id);
       if (error) throw error;
-      if (!access || access.is_active === false) {
+      if (!access || access.is_active !== true) {
+        const inactiveReason = access?.account_status === 'pending' ? 'pending' : 'blocked';
         localStorage.removeItem('UserRole');
-        setState({ ...EMPTY_SESSION, loading: false });
+        setState({ ...EMPTY_SESSION, loading: false, inactiveReason });
         void supabase.auth.signOut();
         return;
       }
 
       localStorage.setItem('UserRole', access.role ?? 'user');
       setState(current =>
-        current.user?.id === user.id ? { user, access, loading: false, error: '' } : current
+        current.user?.id === user.id
+          ? { user, access, loading: false, error: '', inactiveReason: '' }
+          : current
       );
     } catch (error) {
       console.error('Could not refresh school access', error);
@@ -101,13 +105,15 @@ function useAuth(retry: number) {
         ]);
         if (!mounted || check !== generation) return;
         if (error) throw error;
-        if (!access || access.is_active === false) {
-          signedOut();
+        if (!access || access.is_active !== true) {
+          const inactiveReason = access?.account_status === 'pending' ? 'pending' : 'blocked';
+          localStorage.removeItem('UserRole');
+          setState({ ...EMPTY_SESSION, loading: false, inactiveReason });
           void supabase.auth.signOut();
           return;
         }
         localStorage.setItem('UserRole', access.role ?? 'user');
-        setState({ user, access, loading: false, error: '' });
+        setState({ user, access, loading: false, error: '', inactiveReason: '' });
       } catch (error) {
         if (mounted && check === generation) {
           console.error('Could not verify school access', error);
@@ -161,7 +167,7 @@ function useAuth(retry: number) {
 export default function MyApp({ Component, pageProps }: AppProps) {
   const [retry, setRetry] = useState(0);
   const [welcomedUser, setWelcomedUser] = useState<string | null>(null);
-  const { user, access, loading, error, refreshAccess } = useAuth(retry);
+  const { user, access, loading, error, inactiveReason, refreshAccess } = useAuth(retry);
   const router = useRouter();
   const userId = user?.id;
   const isAdmin = access?.role === 'admin' || access?.role === 'superadmin';
@@ -174,7 +180,9 @@ export default function MyApp({ Component, pageProps }: AppProps) {
   const redirect =
     !loading && !error && !isPublic
       ? !user
-        ? '/login'
+        ? inactiveReason
+          ? `/login?reason=${inactiveReason}`
+          : '/login'
         : router.pathname.startsWith('/admin') && !isAdmin
           ? '/'
           : pageDenied && adminCanOpen('/admin', access)

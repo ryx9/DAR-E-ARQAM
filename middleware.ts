@@ -28,11 +28,12 @@ export async function middleware(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
-  // Skip static assets and open public routes
+  // Skip static assets, API routes (authenticated via Bearer tokens), and open public routes
   if (
     OPEN_ROUTES.some(route => pathname === route || pathname.startsWith(route + '/')) ||
     PUBLIC_ASSETS.has(pathname) ||
-    pathname.startsWith('/_next/')
+    pathname.startsWith('/_next/') ||
+    pathname.startsWith('/api/')
   ) {
     return supabaseResponse;
   }
@@ -66,9 +67,16 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  function redirect(path: string) {
+  function redirect(path: string, clearAuthCookies = false) {
     const response = NextResponse.redirect(new URL(path, request.url));
     supabaseResponse.cookies.getAll().forEach(cookie => response.cookies.set(cookie));
+    if (clearAuthCookies) {
+      request.cookies.getAll().forEach(cookie => {
+        if (cookie.name.startsWith('sb-')) {
+          response.cookies.set(cookie.name, '', { path: '/', maxAge: 0 });
+        }
+      });
+    }
     return response;
   }
 
@@ -88,7 +96,10 @@ export async function middleware(request: NextRequest) {
 
     const { data: profile, error: profileError } = await loadSchoolAccess(supabase, user.id);
     if (profileError) throw profileError;
-    if (!profile || profile.is_active === false) return redirect('/login');
+    if (!profile || profile.is_active !== true) {
+      const reason = profile?.account_status === 'pending' ? 'pending' : 'blocked';
+      return redirect(`/login?reason=${reason}`, true);
+    }
 
     const role = profile.role?.toLowerCase();
     if (

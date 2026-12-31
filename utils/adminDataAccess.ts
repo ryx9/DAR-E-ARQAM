@@ -4,6 +4,7 @@ export type SchoolAccess = {
   role: string | null;
   name?: string | null;
   is_active?: boolean | null;
+  account_status?: 'pending' | 'active' | 'blocked' | null;
   admin_operations_access?: boolean;
   admin_fee_access?: boolean;
   admin_student_access?: boolean;
@@ -291,7 +292,7 @@ export async function loadSchoolAccess(client: SupabaseClient, userId?: string) 
   }
   const { data, error } = await client
     .from('profiles')
-    .select('role,name,is_active')
+    .select('role,name,is_active,account_status')
     .eq('id', userId)
     .maybeSingle();
   return {
