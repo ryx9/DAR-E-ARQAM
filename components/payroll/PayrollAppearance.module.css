@@ -31,10 +31,20 @@
   @apply cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500;
 }
 .workspace [role='alert'] {
-  @apply rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/60 dark:text-red-200;
+  @apply rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800;
+}
+:global(.dark) .workspace [role='alert'] {
+  border-color: rgb(127 29 29 / 0.6);
+  background-color: rgb(69 10 10 / 0.55);
+  color: rgb(254 202 202);
 }
 .workspace [role='status'] {
-  @apply rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-sm text-indigo-900 dark:border-indigo-900/50 dark:bg-indigo-950/60 dark:text-indigo-100;
+  @apply rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-sm text-indigo-900;
+}
+:global(.dark) .workspace [role='status'] {
+  border-color: rgb(49 46 129 / 0.6);
+  background-color: rgb(30 27 75 / 0.55);
+  color: rgb(224 231 255);
 }
 @media print {
   .workspace table th,

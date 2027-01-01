@@ -25,7 +25,7 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Le
 const PAL = [
   "#3B8BD4", "#1D9E75", "#EF9F27", "#D85A30",
   "#7F77DD", "#D4537E", "#639922", "#BA7517",
-  "#185FA5", "#0F6E56", "#9B3FC8", "#C07000",
+  "#3B82F6", "#10B981", "#A855F7", "#F59E0B",
 ]
 
 const fmt = (n) => Number(n).toLocaleString("en-PK")

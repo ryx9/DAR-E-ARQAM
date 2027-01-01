@@ -253,19 +253,33 @@ export default function AdminDashboard() {
 // --- SUB-COMPONENT: Re-Styled Stats Card ---
 function StatsCard({ icon: Icon, label, value, color }) {
   const styles = {
-    blue: 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 group-hover:border-blue-200 dark:group-hover:border-blue-800',
-    indigo:
-      'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 group-hover:border-indigo-200 dark:group-hover:border-indigo-800',
-    orange:
-      'text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20 group-hover:border-orange-200 dark:group-hover:border-orange-800',
-    emerald:
-      'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 group-hover:border-emerald-200 dark:group-hover:border-emerald-800',
-    rose: 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/20 group-hover:border-rose-200 dark:group-hover:border-rose-800',
-    amber:
-      'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 group-hover:border-amber-200 dark:group-hover:border-amber-800',
+    blue: {
+      icon: 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/15',
+      border: 'hover:border-blue-300 dark:hover:border-blue-500/40',
+    },
+    indigo: {
+      icon: 'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/15',
+      border: 'hover:border-indigo-300 dark:hover:border-indigo-500/40',
+    },
+    orange: {
+      icon: 'text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-500/15',
+      border: 'hover:border-orange-300 dark:hover:border-orange-500/40',
+    },
+    emerald: {
+      icon: 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/15',
+      border: 'hover:border-emerald-300 dark:hover:border-emerald-500/40',
+    },
+    rose: {
+      icon: 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/15',
+      border: 'hover:border-rose-300 dark:hover:border-rose-500/40',
+    },
+    amber: {
+      icon: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/15',
+      border: 'hover:border-amber-300 dark:hover:border-amber-500/40',
+    },
   };
 
-  const activeStyle = styles[color];
+  const activeStyle = styles[color] || styles.blue;
 
   return (
     <motion.div
@@ -276,19 +290,19 @@ function StatsCard({ icon: Icon, label, value, color }) {
       className={`
         ${SURFACE_PANEL} group relative overflow-hidden p-4 md:p-5
         hover:shadow-lg transition-all duration-300 ease-out hover:-translate-y-1
-        ${activeStyle.split(' ')[2]}
+        ${activeStyle.border}
       `}
     >
       <div className="flex items-center justify-between mb-3">
-        <div className={`p-2 rounded-xl flex items-center justify-center ${activeStyle}`}>
+        <div className={`p-2 rounded-xl flex items-center justify-center ${activeStyle.icon}`}>
           <Icon size={16} className="md:w-[18px] md:h-[18px]" />
         </div>
       </div>
       <div>
-        <h3 className="text-2xl md:text-3xl font-extrabold text-slate-800 dark:text-white tracking-tight mb-0.5">
+        <h3 className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight mb-0.5 tabular-nums">
           {value.toLocaleString()}
         </h3>
-        <p className="text-[10px] md:text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider truncate">
+        <p className="text-[10px] md:text-xs font-bold text-muted-foreground uppercase tracking-wider truncate">
           {label}
         </p>
       </div>

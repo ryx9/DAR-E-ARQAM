@@ -512,7 +512,7 @@ function PrintInvoicesContent() {
                 <Input type="date" value={dateRange.end} onChange={e => { setDateRange({...dateRange, end: e.target.value}); setInvoices([]); setSearched(false) }} />
               </div>
               <div>
-                <Button onClick={handleManualSearch} className="w-full" disabled={loading}>
+                <Button onClick={handleManualSearch} className="w-full bg-[hsl(var(--brand))] text-white hover:opacity-90" disabled={loading}>
                   {loading ? <Loader small /> : <><Search className="w-4 h-4 mr-2" /> Find Invoices</>}
                 </Button>
               </div>
@@ -544,7 +544,7 @@ function PrintInvoicesContent() {
                         <h4 className="font-bold text-sm">{inv.students?.name}</h4>
                         <p className="text-xs text-gray-500">Inv #{inv.id}</p>
                       </div>
-                      <span className={`text-xs px-2 py-1 rounded-full capitalize ${inv.status === 'paid' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                      <span className={`text-xs px-2 py-1 rounded-full capitalize ${inv.status === 'paid' ? 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300' : 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300'}`}>
                         {inv.status}
                       </span>
                     </div>

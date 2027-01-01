@@ -612,7 +612,7 @@ export default function Activities() {
           <div className="p-4 border-b border-gray-200 dark:border-white/10">
             <h2 className="font-semibold">Activity timeline</h2>
             <p className="text-sm text-gray-500 dark:text-slate-400">
-              {filteredActivities.length} activity{filteredActivities.length === 1 ? '' : 'ies'} in
+              {filteredActivities.length} {filteredActivities.length === 1 ? 'activity' : 'activities'} in
               view.
             </p>
           </div>

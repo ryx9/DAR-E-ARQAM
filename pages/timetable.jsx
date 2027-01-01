@@ -476,7 +476,7 @@ export default function Timetable() {
           {notice && (
             <pre
               role="status"
-              className="whitespace-pre-wrap rounded-lg border border-indigo-200 bg-indigo-50 p-4 text-sm text-indigo-950"
+              className="whitespace-pre-wrap rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-sm text-indigo-950 dark:border-indigo-500/30 dark:bg-indigo-950/50 dark:text-indigo-100"
             >
               {notice}
             </pre>

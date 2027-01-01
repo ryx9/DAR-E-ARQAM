@@ -230,7 +230,7 @@ export default function ReportsPage() {
                       <Input 
                         type="date" 
                         required={requiresDates}
-                        className={`pl-9 ${glassInputClass} [color-scheme:light] dark:[color-scheme:dark]`} 
+                        className={`${glassInputClass} pl-9 [color-scheme:light] dark:[color-scheme:dark]`} 
                         value={dateRange.startDate} 
                         onChange={e => setDateRange({...dateRange, startDate: e.target.value})} 
                       />
@@ -244,7 +244,7 @@ export default function ReportsPage() {
                       <Input 
                         type="date" 
                         required={requiresDates}
-                        className={`pl-9 ${glassInputClass} [color-scheme:light] dark:[color-scheme:dark]`} 
+                        className={`${glassInputClass} pl-9 [color-scheme:light] dark:[color-scheme:dark]`} 
                         value={dateRange.endDate} 
                         onChange={e => setDateRange({...dateRange, endDate: e.target.value})} 
                       />

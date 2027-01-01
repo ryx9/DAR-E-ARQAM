@@ -36,9 +36,13 @@ export default function AdmissionSyllabusPage() {
       <style>{`
         /* Core Backgrounds */
         .c-bg-main { background-color: #FDFDFE; color: #0F172A; }
+        .dark .c-bg-main { background-color: transparent; color: #F8FAFC; }
         .c-bg-grid {
           background-image: radial-gradient(#E2E8F0 1.5px, transparent 1.5px);
           background-size: 36px 36px;
+        }
+        .dark .c-bg-grid {
+          background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1.5px, transparent 1.5px);
         }
         
         /* Navigation */
@@ -46,6 +50,11 @@ export default function AdmissionSyllabusPage() {
           background-color: rgba(255, 255, 255, 0.9); 
           border-bottom: 1px solid #F1F5F9; 
           box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.05); 
+        }
+        .dark .c-nav {
+          background-color: rgba(11, 16, 32, 0.82);
+          border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+          box-shadow: 0 4px 24px -5px rgba(0, 0, 0, 0.45);
         }
         .c-logo-box { background: linear-gradient(135deg, #047857, #059669); }
         
@@ -63,6 +72,7 @@ export default function AdmissionSyllabusPage() {
         
         /* Text Gradients */
         .c-text-grad-1 { background: linear-gradient(to right, #047857, #10B981); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .dark .c-text-grad-1 { background: linear-gradient(to right, #34D399, #6EE7B7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
         
         /* Syllabus Cards (Now the main focus) */
         .c-card-outline { 
@@ -70,21 +80,36 @@ export default function AdmissionSyllabusPage() {
           border: 1px solid #E2E8F0; 
           box-shadow: 0 4px 15px -3px rgba(0,0,0,0.02); 
         }
+        .dark .c-card-outline {
+          background-color: rgba(17, 24, 39, 0.72);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.45);
+        }
         .c-card-outline:hover { 
           border-color: #34D399; 
           box-shadow: 0 15px 30px -5px rgba(4, 120, 87, 0.1); 
           transform: translateY(-4px); 
         }
+        .dark .c-card-outline:hover {
+          border-color: rgba(52, 211, 153, 0.55);
+          box-shadow: 0 16px 32px -6px rgba(16, 185, 129, 0.18);
+        }
         .c-id-box { background-color: #F1F5F9; color: #64748B; }
+        .dark .c-id-box { background-color: rgba(255, 255, 255, 0.08); color: #CBD5E1; }
         .c-card-outline:hover .c-id-box { background-color: #047857; color: #FFFFFF; }
         
         .c-btn-download { background-color: #F8FAFC; color: #475569; border: 1px solid #E2E8F0; }
+        .dark .c-btn-download { background-color: rgba(255, 255, 255, 0.06); color: #E2E8F0; border: 1px solid rgba(255, 255, 255, 0.12); }
         .c-btn-download:hover { background-color: #047857; color: #FFFFFF; border-color: #047857; }
 
         /* Subtle Marketing Section */
         .c-marketing-bg {
           background: linear-gradient(to bottom, #FDFDFE, #F8FAFC);
           border-top: 1px solid #F1F5F9;
+        }
+        .dark .c-marketing-bg {
+          background: linear-gradient(to bottom, rgba(15, 23, 42, 0.55), rgba(15, 23, 42, 0.8));
+          border-top: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         /* Ambient Animations */
@@ -111,8 +136,8 @@ export default function AdmissionSyllabusPage() {
                 <BookOpen size={22} color="#FFFFFF" strokeWidth={2.5} />
               </div>
               <div className="flex flex-col">
-                <span className="text-slate-900 text-base sm:text-xl font-black leading-none mb-1 tracking-tight">DAR-E-ARQAM</span>
-                <span className="text-emerald-700 text-[0.6rem] sm:text-xs font-bold uppercase tracking-[0.15em] leading-none">School System</span>
+                <span className="text-slate-900 dark:text-white text-base sm:text-xl font-black leading-none mb-1 tracking-tight">DAR-E-ARQAM</span>
+                <span className="text-emerald-700 dark:text-emerald-400 text-[0.6rem] sm:text-xs font-bold uppercase tracking-[0.15em] leading-none">School System</span>
               </div>
             </a>
 
@@ -135,16 +160,16 @@ export default function AdmissionSyllabusPage() {
           {/* FOCUSED HERO SECTION */}
           <section className="pt-16 pb-12 px-4 sm:px-6 max-w-7xl mx-auto text-center">
             
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 text-white shadow-sm mb-6">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 dark:bg-white/10 dark:border dark:border-white/15 text-white shadow-sm mb-6">
               <FileText size={16} className="text-emerald-400" />
               <span className="text-xs sm:text-sm font-semibold tracking-wide">Academic Year 2026</span>
             </div>
             
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-[1.1] mb-5 tracking-tight text-slate-900">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-[1.1] mb-5 tracking-tight text-slate-900 dark:text-white">
               Admission Test <span className="c-text-grad-1">Syllabus</span>
             </h1>
             
-            <p className="text-slate-600 text-lg sm:text-xl max-w-2xl mx-auto leading-relaxed font-medium">
+            <p className="text-slate-600 dark:text-slate-300 text-lg sm:text-xl max-w-2xl mx-auto leading-relaxed font-medium">
               Download the official class-wise preparation outlines to help your child confidently prepare for the Dar-e-Arqam entrance exams.
             </p>
           </section>
@@ -153,22 +178,22 @@ export default function AdmissionSyllabusPage() {
           <section className="px-4 sm:px-6 max-w-7xl mx-auto mb-24">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 xl:gap-6">
               {syllabusData.map((item) => (
-                <div key={item.id} className="c-card-outline p-5 sm:p-6 rounded-2xl flex flex-col justify-between transition-all duration-300 group bg-white">
+                <div key={item.id} className="c-card-outline p-5 sm:p-6 rounded-2xl flex flex-col justify-between transition-all duration-300 group">
                   
                   <div className="mb-6">
                     <div className="flex items-center justify-between mb-4">
                       <div className="c-id-box w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-colors duration-300">
                         {item.id}
                       </div>
-                      <span className="bg-slate-100 text-slate-500 text-[0.65rem] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded-md">
+                      <span className="bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 text-[0.65rem] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded-md">
                         {item.category}
                       </span>
                     </div>
                     
-                    <h3 className="text-slate-900 text-xl font-bold mb-2 group-hover:text-emerald-700 transition-colors duration-300">
+                    <h3 className="text-slate-900 dark:text-white text-xl font-bold mb-2 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors duration-300">
                       {item.grade}
                     </h3>
-                    <p className="text-slate-500 text-sm leading-relaxed line-clamp-2">
+                    <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed line-clamp-2">
                       {item.description}
                     </p>
                   </div>
@@ -192,8 +217,8 @@ export default function AdmissionSyllabusPage() {
             <div className="max-w-6xl mx-auto">
               
               <div className="text-center mb-12">
-                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Why to choose DAR-E-ARQAM</h2>
-                <p className="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto">
+                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-4">Why to choose DAR-E-ARQAM</h2>
+                <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg max-w-2xl mx-auto">
                   A balanced approach combining modern academic excellence with deep-rooted Islamic values.
                 </p>
               </div>
@@ -202,36 +227,36 @@ export default function AdmissionSyllabusPage() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 
                 <div className="flex flex-col sm:flex-row md:flex-col items-center sm:items-start md:items-center text-center sm:text-left md:text-center gap-4">
-                  <div className="bg-emerald-50 text-emerald-700 p-4 rounded-full shrink-0">
+                  <div className="bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 p-4 rounded-full shrink-0">
                     <Globe size={28} />
                   </div>
                   <div>
-                    <h3 className="text-slate-900 font-bold text-lg mb-2">SNC Approved</h3>
-                    <p className="text-slate-500 text-sm leading-relaxed">
+                    <h3 className="text-slate-900 dark:text-white font-bold text-lg mb-2">SNC Approved</h3>
+                    <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
                       Single National Curriculum tailored for modern, competitive academic excellence.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex flex-col sm:flex-row md:flex-col items-center sm:items-start md:items-center text-center sm:text-left md:text-center gap-4">
-                  <div className="bg-sky-50 text-sky-600 p-4 rounded-full shrink-0">
+                  <div className="bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 p-4 rounded-full shrink-0">
                     <Book size={28} />
                   </div>
                   <div>
-                    <h3 className="text-slate-900 font-bold text-lg mb-2">Quranic Studies</h3>
-                    <p className="text-slate-500 text-sm leading-relaxed">
+                    <h3 className="text-slate-900 dark:text-white font-bold text-lg mb-2">Quranic Studies</h3>
+                    <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
                       Compulsory Nazra & dedicated optional Hifz-e-Quran programs led by expert scholars.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex flex-col sm:flex-row md:flex-col items-center sm:items-start md:items-center text-center sm:text-left md:text-center gap-4">
-                  <div className="bg-amber-50 text-amber-600 p-4 rounded-full shrink-0">
+                  <div className="bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 p-4 rounded-full shrink-0">
                     <Heart size={28} />
                   </div>
                   <div>
-                    <h3 className="text-slate-900 font-bold text-lg mb-2">Character Building</h3>
-                    <p className="text-slate-500 text-sm leading-relaxed">
+                    <h3 className="text-slate-900 dark:text-white font-bold text-lg mb-2">Character Building</h3>
+                    <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
                       Deep focus on Tarbiyah, ethics, and moral values aligned with Islamic teachings.
                     </p>
                   </div>

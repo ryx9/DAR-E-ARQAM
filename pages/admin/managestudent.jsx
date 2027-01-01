@@ -364,7 +364,7 @@ function ManageStudentContent() {
                         type="text"
                         disabled
                         value={isEditing ? formData.studentid : ''}
-                        className={`pl-10 h-11 text-lg font-bold tracking-wide ${glassInputClass} opacity-60 cursor-not-allowed`}
+                        className={`${glassInputClass} pl-10 h-11 text-lg font-bold tracking-wide opacity-60 cursor-not-allowed`}
                         placeholder="Assigned automatically on admission"
                       />
                     </div>
@@ -385,7 +385,7 @@ function ManageStudentContent() {
                   <Label className="ml-1 text-gray-700 dark:text-gray-300">Mobile Number</Label>
                   <div className="relative">
                     <Phone className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-                    <Input className={`pl-9 ${glassInputClass}`} value={formData.mobilenumber} onChange={e => setFormData({...formData, mobilenumber: e.target.value})} placeholder="0300-1234567" />
+                    <Input className={`${glassInputClass} pl-9`} value={formData.mobilenumber} onChange={e => setFormData({...formData, mobilenumber: e.target.value})} placeholder="0300-1234567" />
                   </div>
                 </div>
 
@@ -442,7 +442,7 @@ function ManageStudentContent() {
                   <Label className="ml-1 text-gray-700 dark:text-gray-300">Joining Date</Label>
                   <div className="relative">
                     <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-                    <Input type="date" className={`pl-9 ${glassInputClass}`} value={formData.joining_date} onChange={e => setFormData({...formData, joining_date: e.target.value})} />
+                    <Input type="date" className={`${glassInputClass} pl-9`} value={formData.joining_date} onChange={e => setFormData({...formData, joining_date: e.target.value})} />
                   </div>
                 </div>
 
@@ -452,7 +452,7 @@ function ManageStudentContent() {
                     <DollarSign className="absolute left-3 top-2.5 h-4 w-4 text-green-600" />
                     <Input 
                       type="number" 
-                      className={`pl-9 font-bold text-green-700 dark:text-green-400 text-lg ${glassInputClass}`}
+                      className={`${glassInputClass} pl-9 font-bold text-green-700 dark:text-green-400 text-lg`}
                       value={formData.monthly_fee} 
                       onChange={e => setFormData({...formData, monthly_fee: e.target.value})} 
                     />
@@ -498,7 +498,7 @@ function ManageStudentContent() {
                         <Input type="number" className={glassInputClass} value={invoiceData.stationery_charges} onChange={e => setInvoiceData({...invoiceData, stationery_charges: e.target.value})} />
                     </div>
                     <div className="space-y-1">
-                        <Label className="text-xs font-bold text-red-400 uppercase">Discount</Label>
+                        <Label className="text-xs font-bold text-red-600 dark:text-red-400 uppercase">Discount</Label>
                         <Input type="number" className={`text-red-500 ${glassInputClass}`} value={invoiceData.discount} onChange={e => setInvoiceData({...invoiceData, discount: e.target.value})} />
                     </div>
                   </div>

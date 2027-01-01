@@ -278,7 +278,7 @@ export default function AddInquiryPage() {
                 <Button
                   onClick={addSibling}
                   variant="outline"
-                  className="bg-white/30 backdrop-blur hover:bg-white/50 border border-white/20 text-blue-700 dark:text-blue-300"
+                  className="text-blue-700 dark:text-blue-300"
                 >
                   <Plus className="w-4 h-4 mr-2" />
                   Add Sibling
@@ -345,8 +345,8 @@ export default function AddInquiryPage() {
                         </div>
                       </div>
 
-                      <div className="rounded-xl border border-blue-300/50 bg-blue-50/40 dark:bg-white/20 backdrop-blur-md overflow-hidden">
-                        <div className="flex items-center justify-between px-5 py-3 border-b border-blue-200/30 dark:border-white/10">
+                      <div className="rounded-xl border border-blue-200/80 bg-blue-50/50 dark:border-indigo-500/25 dark:bg-white/[0.04] overflow-hidden">
+                        <div className="flex items-center justify-between px-5 py-3 border-b border-blue-200/50 dark:border-white/10">
                           <div className="flex items-center gap-2">
                             <div className="p-2 rounded-lg bg-orange-500/20 text-orange-600">
                               <FileText className="w-4 h-4" />
@@ -378,14 +378,14 @@ export default function AddInquiryPage() {
                           ))}
                         </div>
 
-                        <div className="flex flex-col sm:flex-row justify-between items-end gap-4 bg-white/30 dark:bg-black/20 px-5 py-4 border-t border-white/20">
-                          <p className="text-xs text-gray-600 dark:text-gray-400 italic max-w-xs">
+                        <div className="flex flex-col sm:flex-row justify-between items-end gap-4 bg-muted/40 dark:bg-black/25 px-5 py-4 border-t border-border/80">
+                          <p className="text-xs text-muted-foreground italic max-w-xs">
                             Total = Admission + Monthly + Annual + Stationery
                           </p>
                           <div className="text-right">
-                            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Quoted Total</p>
-                            <p className="text-3xl font-black text-gray-900 dark:text-white leading-none drop-shadow-sm">
-                              <span className="text-sm font-normal text-gray-500 mr-1">PKR</span>
+                            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">Quoted Total</p>
+                            <p className="text-3xl font-black text-foreground leading-none drop-shadow-sm">
+                              <span className="text-sm font-normal text-muted-foreground mr-1">PKR</span>
                               {totalFee.toLocaleString()}
                             </p>
                           </div>
@@ -423,7 +423,7 @@ export default function AddInquiryPage() {
                     type="button"
                     variant="outline"
                     onClick={handleOpenMessageEditor}
-                    className="bg-white/30 backdrop-blur hover:bg-white/50 border border-white/20 text-green-700 dark:text-green-300 gap-2"
+                    className="text-green-700 dark:text-green-300 gap-2"
                   >
                     <Pencil className="w-4 h-4" />
                     Edit Message
@@ -458,7 +458,7 @@ export default function AddInquiryPage() {
                   <span className="font-mono bg-white/50 dark:bg-white/10 px-2 py-0.5 rounded-md border border-white/20 text-gray-800 dark:text-gray-200">
                     {sharedForm.mobilenumber || "—"}
                   </span>
-                  <span className="text-gray-400">
+                  <span className="text-muted-foreground">
                     ({sharedForm.fathername || "Guardian"})
                   </span>
                   {messageCustomised && (
@@ -486,9 +486,9 @@ export default function AddInquiryPage() {
                   </div>
                 )}
 
-                <p className="text-xs text-gray-400 dark:text-gray-500 italic">
+                <p className="text-xs text-muted-foreground italic">
                   No fee details or address will be included. Message is saved with{" "}
-                  <code className="bg-white/20 dark:bg-white/10 px-1 rounded">sent = false</code> and can be dispatched from your messages panel.
+                  <code className="bg-muted px-1 rounded">sent = false</code> and can be dispatched from your messages panel.
                 </p>
               </div>
             </div>

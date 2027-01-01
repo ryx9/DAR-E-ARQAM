@@ -371,7 +371,7 @@ function FeeReceiptsContent() {
                 <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400 group-focus-within:text-blue-500 dark:group-focus-within:text-white transition-colors" />
                 <Input
                   placeholder="Search student name or payment ID..."
-                  className={`pl-10 h-10 ${inputStyle}`}
+                  className={`${inputStyle} pl-10 h-10`}
                   value={filters.search}
                   onChange={e => setFilters({ ...filters, search: e.target.value })}
                 />

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { ArrowLeft, FileText, Loader2, Printer, Save, Users } from 'lucide-react';
 import Navbar from '../../../components/Navbar';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from '../../../components/PageHeader';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
 import { supabase } from '../../../utils/supabaseClient';
@@ -130,8 +130,7 @@ export default function InquiryWorkspace() {
     (sum, value) => sum + Number(value || 0),
     0
   );
-  const brightField =
-    'mt-1 border-slate-300 bg-white text-slate-900 shadow-sm dark:border-slate-300 dark:bg-white dark:text-slate-900';
+  const brightField = `mt-1 ${SURFACE_FIELD}`;
   if (loading)
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -169,12 +168,12 @@ export default function InquiryWorkspace() {
           }
         />
         {notice && (
-          <p className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-800">
+          <p className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-800 dark:border-indigo-500/30 dark:bg-indigo-950/50 dark:text-indigo-200">
             {notice}
           </p>
         )}
         <section className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)_280px] lg:items-start">
-          <aside className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:self-start dark:border-white/10 dark:bg-white/[.03]">
+          <aside className={`${SURFACE_PANEL} p-3 lg:self-start`}>
             <div className="mb-3 flex items-center gap-2 px-2 text-sm font-bold">
               <Users className="h-4 w-4 text-indigo-600" />
               Family members
@@ -207,11 +206,11 @@ export default function InquiryWorkspace() {
               ))}
             </div>
           </aside>
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/[.03]">
+          <section className={`${SURFACE_PANEL} p-5`}>
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-xl font-bold">{draft.name}</h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <h2 className="text-xl font-bold text-foreground">{draft.name}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
                   Manage this applicant’s record, fee quote and progress.
                 </p>
               </div>
@@ -223,7 +222,7 @@ export default function InquiryWorkspace() {
             </div>
             <div className="grid gap-6">
               <section>
-                <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-indigo-600">
+                <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                   Applicant and guardian
                 </h3>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -235,7 +234,7 @@ export default function InquiryWorkspace() {
                     ['mobilenumber', 'WhatsApp mobile'],
                     ['address', 'Address'],
                   ].map(([key, label]) => (
-                    <label key={key} className="text-xs font-semibold text-slate-600">
+                    <label key={key} className="text-xs font-semibold text-muted-foreground">
                       {label}
                       <Input
                         className={brightField}
@@ -244,7 +243,7 @@ export default function InquiryWorkspace() {
                       />
                     </label>
                   ))}
-                  <label className="text-xs font-semibold text-slate-600">
+                  <label className="text-xs font-semibold text-muted-foreground">
                     Application date
                     <Input
                       type="date"
@@ -253,10 +252,10 @@ export default function InquiryWorkspace() {
                       onChange={e => update('date', e.target.value)}
                     />
                   </label>
-                  <label className="text-xs font-semibold text-slate-600">
+                  <label className="text-xs font-semibold text-muted-foreground">
                     Session
                     <select
-                      className={`${brightField} flex h-10 w-full rounded-md px-3 text-sm`}
+                      className={brightField}
                       value={draft.session || 'Fall'}
                       onChange={e => update('session', e.target.value)}
                     >
@@ -266,12 +265,12 @@ export default function InquiryWorkspace() {
                   </label>
                 </div>
               </section>
-              <section className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4">
+              <section className="rounded-xl border border-indigo-200/80 bg-indigo-50/60 p-4 dark:border-indigo-500/25 dark:bg-indigo-950/35">
                 <div className="mb-3 flex items-center justify-between">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-700">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                     Fee quote
                   </h3>
-                  <span className="font-bold text-indigo-700">PKR {total.toLocaleString()}</span>
+                  <span className="font-bold text-indigo-700 dark:text-indigo-300">PKR {total.toLocaleString()}</span>
                 </div>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {[
@@ -280,7 +279,7 @@ export default function InquiryWorkspace() {
                     ['annual', 'Annual'],
                     ['stationery', 'Stationery'],
                   ].map(([key, label]) => (
-                    <label key={key} className="text-xs font-semibold text-slate-600">
+                    <label key={key} className="text-xs font-semibold text-muted-foreground">
                       {label}
                       <Input
                         type="number"
@@ -298,11 +297,11 @@ export default function InquiryWorkspace() {
                   ))}
                 </div>
               </section>
-              <section className="grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-2">
-                <label className="text-xs font-semibold text-slate-600">
+              <section className="grid gap-3 rounded-xl border border-border p-4 sm:grid-cols-2">
+                <label className="text-xs font-semibold text-muted-foreground">
                   Pipeline stage
                   <select
-                    className={`${brightField} flex h-10 w-full rounded-md px-3 text-sm`}
+                    className={brightField}
                     value={draft.status}
                     onChange={e => update('status', e.target.value)}
                   >
@@ -312,7 +311,7 @@ export default function InquiryWorkspace() {
                   </select>
                 </label>
                 {draft.status === 'Test Scheduled' && (
-                  <label className="text-xs font-semibold text-slate-600">
+                  <label className="text-xs font-semibold text-muted-foreground">
                     Test date and time
                     <Input
                       type="datetime-local"
@@ -325,7 +324,7 @@ export default function InquiryWorkspace() {
               </section>
             </div>
           </section>
-          <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-white/[.03]">
+          <aside className={`${SURFACE_PANEL} h-fit p-4`}>
             <div className="flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-sm font-black text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
                 {selectedIds.length}
@@ -361,7 +360,7 @@ export default function InquiryWorkspace() {
                 <select
                   value={batchStage}
                   onChange={e => setBatchStage(e.target.value)}
-                  className="mt-2 flex h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 shadow-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                  className={`mt-2 font-semibold ${SURFACE_FIELD}`}
                 >
                   <option value="">Choose a stage…</option>
                   {STAGES.map(stage => (
@@ -370,7 +369,7 @@ export default function InquiryWorkspace() {
                 </select>
               </div>
               {batchStage === 'Test Scheduled' && (
-                <label className="block text-xs font-semibold text-slate-600">
+                <label className="block text-xs font-semibold text-muted-foreground">
                   Test date and time
                   <Input
                     type="datetime-local"
@@ -383,7 +382,7 @@ export default function InquiryWorkspace() {
               <Button
                 disabled={batchSaving || !batchStage || !selectedIds.length}
                 onClick={updateFamilyStage}
-                className="w-full bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-500"
+                className="w-full bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-muted disabled:text-muted-foreground"
               >
                 {batchSaving
                   ? 'Updating…'
@@ -391,14 +390,14 @@ export default function InquiryWorkspace() {
               </Button>
             </div>
 
-            <div className="mt-5 border-t border-slate-100 pt-5 dark:border-white/10">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <div className="mt-5 border-t border-border pt-5">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Open record
               </p>
               <Button
                 disabled={saving}
                 onClick={save}
-                className="mt-3 w-full bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+                className="mt-3 w-full bg-[hsl(var(--brand))] text-white hover:opacity-90"
               >
                 <Save className="mr-2 h-4 w-4" />
                 {saving ? 'Saving…' : `Save ${draft.name}`}

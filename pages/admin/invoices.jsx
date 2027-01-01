@@ -215,7 +215,7 @@ function InvoicesPageContent() {
                 <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
                 <Input 
                   placeholder="Search student or invoice ID..." 
-                  className={`pl-10 h-10 ${glassInput}`}
+                  className={`${glassInput} pl-10 h-10`}
                   value={filters.search}
                   onChange={(e) => setFilters({...filters, search: e.target.value})}
                 />
@@ -254,7 +254,7 @@ function InvoicesPageContent() {
                   <Calendar className="absolute left-3 top-3 h-4 w-4 text-slate-400 pointer-events-none" />
                    <Input 
                     type="date" 
-                    className={`pl-9 h-10 text-xs ${glassInput} [color-scheme:light]`} 
+                    className={`${glassInput} pl-9 h-10 text-xs [color-scheme:light] dark:[color-scheme:dark]`} 
                     value={filters.startDate}
                     onChange={(e) => setFilters({...filters, startDate: e.target.value})}
                   />

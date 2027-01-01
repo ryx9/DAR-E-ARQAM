@@ -351,7 +351,7 @@ export default function ClassPage() {
 
               <Dialog open={isAddStudentDialogOpen} onOpenChange={setIsAddStudentDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button className="w-full md:w-auto rounded-full bg-gray-900 dark:bg-white text-white dark:text-black hover:bg-black dark:hover:bg-gray-200 shadow-lg">
+                  <Button className="w-full md:w-auto rounded-full bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-800 dark:border dark:border-white/15 dark:hover:bg-slate-700 shadow-sm">
                     <UserPlus className="mr-2 h-4 w-4" /> Add Student
                   </Button>
                 </DialogTrigger>
@@ -463,7 +463,7 @@ export default function ClassPage() {
                               </span>
                             )}
                             {!record?.status && (
-                              <span className="text-gray-400 dark:text-slate-600 text-xs italic">Not Marked</span>
+                              <span className="text-muted-foreground text-xs italic">Not Marked</span>
                             )}
                           </td>
                         </tr>

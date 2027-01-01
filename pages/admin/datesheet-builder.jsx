@@ -1026,7 +1026,7 @@ export default function DatesheetBuilder() {
                           );
                         })
                       ) : (
-                        <span className="text-[11px] italic text-gray-400">
+                        <span className="text-[11px] italic text-muted-foreground">
                           No classes assigned yet
                         </span>
                       )}

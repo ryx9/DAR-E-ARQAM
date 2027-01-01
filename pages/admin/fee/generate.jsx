@@ -520,11 +520,11 @@ export default function GenerateInvoicesContent() {
             {/* Labels Row */}
             <div className="mt-3 pt-3 border-t border-white/5 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
               <div className="flex flex-col">
-                <Label className="text-[10px] text-gray-400 uppercase font-bold">Main Fee Label (e.g. Tuition Fee)</Label>
-                <Input value={config.feeLabel} onChange={(e) => setConfig({ ...config, feeLabel: e.target.value })} className="h-7 w-64 text-xs bg-transparent border-none p-0 focus-visible:ring-0 placeholder:text-gray-400 text-black dark:text-white" placeholder="e.g. Tuition Fee - Oct" />
+                <Label className="text-[10px] text-muted-foreground uppercase font-bold">Main Fee Label (e.g. Tuition Fee)</Label>
+                <Input value={config.feeLabel} onChange={(e) => setConfig({ ...config, feeLabel: e.target.value })} className="h-7 w-64 text-xs bg-transparent border-none p-0 focus-visible:ring-0 placeholder:text-muted-foreground text-foreground" placeholder="e.g. Tuition Fee - Oct" />
               </div>
               <div className="flex justify-end">
-                <div className="flex items-center gap-2 text-[10px] text-orange-600 bg-orange-900/20 px-3 py-1 rounded-full w-max">
+                <div className="flex items-center gap-2 text-[11px] font-medium text-amber-800 dark:text-amber-300 bg-amber-100/80 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-500/25 px-3 py-1 rounded-full w-max">
                   <AlertCircle className="w-3 h-3" />
                   <span>Payments are applied sequentially; pending items auto-merge with new ones.</span>
                 </div>

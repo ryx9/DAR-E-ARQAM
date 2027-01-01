@@ -449,7 +449,7 @@ export default function ReportGeneratorPage() {
                       </tbody>
                     </table>
                     {filteredStudents.length > 5 && (
-                      <p className="text-center text-xs text-gray-400 dark:text-slate-600 py-2">
+                      <p className="text-center text-xs text-muted-foreground py-2">
                         +{filteredStudents.length - 5} more rows in export
                       </p>
                     )}

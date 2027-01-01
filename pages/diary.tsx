@@ -464,7 +464,7 @@ export default function DiaryPage() {
                     className={`
                         w-full mb-2 flex items-center justify-center gap-2 p-2 rounded-md font-medium text-xs transition-all border
                         ${!classId
-                        ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
+                        ? 'bg-muted text-muted-foreground border-border cursor-not-allowed'
                         : 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white border-transparent shadow-md'
                       }
                      `}
@@ -488,7 +488,7 @@ export default function DiaryPage() {
                     )}
                   </div>
 
-                  <p className="text-[10px] text-gray-400 mt-1.5 flex justify-between">
+                  <p className="text-[11px] text-muted-foreground mt-1.5 flex justify-between">
                     <span>Start each subject on a new line, e.g. English: Read page 5. Urdu text is kept unchanged.</span>
                   </p>
                 </div>
