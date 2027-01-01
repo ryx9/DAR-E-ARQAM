@@ -23,15 +23,15 @@ import { supabase } from "../../utils/supabaseClient";
 import { parentMessage, messageDate } from '../../utils/parentMessages';
 import { canAccessClass, getClassAccess } from "../../utils/classAccess";
 import Navbar from "../../components/Navbar";
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../components/PageHeader";
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_PANEL } from "../../components/PageHeader";
 import { Button } from "../../components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select";
 import { useToast } from "../../hooks/use-toast";
 import { Input } from "../../components/ui/input";
 
-/* ---------------- Glass Components ---------------- */
+/* ---------------- Surface Components ---------------- */
 const GlassCard = ({ children, className = "" }) => (
-  <div className={`rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.04] backdrop-blur-xl shadow-sm dark:shadow-xl overflow-hidden ${className}`}>
+  <div className={`${SURFACE_PANEL} overflow-hidden ${className}`}>
     {children}
   </div>
 );
@@ -639,20 +639,20 @@ export default function AttendanceReportPage() {
             {/* Desktop Table View */}
             <GlassCard className="hidden md:block print:block print:shadow-none print:border-none print:bg-transparent">
               <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                  <thead className="bg-gray-50 dark:bg-white/5 text-gray-500 dark:text-slate-400 uppercase text-xs font-semibold border-b border-gray-200 dark:border-white/10 print:bg-gray-100 print:text-black">
+                <table className="data-table">
+                  <thead>
                     <tr>
-                      <th className="px-6 py-4">#</th>
-                      <th className="px-6 py-4">Student Name</th>
-                      <th className="px-6 py-4">Father Name</th>
-                      <th className="px-6 py-4 text-center">Present</th>
-                      <th className="px-6 py-4 text-center">Absent</th>
-                      <th className="px-6 py-4 text-right">Percentage</th>
+                      <th>#</th>
+                      <th>Student Name</th>
+                      <th>Father Name</th>
+                      <th className="text-center">Present</th>
+                      <th className="text-center">Absent</th>
+                      <th className="text-right">Percentage</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-white/5">
+                  <tbody>
                     {filteredData.map((student, idx) => (
-                      <tr key={student.studentid} className="hover:bg-gray-50 dark:hover:bg-white/[0.02] print:hover:bg-transparent">
+                      <tr key={student.studentid}>
                         <td className="px-6 py-4 text-gray-400 text-xs">{idx + 1}</td>
                         <td className="px-6 py-4 font-medium text-gray-900 dark:text-slate-200 print:text-black">
                           {student.name}

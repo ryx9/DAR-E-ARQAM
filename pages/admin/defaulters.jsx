@@ -6,7 +6,7 @@ import { supabase } from "../../utils/supabaseClient"
 import { parentMessage, feeLines, rupees, messageDate } from '../../utils/parentMessages';
 import { exportToCSV, exportToPDF } from "../../utils/exportUtils"
 import Navbar from "../../components/Navbar"
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../components/PageHeader"
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from "../../components/PageHeader"
 import Loader from "../../components/Loader"
 import { Button } from "../../components/ui/button"
 import { Input } from "../../components/ui/input"
@@ -356,8 +356,8 @@ function DefaulterListContent() {
   }
 
   // --- Styles (Matching Previous Page) ---
-  const glassCardClass = "relative overflow-hidden rounded-2xl border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-xl p-6 transition-all hover:border-white/30 print:hidden print:shadow-none print:border-none print:p-0"
-  const glassInputClass = "flex h-10 w-full rounded-md border px-3 py-2 text-sm bg-white/50 dark:bg-white/5 border-white/20 focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 placeholder:text-gray-500/70 [color-scheme:light] dark:[color-scheme:dark]"
+  const glassCardClass = `${SURFACE_PANEL} relative overflow-hidden p-5 sm:p-6 print:hidden print:shadow-none print:border-none print:p-0`
+  const glassInputClass = `${SURFACE_FIELD} [color-scheme:light] dark:[color-scheme:dark]`
 
   return (
     <>
@@ -508,35 +508,35 @@ function DefaulterListContent() {
                  </div>
              ) : (
                  <div className="overflow-x-auto print:overflow-visible custom-scrollbar">
-                     <table className="w-full text-left text-sm text-gray-700 dark:text-gray-300 print:text-black print:text-[10px]">
-                         <thead className="bg-white/30 dark:bg-black/30 backdrop-blur-md text-xs uppercase text-gray-600 dark:text-gray-400 border-b border-white/20 dark:border-white/10 print:bg-gray-100 print:text-black print:border-gray-300">
+                     <table className="data-table print:text-[10px]">
+                         <thead>
                              <tr>
-                                 <th className="p-4 w-12 text-center print:hidden">
+                                 <th className="w-12 text-center print:hidden">
                                      <input 
                                          type="checkbox"
-                                         className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 accent-blue-600 cursor-pointer bg-white/50 dark:bg-black/50"
+                                         className="w-4 h-4 rounded border-border accent-blue-600 cursor-pointer"
                                          checked={selectedStudentIds.size === defaulters.length && defaulters.length > 0}
                                          onChange={toggleSelectAll}
                                      />
                                  </th>
-                                 <th className="p-4 font-bold tracking-wider">Student Name</th>
-                                 <th className="p-4 font-bold tracking-wider">Class</th>
-                                 <th className="p-4 font-bold tracking-wider text-right text-blue-700 dark:text-blue-400 print:text-black">Curr Tuition</th>
-                                 <th className="p-4 font-bold tracking-wider text-right text-blue-700 dark:text-blue-400 print:text-black">Prev Tuition</th>
-                                 <th className="p-4 font-bold tracking-wider text-right text-purple-700 dark:text-purple-400 print:text-black">Annual</th>
-                                 <th className="p-4 font-bold tracking-wider text-right text-orange-700 dark:text-orange-400 print:text-black">Stationery</th>
-                                 <th className="p-4 font-bold tracking-wider text-right">Arrears</th>
-                                 <th className="p-4 font-bold tracking-wider text-right text-red-600 dark:text-red-400 print:text-black">Total Pending</th>
-                                 <th className="p-4 font-bold tracking-wider text-right text-emerald-600 dark:text-emerald-500 print:text-black">Received for invoices</th>
+                                 <th>Student Name</th>
+                                 <th>Class</th>
+                                 <th className="text-right text-blue-700 dark:text-blue-400 print:text-black">Curr Tuition</th>
+                                 <th className="text-right text-blue-700 dark:text-blue-400 print:text-black">Prev Tuition</th>
+                                 <th className="text-right text-purple-700 dark:text-purple-400 print:text-black">Annual</th>
+                                 <th className="text-right text-orange-700 dark:text-orange-400 print:text-black">Stationery</th>
+                                 <th className="text-right">Arrears</th>
+                                 <th className="text-right text-red-600 dark:text-red-400 print:text-black">Total Pending</th>
+                                 <th className="text-right text-emerald-600 dark:text-emerald-500 print:text-black">Received for invoices</th>
                              </tr>
                          </thead>
-                         <tbody className="divide-y divide-white/10 dark:divide-white/5 print:divide-gray-300">
+                         <tbody>
                              {defaulters.map((student) => {
                                const isSelected = selectedStudentIds.has(student.studentid)
                                return (
                                  <tr 
                                    key={student.studentid} 
-                                   className={`hover:bg-white/40 dark:hover:bg-white/5 transition-colors ${isSelected ? 'bg-blue-500/10 dark:bg-blue-500/20' : ''} print:bg-transparent`}
+                                   className={`${isSelected ? 'bg-[hsl(var(--brand)/0.07)]' : ''} print:bg-transparent`}
                                  >
                                      <td className="p-4 text-center print:hidden">
                                          <input 

@@ -35,7 +35,7 @@ import {
   toKarachiTimeInput,
 } from '../../utils/studentLeaves.mjs';
 import Navbar from '../../components/Navbar';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from '../../components/PageHeader';
 import Loader from '../../components/Loader';
 import { Button } from '../../components/ui/button';
 import {
@@ -55,17 +55,14 @@ import {
 } from '../../components/ui/select';
 import { useToast } from '../../hooks/use-toast';
 
-/* ---------------- Reusable Glass Components ---------------- */
+/* ---------------- Reusable Surface Components ---------------- */
 const GlassCard = ({ children, className = '' }) => (
-  <div
-    className={`rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.04] backdrop-blur-xl shadow-sm dark:shadow-xl overflow-hidden ${className}`}
-  >
+  <div className={`${SURFACE_PANEL} overflow-hidden ${className}`}>
     {children}
   </div>
 );
 
-const fieldCls =
-  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:ring-blue-950';
+const fieldCls = SURFACE_FIELD;
 
 export default function AttendanceRecordPage() {
   const router = useRouter();

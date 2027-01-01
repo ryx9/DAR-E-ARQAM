@@ -127,7 +127,7 @@ export default function NewPTM() {
   }
   return (
     <PTMLayout
-      title="Schedule a meeting"
+      title="Schedule Meeting"
       description="Set the meeting details and choose which students’ parents to invite."
       back={back}
     >

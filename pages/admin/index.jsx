@@ -4,7 +4,7 @@ import { supabase } from '../../utils/supabaseClient';
 import Navbar from '../../components/Navbar';
 import SchoolTools from '../../components/SchoolTools';
 import { useSchoolSession } from '../../utils/schoolSession';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_PANEL } from '../../components/PageHeader';
 import {
   Users,
   UserPlus,
@@ -139,7 +139,7 @@ export default function AdminDashboard() {
       <main className={`${PAGE_CONTAINER} pb-20`}>
         <PageHeader
           icon={LayoutGrid}
-          title={`Welcome back${userName ? `, ${userName}` : ''}`}
+          title={`Welcome Back${userName ? `, ${userName}` : ''}`}
           breadcrumbs={[{ label: 'Admin Dashboard' }]}
           actions={
             <div className="flex items-center rounded-full border border-border bg-card p-1 shadow-sm">
@@ -274,11 +274,9 @@ function StatsCard({ icon: Icon, label, value, color }) {
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.3 }}
       className={`
-        group relative overflow-hidden rounded-2xl p-4 md:p-5
-        bg-white dark:bg-transparent dark:bg-gradient-to-br dark:from-white/[0.05] dark:to-transparent backdrop-blur-2xl
-        border border-slate-100 dark:border-white/10
-        shadow-sm hover:shadow-lg transition-all duration-300 ease-out hover:-translate-y-1
-        ${activeStyle.split(' ')[2]} // Apply hover border color dynamically
+        ${SURFACE_PANEL} group relative overflow-hidden p-4 md:p-5
+        hover:shadow-lg transition-all duration-300 ease-out hover:-translate-y-1
+        ${activeStyle.split(' ')[2]}
       `}
     >
       <div className="flex items-center justify-between mb-3">

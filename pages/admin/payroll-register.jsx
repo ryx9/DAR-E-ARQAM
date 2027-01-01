@@ -60,11 +60,11 @@ export default function PayrollRegister() {
       <div className="print:hidden">
         <PayrollHeading
           icon={FileText}
-          title="Payroll register"
+          title="Payroll Register"
           breadcrumbs={[
             { label: 'Admin', href: '/admin' },
             { label: 'Payroll', href: payrollUrl('payments', run.period.slice(0, 7)) },
-            { label: 'Payroll register' },
+            { label: 'Payroll Register' },
           ]}
         />
       </div>

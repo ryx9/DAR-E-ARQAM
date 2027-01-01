@@ -34,8 +34,8 @@ export default function ParentCommunication() {
       <main className={PAGE_CONTAINER}>
         <PageHeader
           icon={MessageSquare}
-          title="Parent communication"
-          breadcrumbs={[{ label: 'Parent communication' }]}
+          title="Parent Communication"
+          breadcrumbs={[{ label: 'Parent Communication' }]}
         />
         <section className="grid gap-4 md:grid-cols-3">
           {tools.map(({ href, title, text, icon: Icon, tone }) => (

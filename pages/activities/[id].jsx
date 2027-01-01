@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { ArrowLeft, CalendarDays, FileText, Loader2, MapPin, UserRound } from 'lucide-react';
 import Navbar from '../../components/Navbar';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_PANEL } from '../../components/PageHeader';
 import { Button } from '../../components/ui/button';
 import { getClassAccess } from '../../utils/classAccess';
 import { supabase } from '../../utils/supabaseClient';
@@ -36,8 +36,7 @@ export default function ActivityDetail() {
   const [activity, setActivity] = useState(null),
     [error, setError] = useState(''),
     [loading, setLoading] = useState(true);
-  const card =
-    'rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 backdrop-blur-xl shadow-sm dark:shadow-xl';
+  const card = SURFACE_PANEL;
   useEffect(() => {
     if (router.isReady) load();
   }, [router.isReady, router.query.id]);

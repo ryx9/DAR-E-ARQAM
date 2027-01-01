@@ -1087,7 +1087,7 @@ export default function RecheckingDutyDrawer({
 
                     {/* Table */}
                     <div className="max-h-[420px] overflow-auto">
-                      <table className="w-full border-collapse text-left text-xs">
+                      <table className="data-table data-table-compact">
                         <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-100 text-[11px] font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
                           <tr>
                             <th className="w-40 px-2.5 py-2 text-center">Status</th>
@@ -1568,7 +1568,7 @@ export default function RecheckingDutyDrawer({
                   {savedRoundEntries.length > 0 && (
                     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
                       <div className="max-h-80 overflow-auto">
-                        <table className="w-full border-collapse text-left text-xs">
+                        <table className="data-table data-table-compact">
                           <thead className="sticky top-0 border-b border-slate-200 bg-slate-100 text-[11px] font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
                             <tr>
                               <th className="w-10 px-2.5 py-2 text-center">Sr.#</th>

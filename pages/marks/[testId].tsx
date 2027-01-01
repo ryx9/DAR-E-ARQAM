@@ -6,11 +6,11 @@ import { canAccessClass, getClassAccess } from '../../utils/classAccess'
 import { queueSubjectTeacherAlerts } from '../../utils/staffNotifications'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
-import Navbar from '../../components/Navbar'
-import Breadcrumbs from '../../components/Breadcrumbs'
-import { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader'
+import AppPage from '../../components/AppPage'
+import { SurfaceCard } from '../../components/SurfaceCard'
+import { DataTable, DataTableCard } from '../../components/DataTable'
 import { useToast } from '../../hooks/use-toast'
-import { Loader2, Trash2, X, Save, Calendar } from 'lucide-react'
+import { Loader2, Trash2, X, Save, Calendar, BookOpen } from 'lucide-react'
 
 interface Student {
   studentid: string
@@ -262,97 +262,84 @@ export default function MarksEntryPage() {
   if (!test) return <div className="p-6 text-gray-800 dark:text-slate-200">No test found.</div>
 
   return (
-    <div className={PAGE_SHELL}>
-      <Navbar />
-      <div className={PAGE_CONTAINER}>
-        <Breadcrumbs
-          items={[
-            { label: 'Marks', href: '/marks' },
-            { label: testName || 'Marks Entry' },
-          ]}
-        />
-        
-        {/* Header & Controls */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 gap-4">
-          <div className="w-full md:w-auto flex-1">
-             <div className="text-sm text-gray-500 dark:text-slate-400 mb-1">Editing Marks For</div>
-             
-             {/* EDITABLE TEST NAME AND DATE */}
-             <div className="flex flex-col sm:flex-row gap-3">
-                <Input 
-                  value={testName}
-                  onChange={(e) => setTestName(e.target.value)}
-                  placeholder="Test Name"
-                  className="text-lg font-semibold bg-white/50 dark:bg-white/10 border-transparent hover:border-gray-300 focus:border-gray-500 transition-all w-full sm:w-64"
-                />
-                <div className="relative">
-                  <Input 
-                    type="date"
-                    value={testDate}
-                    onChange={(e) => setTestDate(e.target.value)}
-                    className="w-full sm:w-48 bg-white/50 dark:bg-white/10 border-transparent hover:border-gray-300 focus:border-gray-500"
-                  />
-                </div>
-             </div>
+    <AppPage
+      icon={BookOpen}
+      title={testName || 'Marks Entry'}
+      breadcrumbs={[
+        { label: 'Marks', href: '/marks' },
+        { label: testName || 'Marks Entry' },
+      ]}
+      actions={
+        <>
+          <Button
+            variant="destructive"
+            onClick={deleteTest}
+            className="rounded-full"
+          >
+            <Trash2 className="w-4 h-4 mr-2" /> Delete
+          </Button>
+          <Button
+            onClick={saveMarks}
+            disabled={saving}
+            className="rounded-full bg-blue-600 hover:bg-blue-700 text-white"
+          >
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+            Save All
+          </Button>
+        </>
+      }
+    >
+      {/* Test details & Total marks card */}
+      <SurfaceCard padding="md">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">Test Name</label>
+            <Input
+              value={testName}
+              onChange={(e) => setTestName(e.target.value)}
+              placeholder="Test Name"
+            />
           </div>
-
-          <div className="flex gap-2">
-            <Button
-              variant="destructive"
-              onClick={deleteTest}
-              className="rounded-full bg-red-600 hover:bg-red-700 shadow hover:shadow-red-500/20 transition-all"
-            >
-              <Trash2 className="w-4 h-4 mr-2" /> Delete
-            </Button>
-            
-            {/* Primary Save Button at top as well */}
-            <Button
-              onClick={saveMarks}
-              disabled={saving}
-              className="rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow hover:shadow-blue-500/20 transition-all"
-            >
-               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-               Save All
-            </Button>
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">Test Date</label>
+            <Input
+              type="date"
+              value={testDate}
+              onChange={(e) => setTestDate(e.target.value)}
+            />
           </div>
-        </div>
-
-        {/* Total marks card */}
-        <div className="mb-6 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 backdrop-blur-xl shadow-sm dark:shadow-xl">
-          <div className="p-6">
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">Total Marks (Max Score)</label>
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">Total Marks (Max Score)</label>
             <Input
               type="number"
               value={totalMarks}
               onChange={(e) => setTotalMarks(e.target.value)}
               placeholder="e.g., 100"
               disabled={saving}
-              className="bg-transparent border-gray-300 dark:border-slate-600 focus:border-gray-500 dark:focus:border-slate-300 text-gray-900 dark:text-slate-100 max-w-xs"
             />
           </div>
         </div>
+      </SurfaceCard>
 
-        {/* Table */}
-        <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.04] backdrop-blur-xl shadow-sm dark:shadow-xl">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-gray-600 dark:text-slate-300 border-b border-gray-200 dark:border-white/10">
-                <th className="p-3 font-medium w-12"></th>
-                <th className="p-3 font-medium text-left">Student ID</th>
-                <th className="p-3 font-medium text-left">Name</th>
-                <th className="p-3 font-medium text-left">Father Name</th>
-                <th className="p-3 font-medium text-left w-32">Obtained</th>
-              </tr>
-            </thead>
-            <tbody>
-              {students.map((s, idx) => {
+      {/* Table */}
+      <DataTableCard>
+        <DataTable>
+          <thead>
+            <tr>
+              <th className="w-12"></th>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Father Name</th>
+              <th className="w-32">Obtained</th>
+            </tr>
+          </thead>
+          <tbody>
+              {students.map((s) => {
                 const isExcluded = excluded.has(s.studentid)
                 return (
                   <tr
                     key={s.studentid}
-                    className={`${idx % 2 ? 'bg-gray-50 dark:bg-white/0' : 'bg-gray-100 dark:bg-white/[0.03]'} transition-colors ${
-                      isExcluded ? 'opacity-50' : ''
-                    }`}
+                    className={isExcluded ? 'opacity-50' : ''}
                   >
                     <td className="p-3 text-center">
                       <button
@@ -400,32 +387,31 @@ export default function MarksEntryPage() {
                   </tr>
                 )
               })}
-            </tbody>
-          </table>
-        </div>
+          </tbody>
+        </DataTable>
+      </DataTableCard>
 
-        {/* Footer Actions */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 p-4 bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10">
-          <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-slate-300 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={sendToParents}
-              onChange={(e) => setSendToParents(e.target.checked)}
-              disabled={saving}
-              className="w-4 h-4 accent-green-600 rounded"
-            />
-            Send marks to parents via SMS
-          </label>
-          <Button
-            onClick={saveMarks}
+      {/* Footer Actions */}
+      <SurfaceCard padding="sm" className="flex flex-wrap items-center justify-between gap-4">
+        <label className="flex items-center gap-2 text-sm text-foreground cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={sendToParents}
+            onChange={(e) => setSendToParents(e.target.checked)}
             disabled={saving}
-            className="rounded-full px-8 py-2 font-medium bg-gray-900 text-white hover:bg-black dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition-all shadow-lg"
-          >
-            {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-            {saving ? 'Saving...' : 'Save Changes'}
-          </Button>
-        </div>
-      </div>
-    </div>
+            className="w-4 h-4 accent-green-600 rounded"
+          />
+          Send marks to parents via SMS
+        </label>
+        <Button
+          onClick={saveMarks}
+          disabled={saving}
+          className="rounded-full px-8 py-2 font-medium bg-blue-600 text-white hover:bg-blue-700"
+        >
+          {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+          {saving ? 'Saving...' : 'Save Changes'}
+        </Button>
+      </SurfaceCard>
+    </AppPage>
   )
 }

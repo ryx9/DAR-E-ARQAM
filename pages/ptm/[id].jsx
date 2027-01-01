@@ -434,23 +434,18 @@ export default function PTMPage() {
                   <Empty>No students are registered.</Empty>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                      <thead className="bg-slate-50 dark:bg-slate-800">
+                    <table className="data-table">
+                      <thead>
                         <tr>
-                          <th className="p-3">Student</th>
+                          <th>Student</th>
                           {messageKinds.map(([kind, label]) => (
-                            <th key={kind} className="p-3">
-                              {label}
-                            </th>
+                            <th key={kind}>{label}</th>
                           ))}
                         </tr>
                       </thead>
                       <tbody>
                         {participants.map(p => (
-                          <tr
-                            key={p.id}
-                            className="border-t border-slate-200 dark:border-slate-800"
-                          >
+                          <tr key={p.id}>
                             <td className="p-3 font-semibold">
                               {p.students?.name || p.student_id}
                               {!hasPhone(p) && (

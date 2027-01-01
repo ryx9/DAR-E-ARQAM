@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { supabase } from '../utils/supabaseClient';
 import { getClassAccess } from '../utils/classAccess';
 import Navbar from '../components/Navbar';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from '../components/PageHeader';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import ActivityRichEditor from '../components/ActivityRichEditor';
@@ -82,12 +82,10 @@ export default function Activities() {
   const [queueingId, setQueueingId] = useState(null);
   const canManage = access?.role === 'superadmin' || isCommitteeMember,
     isSuperadmin = access?.role === 'superadmin';
-  const glassCard =
-    'rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 backdrop-blur-xl shadow-sm dark:shadow-xl';
+  const glassCard = SURFACE_PANEL;
   const label =
-    'text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 block';
-  const input =
-    'w-full bg-gray-50 dark:bg-white/10 border-gray-200 dark:border-white/10 text-gray-900 dark:text-slate-100 rounded-md';
+    'text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block';
+  const input = SURFACE_FIELD;
 
   useEffect(() => {
     initialise();

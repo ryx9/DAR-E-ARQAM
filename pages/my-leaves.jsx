@@ -12,7 +12,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from '../components/PageHeader';
 import Loader from '../components/Loader';
 import { Button } from '../components/ui/button';
 import {
@@ -38,10 +38,8 @@ import {
   summarizeEmployeeLeaves,
 } from '../utils/employeeLeaves.mjs';
 
-const panel =
-  'rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/80';
-const field =
-  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-indigo-950';
+const panel = `${SURFACE_PANEL} p-4 sm:p-5`;
+const field = SURFACE_FIELD;
 
 function emptyForm(today) {
   return {
@@ -265,7 +263,7 @@ export default function MyLeavesPage() {
           title="My Leave Requests"
           breadcrumbs={[
             { label: 'Dashboard', href: '/dashboard' },
-            { label: 'My leaves' },
+            { label: 'My Leave Requests' },
           ]}
         />
 

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import Navbar from '../components/Navbar';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from '../components/PageHeader';
 import { ClipboardCheck } from 'lucide-react';
 import DailyRoundEditor from '../components/DailyRoundEditor';
 import { getClassAccess } from '../utils/classAccess';
@@ -11,11 +11,12 @@ import { timetableRows } from '../utils/timetable.mjs';
 import { formatScore, roundGroups, roundRatings, summarizeRounds } from '../utils/dailyRounds';
 import { downloadRound, downloadRoundPeriod } from '../utils/dailyRoundsPDF';
 
-const panel = 'rounded-xl border bg-card p-4 sm:p-5';
-const field = 'rounded-lg border bg-background px-3 py-2 text-sm';
+const panel = `${SURFACE_PANEL} p-4 sm:p-5`;
+const field = `${SURFACE_FIELD} w-auto`;
 const primary =
-  'rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50';
-const secondary = field + ' disabled:opacity-50';
+  'rounded-xl bg-[hsl(var(--brand))] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-95 disabled:opacity-50';
+const secondary =
+  'rounded-xl border border-border bg-card px-3.5 py-2 text-sm font-semibold text-foreground transition hover:bg-muted/60 disabled:opacity-50';
 const dateInKarachi = () =>
   new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Karachi',
@@ -503,24 +504,22 @@ export default function DailyRounds() {
                               {totals.visits} visits · {formatScore(totals.score, '/5')} average ·{' '}
                               {totals.actions} actionables
                             </p>
-                            <div className="mt-3 max-h-72 overflow-auto">
-                              <table className="w-full text-left text-sm">
-                                <thead className="sticky top-0 bg-card">
+                            <div className="mt-3 max-h-72 overflow-auto rounded-xl border border-border/80">
+                              <table className="data-table">
+                                <thead className="sticky top-0 z-10">
                                   <tr>
                                     {['Class', 'Visits', 'Average /5', 'Latest'].map(label => (
-                                      <th key={label} className="border-b px-2 py-2">
-                                        {label}
-                                      </th>
+                                      <th key={label}>{label}</th>
                                     ))}
                                   </tr>
                                 </thead>
                                 <tbody>
                                   {overview.map(item => (
-                                    <tr key={item.id} className="border-b">
-                                      <td className="px-2 py-2">{item.name}</td>
-                                      <td className="px-2">{item.visits}</td>
-                                      <td className="px-2">{formatScore(item.score)}</td>
-                                      <td className="px-2">{item.latest || '—'}</td>
+                                    <tr key={item.id}>
+                                      <td className="font-medium">{item.name}</td>
+                                      <td>{item.visits}</td>
+                                      <td>{formatScore(item.score)}</td>
+                                      <td>{item.latest || '—'}</td>
                                     </tr>
                                   ))}
                                 </tbody>
@@ -564,23 +563,21 @@ export default function DailyRounds() {
                       {canEdit && teacherOverview.length > 0 && (
                         <section className={panel}>
                           <h2 className="font-semibold">Observed teachers in {className}</h2>
-                          <div className="mt-2 overflow-x-auto">
-                            <table className="w-full text-left text-sm">
+                          <div className="mt-3 overflow-x-auto rounded-xl border border-border/80">
+                            <table className="data-table">
                               <thead>
                                 <tr>
                                   {['Observed teacher', 'Visits', 'Average /5', 'Actionables'].map(
                                     label => (
-                                      <th key={label} className="border-b px-2 py-2">
-                                        {label}
-                                      </th>
+                                      <th key={label}>{label}</th>
                                     )
                                   )}
                                 </tr>
                               </thead>
                               <tbody>
                                 {teacherOverview.map(row => (
-                                  <tr key={row.id} className="border-b">
-                                    <td className="px-2 py-2">
+                                  <tr key={row.id}>
+                                    <td>
                                       <button
                                         className="text-blue-600 hover:underline dark:text-blue-300"
                                         onClick={() => updateFilter('teacherId', row.id)}

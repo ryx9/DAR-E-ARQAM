@@ -373,7 +373,7 @@ export default function ComplaintsAdmin() {
 
         {/* Stats Cards - Glass Style */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <Card className="bg-white dark:bg-white/5 backdrop-blur-xl border border-gray-200 dark:border-white/10 shadow-sm rounded-xl">
+          <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-300">
                 Total Complaints
@@ -385,7 +385,7 @@ export default function ComplaintsAdmin() {
             </CardContent>
           </Card>
 
-          <Card className="bg-white dark:bg-white/5 backdrop-blur-xl border border-gray-200 dark:border-white/10 shadow-sm rounded-xl">
+          <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-300">
                 New / Unattended
@@ -397,7 +397,7 @@ export default function ComplaintsAdmin() {
             </CardContent>
           </Card>
 
-          <Card className="bg-white dark:bg-white/5 backdrop-blur-xl border border-gray-200 dark:border-white/10 shadow-sm rounded-xl">
+          <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-300">
                 In Progress
@@ -411,7 +411,7 @@ export default function ComplaintsAdmin() {
             </CardContent>
           </Card>
 
-          <Card className="bg-white dark:bg-white/5 backdrop-blur-xl border border-gray-200 dark:border-white/10 shadow-sm rounded-xl">
+          <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-300">
                 Resolved

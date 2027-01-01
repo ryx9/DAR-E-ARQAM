@@ -169,8 +169,8 @@ export default function RequestAdvancePage() {
     <PayrollPage>
       <PayrollHeading
         icon={Wallet}
-        title="Advances and loans"
-        breadcrumbs={[{ label: 'Advances and loans' }]}
+        title="Advances & Loans"
+        breadcrumbs={[{ label: 'Advances & Loans' }]}
       />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
         {/* Left Column: Request Form */}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../utils/supabaseClient';
 import Navbar from '../components/Navbar';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from '../components/PageHeader';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import ActivityRichEditor from '../components/ActivityRichEditor';
@@ -56,10 +56,8 @@ export default function OfficeOrders() {
     [orders, activeId]
   );
   const selectedRecipients = new Set(form.recipientIds.map(String));
-  const card =
-    'rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-white/[.04]';
-  const field =
-    'w-full rounded-md border-gray-200 bg-gray-50 text-gray-900 dark:border-white/10 dark:bg-white/10 dark:text-slate-100';
+  const card = SURFACE_PANEL;
+  const field = SURFACE_FIELD;
 
   useEffect(() => {
     void initialise();
@@ -277,8 +275,8 @@ export default function OfficeOrders() {
       <main className={PAGE_CONTAINER}>
         <PageHeader
           icon={FileText}
-          title="Office orders"
-          breadcrumbs={[{ label: 'Office orders' }]}
+          title="Office Orders"
+          breadcrumbs={[{ label: 'Office Orders' }]}
           actions={
             <Button
               variant="outline"

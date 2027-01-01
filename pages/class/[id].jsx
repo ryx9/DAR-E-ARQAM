@@ -23,16 +23,16 @@ import {
 import { supabase } from '../../utils/supabaseClient'
 import { canAccessClass, getClassAccess } from '../../utils/classAccess'
 import Navbar from '../../components/Navbar'
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader'
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_PANEL } from '../../components/PageHeader'
 import Loader from '../../components/Loader' 
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '../../components/ui/dialog'
 import { useToast } from "../../hooks/use-toast"
 
-/* ---------------- Reusable Glass Components ---------------- */
+/* ---------------- Reusable Surface Components ---------------- */
 const GlassCard = ({ children, className = "" }) => (
-  <div className={`rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.04] backdrop-blur-xl shadow-sm dark:shadow-xl overflow-hidden ${className}`}>
+  <div className={`${SURFACE_PANEL} overflow-hidden ${className}`}>
     {children}
   </div>
 )
@@ -431,14 +431,14 @@ export default function ClassPage() {
             </div>
              
             <div className="flex-1 overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead className="bg-gray-50 dark:bg-white/5 text-gray-500 dark:text-slate-400 uppercase text-xs font-semibold">
+              <table className="data-table">
+                <thead>
                   <tr>
-                    <th className="px-6 py-3 whitespace-nowrap">Student Name</th>
-                    <th className="px-6 py-3 whitespace-nowrap">Status</th>
+                    <th>Student Name</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-white/5">
+                <tbody>
                   {students.length === 0 ? (
                     <tr>
                       <td colSpan={2} className="px-6 py-8 text-center text-gray-500">No students found.</td>
@@ -504,17 +504,16 @@ export default function ClassPage() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-gray-50 dark:bg-white/5 text-gray-500 dark:text-slate-400 uppercase text-xs font-semibold border-b border-gray-200 dark:border-white/10">
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <th className="px-6 py-4">ID</th>
-                  <th className="px-6 py-4">Name</th>
-                  <th className="px-6 py-4">Father Name</th>
-                  {/* Removed Separate Streak Column */}
-                  <th className="px-6 py-4 text-right">Actions</th>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Father Name</th>
+                  <th className="text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-white/5">
+              <tbody>
                 {processedStudents.length === 0 ? (
                    <tr>
                      <td colSpan={4} className="px-6 py-12 text-center text-gray-500">

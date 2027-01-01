@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Navbar from '../../components/Navbar';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_PANEL } from '../../components/PageHeader';
 import { FileBarChart2 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -239,14 +239,14 @@ export default function MonthlyFeeReport() {
                 return (
                   <section
                     key={cls.id}
-                    className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+                    className={`${SURFACE_PANEL} overflow-hidden`}
                   >
-                    <h2 className="border-b border-slate-200 p-4 font-bold dark:border-slate-800">
+                    <h2 className="border-b border-border/80 bg-muted/30 px-5 py-3.5 font-semibold">
                       {cls.name} · {rows.length} students
                     </h2>
                     <div className="overflow-x-auto">
-                      <table className="w-full whitespace-nowrap text-left text-xs">
-                        <thead className="bg-slate-100 dark:bg-slate-800">
+                      <table className="data-table data-table-compact whitespace-nowrap">
+                        <thead>
                           <tr>
                             <th rowSpan="2" className="p-3">
                               ID

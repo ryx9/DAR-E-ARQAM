@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { supabase } from "../../utils/supabaseClient"
 import { queueSpecialClassTeacherAlerts } from "../../utils/staffNotifications"
 import Navbar from "../../components/Navbar"
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../components/PageHeader"
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from "../../components/PageHeader"
 import Loader from "../../components/Loader"
 import { Button } from "../../components/ui/button"
 import { Input } from "../../components/ui/input"
@@ -273,8 +273,8 @@ function ManageStudentContent() {
   if (loading) return <div className="h-screen flex items-center justify-center"><Loader /></div>
 
   // --- Glassmorphic Styles ---
-  const glassCardClass = "relative overflow-hidden rounded-2xl border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-xl p-6 transition-all hover:border-white/30"
-  const glassInputClass = "bg-white/50 dark:bg-white/5 border-white/20 focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 placeholder:text-gray-500/70"
+  const glassCardClass = `${SURFACE_PANEL} relative overflow-hidden p-5 sm:p-6`
+  const glassInputClass = SURFACE_FIELD
 
   return (
     <>

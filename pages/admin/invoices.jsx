@@ -4,7 +4,7 @@ import { useState, useEffect, Suspense } from "react"
 import { useRouter } from "next/navigation"
 import { supabase } from "../../utils/supabaseClient"
 import Navbar from "../../components/Navbar"
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../components/PageHeader"
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from "../../components/PageHeader"
 import Loader from "../../components/Loader"
 import { Button } from "../../components/ui/button"
 import { Input } from "../../components/ui/input"
@@ -164,9 +164,9 @@ function InvoicesPageContent() {
   }
 
   // --- Styles ---
-  const glassPanel = "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-200/30 dark:shadow-none rounded-2xl"
-  const glassInput = "bg-white dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100 dark:focus:ring-indigo-900/30 transition-all duration-300 placeholder:text-slate-400 text-sm"
-  const tableHead = "px-6 py-4 text-left text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider bg-slate-50 dark:bg-slate-800/70 sticky top-0 z-20"
+  const glassPanel = SURFACE_PANEL
+  const glassInput = SURFACE_FIELD
+  const tableHead = "sticky top-0 z-20"
   
   return (
     <>
@@ -272,7 +272,7 @@ function InvoicesPageContent() {
 
             {/* TABLE AREA */}
             <div className="overflow-x-auto min-h-[500px] relative">
-              <table className="w-full text-left border-collapse">
+              <table className="data-table">
                 <thead>
                   <tr>
                     <th className={`${tableHead} w-16`}>ID</th>
@@ -281,10 +281,10 @@ function InvoicesPageContent() {
                     <th className={tableHead}>Dates</th>
                     <th className={`${tableHead} text-right`}>Amount</th>
                     <th className={`${tableHead} text-center`}>Status</th>
-                    <th className={`${tableHead} text-right pr-8`}>Actions</th>
+                    <th className={`${tableHead} text-right pr-6`}>Actions</th>
                   </tr>
                 </thead>
-                <tbody className="bg-transparent text-slate-600 dark:text-slate-300">
+                <tbody>
                   {loading ? (
                     <tr>
                       <td colSpan="7" className="h-64">

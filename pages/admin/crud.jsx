@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../utils/supabaseClient';
 import Navbar from '../../components/Navbar';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_PANEL } from '../../components/PageHeader';
 import Loader from '../../components/Loader';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -744,26 +744,17 @@ export default function StudentsPage() {
           </AnimatePresence>
 
           {/* TABLE CONTAINER */}
-          <div
-            className="rounded-xl overflow-hidden
-            border border-gray-200 dark:border-white/10
-            bg-white dark:bg-white/5
-            backdrop-blur-xl shadow-sm dark:shadow-xl"
-          >
+          <div className={`${SURFACE_PANEL} overflow-hidden`}>
             {loading ? (
               <div className="p-12 flex justify-center">
                 <Loader />
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left min-w-[900px]">
-                  <thead
-                    className="text-xs uppercase font-semibold
-                    bg-gray-50 text-gray-500 border-b border-gray-200
-                    dark:bg-white/5 dark:text-slate-400 dark:border-white/10"
-                  >
+                <table className="data-table min-w-[900px]">
+                  <thead>
                     <tr>
-                      <th className="py-4 pl-6 w-10">
+                      <th className="w-10 pl-6">
                         <input
                           type="checkbox"
                           className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer dark:border-white/20 dark:bg-white/10 dark:checked:bg-blue-600"

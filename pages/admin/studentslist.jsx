@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react"
 import { supabase } from "../../utils/supabaseClient"
 import Navbar from "../../components/Navbar"
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../components/PageHeader"
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_PANEL } from "../../components/PageHeader"
 import Loader from "../../components/Loader"
 import { Button } from "../../components/ui/button"
 import {
@@ -285,7 +285,7 @@ export default function ReportGeneratorPage() {
           {loading ? (
             <div className="flex justify-center py-20"><Loader /></div>
           ) : (
-            <div className="rounded-xl overflow-hidden border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 backdrop-blur-xl shadow-sm dark:shadow-xl">
+            <div className={`${SURFACE_PANEL} overflow-hidden`}>
 
               <div className="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6">
 
@@ -426,22 +426,22 @@ export default function ReportGeneratorPage() {
                     </span>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-xs text-left">
-                      <thead className="bg-gray-50 dark:bg-white/[0.03] border-b border-gray-100 dark:border-white/5 text-gray-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
+                    <table className="data-table data-table-compact">
+                      <thead>
                         <tr>
-                          <th className="py-2.5 pl-5 w-8 text-center">#</th>
+                          <th className="w-8 text-center">#</th>
                           {activeColumns.map(col => (
-                            <th key={col.key} className="py-2.5 px-3">{col.label}</th>
+                            <th key={col.key}>{col.label}</th>
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-100 dark:divide-white/5">
+                      <tbody>
                         {filteredStudents.slice(0, 5).map((student, idx) => (
-                          <tr key={student.studentid || idx} className="hover:bg-gray-50 dark:hover:bg-white/[0.02] transition-colors">
-                            <td className="py-2.5 pl-5 text-center text-gray-400 dark:text-slate-600">{idx + 1}</td>
+                          <tr key={student.studentid || idx}>
+                            <td className="text-center text-muted-foreground">{idx + 1}</td>
                             {activeColumns.map(col => (
-                              <td key={col.key} className="py-2.5 px-3 text-gray-700 dark:text-slate-300 truncate max-w-[160px]">
-                                {student[col.key] != null && student[col.key] !== "" ? student[col.key] : <span className="text-gray-300 dark:text-slate-600">—</span>}
+                              <td key={col.key} className="truncate max-w-[160px]">
+                                {student[col.key] != null && student[col.key] !== "" ? student[col.key] : <span className="text-muted-foreground/50">—</span>}
                               </td>
                             ))}
                           </tr>

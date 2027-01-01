@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { supabase } from "../../../utils/supabaseClient"
 import { parentMessage, feeLines, rupees, messageDate } from '../../../utils/parentMessages';
 import Navbar from "../../../components/Navbar"
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../../components/PageHeader"
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from "../../../components/PageHeader"
 import Loader from "../../../components/Loader"
 import { Button } from "../../../components/ui/button"
 import { Input } from "../../../components/ui/input"
@@ -430,8 +430,8 @@ export default function GenerateInvoicesContent() {
   }
 
   // --- Styles ---
-  const glassCardClass = "relative overflow-hidden rounded-xl border border-white/20 bg-black/40 backdrop-blur-xl shadow-sm p-4"
-  const inputClass = "h-9 bg-white dark:bg-white/5 border-white/20 focus:border-blue-500/50 text-black dark:text-white"
+  const glassCardClass = `${SURFACE_PANEL} relative overflow-hidden p-5`
+  const inputClass = `${SURFACE_FIELD} h-9`
 
   return (
     <>
@@ -543,7 +543,7 @@ export default function GenerateInvoicesContent() {
                   onChange={(e) => setSendMessage(e.target.checked)}
                   className="w-4 h-4 rounded border-gray-600 bg-white/5 text-green-600 focus:ring-green-500 accent-green-600 cursor-pointer"
                 />
-                <Label htmlFor="send-sms" className="cursor-pointer font-bold text-sm text-gray-200 flex items-center gap-1">
+                <Label htmlFor="send-sms" className="cursor-pointer font-semibold text-sm text-foreground flex items-center gap-1.5">
                   <MessageSquare className="w-4 h-4 text-green-600" /> WhatsApp / SMS Alert on Generation
                 </Label>
               </div>
@@ -551,8 +551,8 @@ export default function GenerateInvoicesContent() {
 
             {sendMessage && (
               <div className="pl-6 pt-1">
-                <Label className="text-[10px] text-gray-500 font-semibold mb-1 block">Standardized Message Preview</Label>
-                <div className="w-full mt-1 p-3 text-xs rounded-md border border-white/10 bg-black/50 text-gray-800 dark:text-gray-300 whitespace-pre-wrap leading-relaxed font-medium">
+                <Label className="text-[10px] text-muted-foreground font-semibold mb-1 block">Standardized Message Preview</Label>
+                <div className="w-full mt-1 p-3 text-xs rounded-xl border border-border bg-muted/40 text-foreground whitespace-pre-wrap leading-relaxed font-medium">
                   *Fee Invoice Alert* 🔔{"\n\n"}
                   Dear *[Student Name]*,{"\n"}
                   Your fee invoice for *{config.feeLabel || "Tuition Fee"}* has been generated.{"\n\n"}
@@ -571,18 +571,18 @@ export default function GenerateInvoicesContent() {
           </div>
 
           {/* MAIN CONTENT: STUDENT TABLE */}
-          <div className="space-y-2 bg-[#111827] rounded-xl border border-gray-800 shadow-sm overflow-hidden">
+          <div className={`${SURFACE_PANEL} overflow-hidden`}>
 
-            <div className="flex justify-between items-center p-4 border-b border-gray-800 bg-white/5">
-              <h3 className="font-bold flex items-center gap-2 text-gray-200">
-                <Users className="w-4 h-4" /> Eligible Students
-                <span className="text-xs font-normal text-gray-400">({students.length})</span>
+            <div className="flex justify-between items-center px-5 py-4 border-b border-border/80 bg-muted/30">
+              <h3 className="font-semibold flex items-center gap-2 text-foreground">
+                <Users className="w-4 h-4 text-[hsl(var(--brand))]" /> Eligible Students
+                <span className="text-xs font-normal text-muted-foreground">({students.length})</span>
               </h3>
             </div>
 
             {!selectedClassId ? (
-              <div className="h-64 flex flex-col items-center justify-center text-gray-400 border-2 border-dashed border-gray-800 text-black dark:text-white dark:bg-white/5 m-4 rounded-xl">
-                <Filter className="w-8 h-8 mb-2 opacity-20" />
+              <div className="h-64 flex flex-col items-center justify-center text-muted-foreground border-2 border-dashed border-border m-5 rounded-xl">
+                <Filter className="w-8 h-8 mb-2 opacity-30" />
                 <p className="text-sm">Select a class above to load students</p>
               </div>
             ) : fetchingStudents ? (
@@ -590,33 +590,33 @@ export default function GenerateInvoicesContent() {
                 <Loader />
               </div>
             ) : students.length === 0 ? (
-              <div className="h-64 flex flex-col items-center justify-center text-gray-400 border-2 border-dashed border-gray-800 m-4 rounded-xl">
-                <CheckSquare className="w-8 h-8 mb-2 opacity-20" />
+              <div className="h-64 flex flex-col items-center justify-center text-muted-foreground border-2 border-dashed border-border m-5 rounded-xl">
+                <CheckSquare className="w-8 h-8 mb-2 opacity-30" />
                 <p className="text-sm">No eligible students found.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm text-gray-300">
-                  <thead className="bg-gray-800/50 text-xs uppercase text-gray-400 border-b border-gray-800">
+                <table className="data-table">
+                  <thead>
                     <tr>
-                      <th className="p-3 w-10 text-center">
+                      <th className="w-10 text-center">
                         <input
                           type="checkbox"
-                          className="w-4 h-4 rounded border-gray-600 bg-white/5 text-blue-800 dark:text-blue-600 focus:ring-blue-500 accent-blue-600 cursor-pointer"
+                          className="w-4 h-4 rounded border-border accent-blue-600 cursor-pointer"
                           checked={selectedStudentIds.size === students.length && students.length > 0}
                           onChange={toggleSelectAll}
                         />
                       </th>
-                      <th className="p-3 font-semibold">Student Info</th>
-                      <th className="p-3 font-semibold w-24">Monthly</th>
-                      <th className="p-3 font-semibold w-24">Prev. Dues</th>
-                      <th className="p-3 font-semibold w-28">Annual Rs.</th>
-                      <th className="p-3 font-semibold w-28">Stat. Rs.</th>
-                      <th className="p-3 font-semibold w-28 text-blue-400">{config.customFeeLabel || "Custom"} Rs.</th>
-                      <th className="p-3 font-semibold text-right w-24">Est. Total</th>
+                      <th>Student Info</th>
+                      <th className="w-24">Monthly</th>
+                      <th className="w-24">Prev. Dues</th>
+                      <th className="w-28">Annual Rs.</th>
+                      <th className="w-28">Stat. Rs.</th>
+                      <th className="w-28 text-[hsl(var(--brand))]">{config.customFeeLabel || "Custom"} Rs.</th>
+                      <th className="text-right w-24">Est. Total</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-800">
+                  <tbody>
                     {students.map((student) => {
                       const isSelected = selectedStudentIds.has(student.studentid)
 
@@ -630,48 +630,48 @@ export default function GenerateInvoicesContent() {
                       return (
                         <tr
                           key={student.studentid}
-                          className={`hover:bg-white/5 transition-colors ${isSelected ? 'bg-blue-900/10' : ''}`}
+                          className={isSelected ? 'bg-[hsl(var(--brand)/0.06)]' : ''}
                         >
-                          <td className="p-3 text-center">
+                          <td className="text-center">
                             <input
                               type="checkbox"
-                              className="w-4 h-4 rounded border-gray-600 bg-white/5 text-blue-600 focus:ring-blue-500 accent-blue-600 cursor-pointer"
+                              className="w-4 h-4 rounded border-border accent-blue-600 cursor-pointer"
                               checked={isSelected}
                               onChange={() => toggleStudent(student.studentid)}
                             />
                           </td>
-                          <td className="p-3">
-                            <div className="font-bold text-blue-500 dark:text-white ">{student.name}</div>
-                            <div className="text-[11px] text-gray-400">{student.fathername} • {student.studentid}</div>
+                          <td>
+                            <div className="font-semibold text-foreground">{student.name}</div>
+                            <div className="text-xs text-muted-foreground">{student.fathername} • {student.studentid}</div>
                           </td>
-                          <td className="p-3 text-gray-500 font-medium">
+                          <td className="text-muted-foreground font-medium">
                             {mFee.toLocaleString()}
                           </td>
-                          <td className="p-3 text-red-400 font-medium">
+                          <td className="text-red-600 dark:text-red-400 font-medium">
                             {arrearsAmt > 0 ? arrearsAmt.toLocaleString() : "-"}
                           </td>
-                          <td className="p-3">
+                          <td>
                             <Input
                               type="number"
-                              className="h-7 w-20 text-xs bg-black/40 border-gray-700"
+                              className="h-8 w-20 text-xs"
                               placeholder={config.annualCharges}
                               value={studentFees[student.studentid]?.annual !== undefined ? studentFees[student.studentid].annual : ""}
                               onChange={(e) => handleStudentFeeChange(student.studentid, 'annual', e.target.value)}
                             />
                           </td>
-                          <td className="p-3">
+                          <td>
                             <Input
                               type="number"
-                              className="h-7 w-20 text-xs bg-black/40 border-gray-700"
+                              className="h-8 w-20 text-xs"
                               placeholder={config.stationeryCharges}
                               value={studentFees[student.studentid]?.stationery !== undefined ? studentFees[student.studentid].stationery : ""}
                               onChange={(e) => handleStudentFeeChange(student.studentid, 'stationery', e.target.value)}
                             />
                           </td>
-                          <td className="p-3">
+                          <td>
                             <Input
                               type="number"
-                              className="h-7 w-20 text-xs bg-black/40 border-gray-700 focus-visible:ring-blue-500"
+                              className="h-8 w-20 text-xs"
                               placeholder={config.customFeeDefault}
                               value={studentFees[student.studentid]?.custom !== undefined ? studentFees[student.studentid].custom : ""}
                               onChange={(e) => handleStudentFeeChange(student.studentid, 'custom', e.target.value)}

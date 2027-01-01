@@ -1,14 +1,6 @@
 .page {
-  --page-surface: linear-gradient(180deg, #f8fafc, #eef2f7);
   min-height: 100vh;
-  background: var(--page-surface);
   overflow-x: clip;
-}
-:global(.dark) .page {
-  --page-surface: linear-gradient(160deg, #172337, #0f172a 48%, #111b2d);
-  --card: 217 32% 15%;
-  --muted: 216 29% 19%;
-  --border: 216 23% 26%;
 }
 .shell {
   --ink: hsl(var(--foreground));
@@ -16,38 +8,48 @@
   --accent: hsl(var(--brand));
   margin: 0 auto;
   width: 100%;
-  max-width: 1600px;
+  max-width: 80rem;
   min-width: 0;
-  padding: clamp(16px, 2.3vw, 32px) clamp(16px, 3vw, 48px) 40px;
+  padding: 1.5rem 1rem 2.5rem;
   min-height: 85vh;
   color: var(--ink);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 1.25rem;
+}
+@media (min-width: 640px) {
+  .shell {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .shell {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
 }
 .header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  background: hsl(var(--card));
+  gap: 1rem;
   color: var(--ink);
-  padding: clamp(16px, 2vw, 26px);
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  box-shadow: 0 3px 12px hsl(var(--brand-deep) / 0.06);
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid hsl(var(--border) / 0.7);
 }
 .breadcrumb {
-  color: var(--accent);
-  font-size: 13px;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 .header h1 {
-  margin: 5px 0 10px;
-  font-size: clamp(25px, 3vw, 39px);
-  line-height: 1.1;
-  font-weight: 650;
-  letter-spacing: -0.035em;
+  margin: 0.35rem 0 0.35rem;
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }
 .status {
   display: inline-flex;

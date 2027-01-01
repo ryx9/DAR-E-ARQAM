@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { supabase } from '../utils/supabaseClient';
 import Navbar from '../components/Navbar';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../components/PageHeader';
 import SchoolTools from '../components/SchoolTools';
 import { useSchoolSession } from '../utils/schoolSession';
 import { getClassAccess } from '../utils/classAccess';
@@ -220,38 +221,16 @@ const DashboardHome = () => {
   const canEditOrDelete = userRole === 'admin' || userRole === 'superadmin';
 
   return (
-    <div className="min-h-screen text-foreground font-sans">
+    <div className={`${PAGE_SHELL} font-sans`}>
       <Navbar />
 
       {/* --- MAIN CONTENT --- */}
-      <main className="mx-auto w-full max-w-7xl space-y-8 px-4 pb-10 pt-6 sm:px-6 lg:px-8">
-        {/* 1. Hero / Welcome Section */}
-        <div className="flex flex-col items-center justify-center text-center">
-          <div className="relative mb-6">
-            <div className="w-16 h-16 md:w-24 md:h-24 rounded-full bg-gradient-to-tr from-white to-gray-100 dark:from-slate-800 dark:to-slate-900 p-1 shadow-2xl shadow-indigo-500/20 border border-gray-200 dark:border-slate-700">
-              <div className="w-full h-full rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center overflow-hidden relative">
-                {isLoggedIn ? (
-                  <User size={32} className="text-indigo-500/50 md:w-10 md:h-10" />
-                ) : (
-                  <GraduationCap size={32} className="text-gray-400 md:w-10 md:h-10" />
-                )}
-              </div>
-              {isLoggedIn && (
-                <div className="absolute bottom-2 right-2 w-3 h-3 md:w-4 md:h-4 bg-emerald-500 border-2 border-white dark:border-slate-950 rounded-full animate-pulse"></div>
-              )}
-            </div>
-          </div>
-
-          <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white mb-1">
-            {isLoggedIn ? (
-              <div className="flex flex-col gap-1">
-                <span>Welcome back{userName ? `, ${userName}` : ''}</span>
-              </div>
-            ) : (
-              'Welcome to Portal'
-            )}
-          </h1>
-        </div>
+      <main className={PAGE_CONTAINER}>
+        <PageHeader
+          icon={isLoggedIn ? User : GraduationCap}
+          title={isLoggedIn ? `Welcome Back${userName ? `, ${userName}` : ''}` : 'Welcome to Portal'}
+          breadcrumbs={[{ label: 'Portal' }]}
+        />
 
         {/* 2. AI NOTICE BAR */}
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-xl shadow-indigo-500/20 p-1">

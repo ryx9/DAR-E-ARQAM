@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from '../components/PageHeader';
 import Loader from '../components/Loader';
 import {
   Dialog,
@@ -49,10 +49,8 @@ const pktNowTime = () =>
     hour12: false,
   }).format(new Date());
 
-const field =
-  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-900 dark:focus:ring-blue-950';
-const panel =
-  'rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950';
+const field = SURFACE_FIELD;
+const panel = `${SURFACE_PANEL} p-4 sm:p-5`;
 
 function emptyForm(today) {
   return {
@@ -345,10 +343,10 @@ export default function LeavesPage() {
       <main className={PAGE_CONTAINER}>
         <PageHeader
           icon={UserRoundCheck}
-          title="Leave desk"
+          title="Leave Desk"
           breadcrumbs={[
             { label: 'Dashboard', href: '/dashboard' },
-            { label: 'Leave desk' },
+            { label: 'Leave Desk' },
           ]}
           actions={
             <label className="grid gap-1 text-xs font-semibold text-muted-foreground">

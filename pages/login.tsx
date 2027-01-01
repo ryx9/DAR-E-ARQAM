@@ -6,6 +6,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import Navbar from '../components/Navbar';
+import { PAGE_SHELL, SURFACE_PANEL } from '../components/PageHeader';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Loader2, Mail, Lock, Eye, EyeOff, ArrowRight, User, Phone, Clock } from 'lucide-react';
 
@@ -185,15 +186,15 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-200 dark:from-[#0b1220] dark:to-[#05070c] text-gray-900 dark:text-slate-100 transition-colors">
+    <div className={PAGE_SHELL}>
       <Navbar />
 
-      <div className="flex items-center justify-center min-h-[calc(100vh-4rem)] p-4">
+      <div className="flex items-center justify-center min-h-[calc(100vh-5.5rem)] p-4">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.4 }}
-          className="w-full max-w-md p-6 md:p-8 rounded-2xl border border-gray-200 dark:border-white/10 bg-white/80 dark:bg-white/5 backdrop-blur-xl shadow-xl"
+          className={`${SURFACE_PANEL} w-full max-w-md p-6 md:p-8`}
         >
           <div className="text-center mb-8">
             <h1 className="text-2xl font-bold tracking-tight mb-2">Welcome Back</h1>

@@ -237,7 +237,7 @@ export default function Messages() {
   return (
     <MessagingLayout
       mode="queue"
-      title="Message queue"
+      title="Message Queue"
       description="Review delivery status and manage recipient messages."
     >
       <Notice error>{setupError || loadError || actionError}</Notice>

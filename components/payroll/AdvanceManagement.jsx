@@ -397,11 +397,11 @@ export default function AdvanceManagement({ embedded = false }) {
     <PayrollPage>
       <PayrollHeading
         icon={Banknote}
-        title="Advance and loan requests"
+        title="Advances & Loans"
         breadcrumbs={[
           { label: 'Admin', href: '/admin' },
           { label: 'Payroll', href: '/admin/payroll' },
-          { label: 'Advance and loan requests' },
+          { label: 'Advances & Loans' },
         ]}
       />
       {content}

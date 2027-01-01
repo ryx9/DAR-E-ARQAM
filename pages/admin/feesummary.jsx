@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react"
 import { supabase } from "../../utils/supabaseClient"
 import Navbar from "../../components/Navbar"
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../components/PageHeader"
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_PANEL } from "../../components/PageHeader"
 import Loader from "../../components/Loader"
 import { Button } from "../../components/ui/button"
 import {
@@ -271,24 +271,24 @@ export default function FeeAnalyticsPage() {
                   </div>
 
                   {/* Slab table */}
-                  <div className="rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.04] overflow-hidden">
-                    <div className="px-5 py-4 border-b border-gray-100 dark:border-white/5">
-                      <p className="text-sm font-bold text-gray-800 dark:text-slate-100">Detailed slab breakdown</p>
-                      <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">Click any row to see which students are in that slab</p>
+                  <div className={`${SURFACE_PANEL} overflow-hidden`}>
+                    <div className="px-5 py-4 border-b border-border/80">
+                      <p className="text-sm font-bold text-foreground">Detailed slab breakdown</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">Click any row to see which students are in that slab</p>
                     </div>
                     <div className="overflow-x-auto">
-                      <table className="w-full text-sm text-left">
-                        <thead className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-slate-500 bg-gray-50 dark:bg-white/[0.02] border-b border-gray-100 dark:border-white/5">
+                      <table className="data-table">
+                        <thead>
                           <tr>
-                            <th className="py-3 pl-5 w-8" />
-                            <th className="py-3 px-3">Fee / month</th>
-                            <th className="py-3 px-3">Students</th>
-                            <th className="py-3 px-3">% of total</th>
-                            <th className="py-3 px-3">Monthly revenue</th>
-                            <th className="py-3 pr-5">Distribution</th>
+                            <th className="w-8" />
+                            <th>Fee / month</th>
+                            <th>Students</th>
+                            <th>% of total</th>
+                            <th>Monthly revenue</th>
+                            <th>Distribution</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100 dark:divide-white/5">
+                        <tbody>
                           {feeSlabs.map((slab, i) => {
                             const pct  = ((slab.count / students.length) * 100)
                             const barW = Math.round((slab.count / Math.max(...feeSlabs.map(g => g.count))) * 100)

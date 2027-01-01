@@ -14,7 +14,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import Navbar from '../../components/Navbar';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from '../../components/PageHeader';
 import Loader from '../../components/Loader';
 import { Button } from '../../components/ui/button';
 import {
@@ -41,13 +41,11 @@ import {
   summarizeEmployeeLeaves,
 } from '../../utils/employeeLeaves.mjs';
 
-const panel =
-  'rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/80';
-const field =
-  'h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm shadow-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-indigo-950';
+const panel = SURFACE_PANEL;
+const field = `${SURFACE_FIELD} h-9`;
 const thCls =
-  'px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap';
-const tdCls = 'px-3 py-2.5 text-sm text-slate-700 dark:text-slate-200 whitespace-nowrap';
+  'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground whitespace-nowrap';
+const tdCls = 'px-4 py-3 text-sm text-foreground whitespace-nowrap';
 
 function csvCell(v) {
   return `"${String(v ?? '').replaceAll('"', '""')}"`;
@@ -400,7 +398,7 @@ export default function AdminEmployeeLeavesPage() {
           title="Employee Leave Management"
           breadcrumbs={[
             { label: 'Admin', href: '/admin' },
-            { label: 'Employee leaves' },
+            { label: 'Employee Leaves' },
           ]}
           actions={
             <>
@@ -591,7 +589,7 @@ export default function AdminEmployeeLeavesPage() {
         ) : viewMode === 'requests' ? (
           <section className={`${panel} overflow-hidden`}>
             <div className="overflow-x-auto">
-              <table className="w-full text-left">
+              <table className="data-table">
                 <thead className="bg-slate-50 dark:bg-slate-800/70">
                   <tr>
                     <th className={thCls}>Employee</th>
@@ -701,7 +699,7 @@ export default function AdminEmployeeLeavesPage() {
         ) : (
           <section className={`${panel} overflow-hidden`}>
             <div className="overflow-x-auto">
-              <table className="w-full text-left">
+              <table className="data-table">
                 <thead className="bg-slate-50 dark:bg-slate-800/70">
                   <tr>
                     <th className={thCls}>Employee</th>

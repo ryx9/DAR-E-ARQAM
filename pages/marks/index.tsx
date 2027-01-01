@@ -6,7 +6,7 @@ import { queueSubjectTeacherAlerts } from '../../utils/staffNotifications';
 import { canAccessClass, getClassAccess } from '../../utils/classAccess';
 import { Button } from '../../components/ui/button';
 import Navbar from '../../components/Navbar';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_PANEL } from '../../components/PageHeader';
 import AssessmentNav from '../../components/AssessmentNav';
 import {
   Select,
@@ -425,7 +425,7 @@ export default function MarksDashboard() {
         )}
 
         {/* Filters Card */}
-        <div className="rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 backdrop-blur-xl shadow-sm dark:shadow-xl p-5">
+        <div className={`${SURFACE_PANEL} p-5`}>
           <div className="flex flex-col md:flex-row gap-4 items-end md:items-center">
             <div className="w-full md:w-auto flex-1 space-y-1.5">
               <label className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
@@ -608,17 +608,17 @@ export default function MarksDashboard() {
               </div>
             ) : (
               <div className="overflow-x-auto flex flex-col justify-between h-full">
-                <table className="w-full text-sm text-left">
-                  <thead className="bg-gray-50 dark:bg-white/5 text-gray-500 uppercase text-xs font-semibold border-b">
+                <table className="data-table">
+                  <thead>
                     <tr>
-                      <th className="px-6 py-4">Test Details</th>
-                      <th className="px-6 py-4 hidden md:table-cell">Type</th>
-                      <th className="px-6 py-4">Date</th>
-                      <th className="px-6 py-4 text-center">Status</th>
-                      <th className="px-6 py-4 text-right">Action</th>
+                      <th>Test Details</th>
+                      <th className="hidden md:table-cell">Type</th>
+                      <th>Date</th>
+                      <th className="text-center">Status</th>
+                      <th className="text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-white/5">
+                  <tbody>
                     {tests.map(t => {
                       const isEditing = editingId === t.id;
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import Navbar from '../components/Navbar';
+import Breadcrumbs from '../components/Breadcrumbs';
 import SubjectManager from '../components/SubjectManager';
 import TimetableReportSelection from '../components/TimetableReportSelection';
 import { buildReports, reportOptions } from '../utils/timetableReports.mjs';
@@ -374,13 +375,13 @@ export default function Timetable() {
         >
           <header className={styles.header}>
             <div>
-              <p className={styles.breadcrumb}>Academics / Timetable</p>
+              <Breadcrumbs items={[{ label: 'Academics', href: '/dashboard' }, { label: 'Timetable' }]} />
               <h1>
                 {isTeacher
-                  ? 'My timetable'
+                  ? 'My Timetable'
                   : workspace === 'subjects'
-                    ? 'Subject assignments'
-                    : 'Weekly timetable'}
+                    ? 'Subject Assignments'
+                    : 'Weekly Timetable'}
               </h1>
               <p className={styles.status}>
                 {editing

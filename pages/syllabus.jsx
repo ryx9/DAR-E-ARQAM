@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { supabase } from "../utils/supabaseClient";
 import { canAccessClass, getClassAccess } from "../utils/classAccess";
 import Navbar from "../components/Navbar";
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../components/PageHeader";
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from "../components/PageHeader";
 import {
   Table,
   TableHeader,
@@ -196,9 +196,9 @@ export default function SyllabusTracker() {
   const group3Ids = useMemo(() => filteredClasses.filter((c) => getGroupName(c.name) === "group3").map(c => c.id), [filteredClasses]);
 
   // UI Constants
-  const glassCardClass = "rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 backdrop-blur-xl shadow-sm dark:shadow-xl";
-  const labelClass = "text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 block";
-  const inputClass = "w-full bg-gray-50 dark:bg-white/10 border-gray-200 dark:border-white/10 text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500/20 rounded-md";
+  const glassCardClass = SURFACE_PANEL;
+  const labelClass = "text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block";
+  const inputClass = SURFACE_FIELD;
 
   function renderTable(classIds, title, subtitle) {
     const latestMap = getLatestRecords(classIds);

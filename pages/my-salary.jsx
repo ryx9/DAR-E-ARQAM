@@ -94,8 +94,8 @@ export default function MySalary() {
     <PayrollPage>
       <PayrollHeading
         icon={Banknote}
-        title="My salary"
-        breadcrumbs={[{ label: 'My salary' }]}
+        title="My Salary"
+        breadcrumbs={[{ label: 'My Salary' }]}
       />
       {error && <p role="alert">{error}</p>}
       <div className="flex flex-wrap gap-2">

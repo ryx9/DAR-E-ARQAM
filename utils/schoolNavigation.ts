@@ -125,7 +125,7 @@ const superadminTools: SchoolLink[] = [
 ];
 
 export function schoolNavigation(access: SchoolAccess | null): Section[] {
-  if (!access?.role || access.is_active === false) return [];
+  if (!access?.role || access.is_active !== true) return [];
   if (access.role === 'user')
     return [academics, staff].map(section => ({
       ...section,

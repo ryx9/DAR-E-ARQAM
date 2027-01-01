@@ -1,9 +1,19 @@
+import Head from 'next/head';
 import Navbar from '../Navbar';
 import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../PageHeader';
 import styles from './PayrollAppearance.module.css';
 
 export function PayrollHeading({ icon, title, actions, breadcrumbs }) {
-  return <PageHeader icon={icon} title={title} actions={actions} breadcrumbs={breadcrumbs} />;
+  return (
+    <>
+      {typeof title === 'string' && (
+        <Head>
+          <title>{title} | DAR-E-ARQAM</title>
+        </Head>
+      )}
+      <PageHeader icon={icon} title={title} actions={actions} breadcrumbs={breadcrumbs} />
+    </>
+  );
 }
 
 export default function PayrollPage({ children, printable = false }) {

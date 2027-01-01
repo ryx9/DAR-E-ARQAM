@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { supabase } from "../../utils/supabaseClient"
 import Navbar from "../../components/Navbar"
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../components/PageHeader"
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_PANEL } from "../../components/PageHeader"
 import Loader from "../../components/Loader"
 import { Button } from "../../components/ui/button"
 import { Input } from "../../components/ui/input"
@@ -667,28 +667,28 @@ export default function ProfilesPage() {
           </AnimatePresence>
 
           {/* --- TABLE CONTAINER --- */}
-          <div className="rounded-xl overflow-hidden border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 backdrop-blur-xl shadow-sm dark:shadow-xl">
+          <div className={`${SURFACE_PANEL} overflow-hidden`}>
             {loading ? (
               <div className="p-12 flex justify-center"><Loader /></div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left min-w-[900px]">
-                  <thead className="text-xs uppercase font-semibold bg-gray-50 text-gray-500 border-b border-gray-200 dark:bg-slate-800/50 dark:text-slate-400 dark:border-slate-800">
+                <table className="data-table min-w-[900px]">
+                  <thead>
                     <tr>
-                      <th className="py-4 pl-6 w-10">
-                        <input type="checkbox" className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer dark:border-slate-600 dark:bg-slate-700 dark:checked:bg-blue-600"
+                      <th className="pl-6 w-10">
+                        <input type="checkbox" className="rounded border-border accent-blue-600 cursor-pointer"
                           onChange={e => setSelectedProfiles(e.target.checked ? profiles.map(p => p.id) : [])}
                           checked={profiles.length > 0 && selectedProfiles.length === profiles.length}
                         />
                       </th>
-                      <th className="py-4 px-3">Name</th>
-                      <th className="py-4 px-3">Contact</th>
-                      <th className="py-4 px-3">Role</th>
-                      <th className="py-4 px-3">Status</th>
-                      <th className="py-4 pr-6 text-right">Actions</th>
+                      <th>Name</th>
+                      <th>Contact</th>
+                      <th>Role</th>
+                      <th>Status</th>
+                      <th className="pr-6 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-slate-800/50">
+                  <tbody>
                     {profiles.length === 0 ? (
                       <tr>
                         <td colSpan={6} className="py-12 text-center text-gray-500 dark:text-slate-500 italic">

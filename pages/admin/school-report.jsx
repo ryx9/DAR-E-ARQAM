@@ -33,7 +33,7 @@ import {
 } from 'chart.js';
 import { Bar, Doughnut } from 'react-chartjs-2';
 import Navbar from '../../components/Navbar';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from '../../components/PageHeader';
 import Loader from '../../components/Loader';
 import { Button } from '../../components/ui/button';
 import {
@@ -95,13 +95,11 @@ const GRADE_BADGE_CLASSES = {
   'N/A': 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
 };
 
-const cardCls =
-  'rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/70';
-const inputCls =
-  'h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-indigo-950';
+const cardCls = SURFACE_PANEL;
+const inputCls = `${SURFACE_FIELD} h-9 w-auto`;
 const thCls =
-  'px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap';
-const tdCls = 'px-3 py-2.5 text-sm text-slate-700 dark:text-slate-200 whitespace-nowrap';
+  'px-3.5 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground whitespace-nowrap';
+const tdCls = 'px-3.5 py-2.5 text-sm text-foreground whitespace-nowrap tabular-nums';
 
 function pctPillClass(pct, high = 90, mid = 75) {
   if (pct === null || pct === undefined || !Number.isFinite(Number(pct))) {
@@ -855,7 +853,7 @@ export default function SuperAdminSchoolReportPage() {
                     )}
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left">
+                    <table className="data-table">
                       <thead className="bg-slate-50 dark:bg-slate-800/70">
                         <tr>
                           <th className={thCls}>Class</th>
@@ -1103,7 +1101,7 @@ export default function SuperAdminSchoolReportPage() {
                       <h2 className="text-sm font-bold">Collection by Fee Type (Net)</h2>
                     </div>
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left">
+                      <table className="data-table">
                         <thead className="bg-slate-50 dark:bg-slate-800/70">
                           <tr>
                             <th className={thCls}>Fee Type</th>
@@ -1148,7 +1146,7 @@ export default function SuperAdminSchoolReportPage() {
                     </p>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left">
+                    <table className="data-table">
                       <thead className="bg-slate-50 dark:bg-slate-800/70">
                         <tr>
                           <th className={thCls}>Cashier</th>
@@ -1250,7 +1248,7 @@ export default function SuperAdminSchoolReportPage() {
                     </p>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left">
+                    <table className="data-table">
                       <thead className="bg-slate-50 dark:bg-slate-800/70">
                         <tr>
                           <th className={thCls}>Class</th>
@@ -1332,7 +1330,7 @@ export default function SuperAdminSchoolReportPage() {
                     </div>
                   </div>
                   <div className="max-h-[520px] overflow-auto">
-                    <table className="w-full text-left">
+                    <table className="data-table">
                       <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800">
                         <tr>
                           <SortHeader
@@ -1459,7 +1457,7 @@ export default function SuperAdminSchoolReportPage() {
                     </p>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left">
+                    <table className="data-table">
                       <thead className="bg-slate-50 dark:bg-slate-800/70">
                         <tr>
                           <th className={thCls}>Class</th>
@@ -1544,7 +1542,7 @@ export default function SuperAdminSchoolReportPage() {
                     </div>
                   </div>
                   <div className="max-h-[540px] overflow-auto">
-                    <table className="w-full text-left">
+                    <table className="data-table">
                       <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800">
                         <tr>
                           <SortHeader
@@ -1739,7 +1737,7 @@ export default function SuperAdminSchoolReportPage() {
                     </h2>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left">
+                    <table className="data-table">
                       <thead className="bg-slate-50 dark:bg-slate-800/70">
                         <tr>
                           <th className={thCls}>Class</th>
@@ -1835,7 +1833,7 @@ export default function SuperAdminSchoolReportPage() {
                       </p>
                     </div>
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left">
+                      <table className="data-table">
                         <thead className="bg-slate-50 dark:bg-slate-800/70">
                           <tr>
                             <th className={thCls}>Subject</th>
@@ -1896,7 +1894,7 @@ export default function SuperAdminSchoolReportPage() {
                       </p>
                     </div>
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left">
+                      <table className="data-table">
                         <thead className="bg-slate-50 dark:bg-slate-800/70">
                           <tr>
                             <th className={thCls}>Type</th>
@@ -2067,7 +2065,7 @@ export default function SuperAdminSchoolReportPage() {
                     </div>
                   </div>
                   <div className="max-h-[520px] overflow-auto">
-                    <table className="w-full text-left">
+                    <table className="data-table">
                       <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800">
                         <tr>
                           <th className={thCls}>Date</th>
@@ -2228,7 +2226,7 @@ export default function SuperAdminSchoolReportPage() {
                       <h2 className="text-sm font-bold">Subject-Wise Checking Findings</h2>
                     </div>
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left">
+                      <table className="data-table">
                         <thead className="bg-slate-50 dark:bg-slate-800/70">
                           <tr>
                             <th className={thCls}>Subject</th>
@@ -2291,7 +2289,7 @@ export default function SuperAdminSchoolReportPage() {
                     <h2 className="text-sm font-bold">Class-Wise Checking &amp; Rechecking</h2>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left">
+                    <table className="data-table">
                       <thead className="bg-slate-50 dark:bg-slate-800/70">
                         <tr>
                           <th className={thCls}>Class</th>
@@ -2382,7 +2380,7 @@ export default function SuperAdminSchoolReportPage() {
                     </p>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left">
+                    <table className="data-table">
                       <thead className="bg-slate-50 dark:bg-slate-800/70">
                         <tr>
                           <th className={thCls}>Staff Member</th>
@@ -2493,7 +2491,7 @@ export default function SuperAdminSchoolReportPage() {
                     </div>
                   </div>
                   <div className="max-h-[520px] overflow-auto">
-                    <table className="w-full text-left">
+                    <table className="data-table">
                       <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800">
                         <tr>
                           <th className={thCls}>Class</th>
@@ -2626,7 +2624,7 @@ export default function SuperAdminSchoolReportPage() {
                       <h2 className="text-sm font-bold">Daily Diary Compliance by Class</h2>
                     </div>
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left">
+                      <table className="data-table">
                         <thead className="bg-slate-50 dark:bg-slate-800/70">
                           <tr>
                             <th className={thCls}>Class</th>
@@ -2664,7 +2662,7 @@ export default function SuperAdminSchoolReportPage() {
                       </h2>
                     </div>
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left">
+                      <table className="data-table">
                         <thead className="bg-slate-50 dark:bg-slate-800/70">
                           <tr>
                             <th className={thCls}>Date</th>
@@ -2712,7 +2710,7 @@ export default function SuperAdminSchoolReportPage() {
                     </p>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left">
+                    <table className="data-table">
                       <thead className="bg-slate-50 dark:bg-slate-800/70">
                         <tr>
                           <th className={thCls}>Class</th>
@@ -2777,7 +2775,7 @@ export default function SuperAdminSchoolReportPage() {
                       </h2>
                     </div>
                     <div className="max-h-80 overflow-auto">
-                      <table className="w-full text-left">
+                      <table className="data-table">
                         <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800">
                           <tr>
                             <th className={thCls}>Class</th>
@@ -2821,7 +2819,7 @@ export default function SuperAdminSchoolReportPage() {
                       </h2>
                     </div>
                     <div className="max-h-80 overflow-auto">
-                      <table className="w-full text-left">
+                      <table className="data-table">
                         <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800">
                           <tr>
                             <th className={thCls}>Event</th>
@@ -2899,7 +2897,7 @@ export default function SuperAdminSchoolReportPage() {
                   </div>
                 </div>
                 <div className="max-h-[640px] overflow-auto">
-                  <table className="w-full text-left">
+                  <table className="data-table">
                     <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800">
                       <tr>
                         <SortHeader
@@ -3175,7 +3173,7 @@ export default function SuperAdminSchoolReportPage() {
                   Test Marks in Selected Period ({selectedStudent.marks.length})
                 </div>
                 {selectedStudent.marks.length > 0 ? (
-                  <table className="w-full text-left text-sm">
+                  <table className="data-table">
                     <thead className="border-b border-slate-100 bg-slate-50/50 text-[11px] uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/40">
                       <tr>
                         <th className="px-3 py-2">Date</th>
@@ -3222,7 +3220,7 @@ export default function SuperAdminSchoolReportPage() {
                   {selectedStudent.checking?.entries?.length || 0})
                 </div>
                 {selectedStudent.checking?.entries?.length > 0 ? (
-                  <table className="w-full text-left text-sm">
+                  <table className="data-table">
                     <thead className="border-b border-slate-100 bg-slate-50/50 text-[11px] uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/40">
                       <tr>
                         <th className="px-3 py-2">Date</th>

@@ -4,7 +4,7 @@ import { useState, useEffect, Suspense } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { supabase } from "../../../utils/supabaseClient"
 import Navbar from "../../../components/Navbar"
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from "../../../components/PageHeader"
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from "../../../components/PageHeader"
 import Loader from "../../../components/Loader"
 import { Button } from "../../../components/ui/button"
 import { Label } from "../../../components/ui/label"
@@ -490,12 +490,12 @@ function PrintInvoicesContent() {
             ]}
           />
 
-          <div className="bg-white/40 dark:bg-black/40 backdrop-blur-xl p-6 rounded-xl border border-white/20 shadow-sm">
+          <div className={`${SURFACE_PANEL} p-5 sm:p-6`}>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
               <div>
                 <Label>Class</Label>
                 <select 
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  className={SURFACE_FIELD}
                   value={selectedClassId}
                   onChange={(e) => { setSelectedClassId(e.target.value); setInvoices([]); setSearched(false) }}
                 >
@@ -538,7 +538,7 @@ function PrintInvoicesContent() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {invoices.map(inv => (
-                  <div key={inv.id} className="bg-white dark:bg-gray-800 p-4 rounded-lg border shadow-sm">
+                  <div key={inv.id} className={`${SURFACE_PANEL} p-4`}>
                     <div className="flex justify-between items-start mb-2">
                       <div>
                         <h4 className="font-bold text-sm">{inv.students?.name}</h4>

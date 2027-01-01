@@ -180,17 +180,17 @@ export default function RecheckingPlanner({
                         Editable grid
                       </span>
                     </div>
-                    <table className="w-full min-w-[900px] text-sm">
-                      <thead className="border-b bg-slate-50/80 text-left text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900/40">
+                    <table className="data-table min-w-[900px]">
+                      <thead>
                         <tr>
-                          <th className="sticky left-0 bg-inherit p-3">Subject</th>
+                          <th className="sticky left-0 bg-muted/90">Subject</th>
                           <th>Date</th>
                           <th>Checker</th>
                           <th>Rechecker</th>
                           <th>Check due</th>
                           <th>Recheck due</th>
                           <th>Status</th>
-                          <th className="pr-3"></th>
+                          <th></th>
                         </tr>
                       </thead>
                       <tbody>
@@ -380,16 +380,16 @@ export default function RecheckingPlanner({
                   </span>
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[1180px] text-sm">
-                    <thead className="border-b bg-slate-50/80 text-left text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900/40">
+                  <table className="data-table min-w-[1180px]">
+                    <thead>
                       <tr>
-                        <th className="sticky left-0 z-10 bg-inherit p-3">Subject & history</th>
+                        <th className="sticky left-0 z-10 bg-muted/90">Subject & history</th>
                         <th>Sample</th>
                         <th>Checker</th>
                         <th>Rechecker</th>
                         <th>Recheck due</th>
                         <th>Status</th>
-                        <th className="pr-3"></th>
+                        <th></th>
                       </tr>
                     </thead>
                     <tbody>

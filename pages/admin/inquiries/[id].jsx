@@ -156,7 +156,7 @@ export default function InquiryWorkspace() {
       <main className={`${PAGE_CONTAINER} flex flex-col`}>
         <PageHeader
           icon={Users}
-          title={draft.fathername || 'Applicant family'}
+          title={draft.fathername || 'Applicant Family'}
           breadcrumbs={[
             { label: 'Admin', href: '/admin' },
             { label: 'Inquiries', href: '/admin/inquiries' },

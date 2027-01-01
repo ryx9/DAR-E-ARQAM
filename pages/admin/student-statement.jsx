@@ -389,14 +389,14 @@ export default function StudentStatementPage() {
                 {loadingStudents ? (
                   <Loader small />
                 ) : (
-                  <div className="max-h-64 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800">
-                    <table className="w-full text-left text-sm">
-                      <thead className="sticky top-0 bg-slate-100 text-xs uppercase text-slate-500 dark:bg-slate-800">
+                  <div className="max-h-64 overflow-y-auto rounded-xl border border-border/80">
+                    <table className="data-table">
+                      <thead className="sticky top-0 z-10">
                         <tr>
-                          <th className="w-12 p-3"></th>
-                          <th className="p-3">Student</th>
-                          <th className="p-3">Father / Guardian</th>
-                          <th className="p-3">Student ID</th>
+                          <th className="w-12"></th>
+                          <th>Student</th>
+                          <th>Father / Guardian</th>
+                          <th>Student ID</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -501,18 +501,18 @@ export default function StudentStatementPage() {
                           </span>
                         </div>
                         <div className="overflow-x-auto">
-                          <table className="min-w-[1000px] w-full text-left text-xs">
-                            <thead className="text-slate-500">
+                          <table className="data-table data-table-compact min-w-[1000px]">
+                            <thead>
                               <tr>
-                                <th className="p-3">Invoice</th>
-                                <th className="p-3">Issued / Due</th>
-                                <th className="p-3">Fee item</th>
-                                <th className="p-3 text-right">Amount</th>
-                                <th className="p-3">Payment date</th>
-                                <th className="p-3">Method</th>
-                                <th className="p-3">Note</th>
-                                <th className="p-3 text-right">Paid</th>
-                                <th className="p-3 text-right">Balance</th>
+                                <th>Invoice</th>
+                                <th>Issued / Due</th>
+                                <th>Fee item</th>
+                                <th className="text-right">Amount</th>
+                                <th>Payment date</th>
+                                <th>Method</th>
+                                <th>Note</th>
+                                <th className="text-right">Paid</th>
+                                <th className="text-right">Balance</th>
                               </tr>
                             </thead>
                             <tbody>

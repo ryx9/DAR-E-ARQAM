@@ -340,7 +340,7 @@ export default function ComposeNotice() {
   return (
     <MessagingLayout
       mode="compose"
-      title="Compose notice"
+      title="Compose Notice"
       description="Choose recipients, preview their personalised notice and set the delivery time."
     >
       <Notice error>{error}</Notice>

@@ -28,10 +28,10 @@ import {
   Sparkles,
 } from 'lucide-react';
 
-const panel =
-  'rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm dark:shadow-none sm:p-5';
-const field =
-  'w-full rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground [color-scheme:light] dark:[color-scheme:dark]';
+import { SURFACE_FIELD, SURFACE_PANEL } from './PageHeader';
+
+const panel = `${SURFACE_PANEL} p-4 sm:p-5`;
+const field = `${SURFACE_FIELD} [color-scheme:light] dark:[color-scheme:dark]`;
 const labelCls = 'grid gap-1 text-xs font-semibold text-muted-foreground';
 
 const dateInKarachi = (date = new Date()) =>

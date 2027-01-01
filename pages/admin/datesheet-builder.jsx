@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Navbar from '../../components/Navbar';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from '../../components/PageHeader';
 import AssessmentNav from '../../components/AssessmentNav';
 import { supabase } from '../../utils/supabaseClient';
 import { parentMessage, messageDate, rupees } from '../../utils/parentMessages';
@@ -90,12 +90,10 @@ export default function DatesheetBuilder() {
     [loading, setLoading] = useState(true),
     [busy, setBusy] = useState(''),
     [notice, setNotice] = useState('');
-  const card =
-    'rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 backdrop-blur-xl shadow-sm dark:shadow-xl';
-  const input =
-    'w-full bg-gray-50 dark:bg-white/10 border-gray-200 dark:border-white/10 text-gray-900 dark:text-slate-100 rounded-md';
+  const card = SURFACE_PANEL;
+  const input = SURFACE_FIELD;
   const label =
-    'text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 block';
+    'text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block';
   useEffect(() => {
     (async () => {
       const access = await getClassAccess();
@@ -703,10 +701,10 @@ export default function DatesheetBuilder() {
       <main className={PAGE_CONTAINER}>
         <PageHeader
           icon={CalendarDays}
-          title="Datesheet builder"
+          title="Datesheet Builder"
           breadcrumbs={[
             { label: 'Admin', href: '/admin' },
-            { label: 'Datesheet builder' },
+            { label: 'Datesheet Builder' },
           ]}
           actions={
             <>

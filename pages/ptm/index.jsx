@@ -100,7 +100,7 @@ export default function PTMList() {
   const createHref = { pathname: '/ptm/new', query: classId == null ? {} : { class: classId } };
   return (
     <PTMLayout
-      title="Parent-teacher meetings"
+      title="Parent-Teacher Meetings"
       description="Find class meetings, track attendance and review parent messages."
       action={
         allowed &&

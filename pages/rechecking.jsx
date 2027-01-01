@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import Navbar from '../components/Navbar';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from '../components/PageHeader';
 import Loader from '../components/Loader';
 import { supabase } from '../utils/supabaseClient';
 import { getClassAccess } from '../utils/classAccess';
@@ -32,10 +32,8 @@ import {
   exportRecheckingFormsPdf,
 } from '../utils/recheckingFormPdf';
 
-const field =
-  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-900 dark:focus:ring-indigo-950';
-const card =
-  'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950 sm:p-5';
+const field = SURFACE_FIELD;
+const card = `${SURFACE_PANEL} p-4 sm:p-5`;
 
 export default function RecheckingPage() {
   const { toast } = useToast();
@@ -708,7 +706,7 @@ export default function RecheckingPage() {
       <main className={PAGE_CONTAINER}>
         <PageHeader
           icon={ClipboardCheck}
-          title="Rechecking control centre"
+          title="Rechecking Control Centre"
           breadcrumbs={[
             { label: 'Dashboard', href: '/dashboard' },
             { label: 'Rechecking' },
@@ -1049,11 +1047,11 @@ export default function RecheckingPage() {
                   Print report
                 </button>
               </div>
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full text-sm">
+              <div className="mt-3 overflow-x-auto rounded-xl border border-border/80">
+                <table className="data-table">
                   <thead>
-                    <tr className="border-b text-left text-muted-foreground">
-                      <th className="p-2">Checker</th>
+                    <tr>
+                      <th>Checker</th>
                       <th>Reviews</th>
                       <th>Unchecked</th>
                       <th>No corr.</th>
@@ -1064,8 +1062,8 @@ export default function RecheckingPage() {
                   </thead>
                   <tbody>
                     {aggregates.map(r => (
-                      <tr key={r.id} className="border-b">
-                        <td className="p-2 font-medium">{r.name}</td>
+                      <tr key={r.id}>
+                        <td className="font-medium">{r.name}</td>
                         <td>{r.reviews}</td>
                         <td>{r.unchecked}</td>
                         <td>{r.noCorrection}</td>
@@ -1091,11 +1089,11 @@ export default function RecheckingPage() {
               <p className="text-sm text-muted-foreground">
                 Least-rechecked subjects first; blank means no completed routine recheck yet.
               </p>
-              <div className="mt-3 max-h-[26rem] overflow-auto">
-                <table className="w-full text-sm">
-                  <thead className="sticky top-0 bg-white text-left text-xs text-muted-foreground dark:bg-slate-950">
-                    <tr className="border-b">
-                      <th className="p-2">Class / subject</th>
+              <div className="mt-3 max-h-[26rem] overflow-auto rounded-xl border border-border/80">
+                <table className="data-table">
+                  <thead className="sticky top-0 z-10">
+                    <tr>
+                      <th>Class / subject</th>
                       <th>Rechecks</th>
                       <th>Through week</th>
                       <th>Last recheck</th>
@@ -1103,8 +1101,8 @@ export default function RecheckingPage() {
                   </thead>
                   <tbody>
                     {coverage.map(row => (
-                      <tr key={row.key} className="border-b">
-                        <td className="p-2 font-medium">
+                      <tr key={row.key}>
+                        <td className="font-medium">
                           {row.className} · {row.subject}
                         </td>
                         <td>{row.rechecks}</td>

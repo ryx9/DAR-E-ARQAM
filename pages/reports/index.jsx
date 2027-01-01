@@ -733,7 +733,7 @@ function OverviewTab({ data, onOpenStudent }) {
             }))}
           />
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-xs">
+            <table className="data-table data-table-compact">
               <thead>
                 <tr className="text-left text-[10px] uppercase tracking-wider text-muted-foreground">
                   {['Subject', 'Median', 'σ', 'Min', 'Max', 'Pass'].map(h => (
@@ -851,7 +851,7 @@ function OverviewTab({ data, onOpenStudent }) {
 
       <Panel title="Test-by-test breakdown" icon={FileText}>
         <div className="max-h-80 overflow-auto rounded-xl border border-border">
-          <table className="w-full text-sm">
+          <table className="data-table">
             <thead className="sticky top-0 bg-muted text-[10px] uppercase tracking-wider text-muted-foreground">
               <tr>
                 {['Test', 'Subject', 'Date', 'Mean', 'Pass', 'Entries'].map(h => (
@@ -1134,7 +1134,7 @@ function GradeSheetTab({ data, classes, onOpenStudent }) {
       {rows.length > 0 && (
         <div className={cx(CARD, 'hidden overflow-hidden md:block')}>
           <div className="max-h-[70vh] overflow-auto">
-            <table className="w-full border-collapse text-sm">
+            <table className="data-table">
               <thead className="sticky top-0 z-20 bg-muted text-[11px] uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="sticky left-0 z-30 bg-muted px-4 py-3 text-left">Student</th>
@@ -1787,7 +1787,7 @@ function StudentTab({ data, classId, selectedId, setSelectedId }) {
 
             <Panel title="All assessments" icon={FileText}>
               <div className="max-h-72 overflow-auto rounded-xl border border-border">
-                <table className="w-full text-sm">
+                <table className="data-table">
                   <thead className="sticky top-0 bg-muted text-[10px] uppercase tracking-wider text-muted-foreground">
                     <tr>
                       {['Date', 'Test', 'Subject', 'Marks', '%', 'Grade'].map(h => (

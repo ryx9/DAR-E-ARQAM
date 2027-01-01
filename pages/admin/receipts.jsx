@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '../../utils/supabaseClient';
 import { printReceipt } from '../../utils/printReceipt';
 import Navbar from '../../components/Navbar';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from '../../components/PageHeader';
 import Loader from '../../components/Loader';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -323,14 +323,9 @@ function FeeReceiptsContent() {
   };
 
   // --- Styling Constants ---
-  const pageBackground =
-    'min-h-screen bg-slate-50 dark:bg-[#0f172a] dark:bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] dark:from-slate-900 dark:via-[#0a0f1d] dark:to-black text-slate-900 dark:text-slate-100 font-sans selection:bg-blue-500/30 transition-colors duration-300';
-  const panelStyle =
-    'bg-white border border-slate-200 shadow-sm rounded-xl dark:bg-white/5 dark:backdrop-blur-md dark:border-white/10 dark:shadow-none transition-all duration-300';
-  const inputStyle =
-    'bg-white border-slate-300 text-slate-900 focus:border-blue-500 focus:ring-blue-500 placeholder:text-slate-400 dark:bg-white/5 dark:border-white/10 dark:text-slate-100 dark:focus:ring-white/20 dark:focus:border-white/20 transition-all duration-300';
-  const thStyle =
-    'px-6 py-4 text-left text-[11px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 dark:bg-white/5 dark:text-slate-300 sticky top-0 z-20 border-b border-slate-200 dark:border-white/10';
+  const panelStyle = SURFACE_PANEL;
+  const inputStyle = SURFACE_FIELD;
+  const thStyle = 'sticky top-0 z-20';
 
   return (
     <>
@@ -431,8 +426,8 @@ function FeeReceiptsContent() {
             </div>
 
             {/* TABLE */}
-            <div className="overflow-x-auto min-h-[500px] relative bg-white dark:bg-transparent">
-              <table className="w-full text-left border-collapse">
+            <div className="overflow-x-auto min-h-[500px] relative">
+              <table className="data-table">
                 <thead>
                   <tr>
                     <th className={`${thStyle} w-32`}>ID(s)</th>
@@ -441,10 +436,10 @@ function FeeReceiptsContent() {
                     <th className={`${thStyle} text-right`}>Total Paid</th>
                     <th className={`${thStyle} text-center`}>Method</th>
                     <th className={thStyle}>Cashier</th>
-                    <th className={`${thStyle} text-right pr-8`}>Actions</th>
+                    <th className={`${thStyle} text-right pr-6`}>Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                <tbody>
                   {loading ? (
                     <tr>
                       <td colSpan="7" className="h-64">

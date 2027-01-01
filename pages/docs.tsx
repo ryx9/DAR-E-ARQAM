@@ -1,16 +1,21 @@
 import React from 'react';
 import Navbar from '../components/Navbar';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../components/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import Image from 'next/image';
-import { CheckCircle, Users, Calendar, ChartBar } from 'lucide-react';
+import { CheckCircle, Users, Calendar, ChartBar, BookOpen } from 'lucide-react';
 import Footer from '../components/Footer';
 
 const DocsPage = () => {
     return (
-        <div className="min-h-screen bg-background text-foreground">
+        <div className={PAGE_SHELL}>
             <Navbar />
-            <div className="container mx-auto p-8">
-                <h1 className="text-5xl font-bold mb-8 text-primary text-center py-10">Attendance Management System Documentation</h1>
+            <div className={PAGE_CONTAINER}>
+                <PageHeader
+                    icon={BookOpen}
+                    title="Documentation"
+                    breadcrumbs={[{ label: 'Documentation' }]}
+                />
 
                 <section className="mb-12">
                     <h2 className="text-3xl font-semibold mb-4 text-primary">What Our Program Does</h2>

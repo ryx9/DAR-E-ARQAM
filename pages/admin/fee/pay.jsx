@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '../../../utils/supabaseClient';
 import { parentMessage, feeLines, rupees, messageDate } from '../../../utils/parentMessages';
 import Navbar from '../../../components/Navbar';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_PANEL } from '../../../components/PageHeader';
 import Loader from '../../../components/Loader';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
@@ -480,13 +480,9 @@ export default function PayInvoiceContent() {
 
   // --- Styles ---
   // Solidified dark mode backgrounds to prevent text blending issues
-  const pageBackground = `min-h-screen pb-20 transition-colors duration-300
-    bg-gray-50 dark:bg-slate-950
-    text-slate-900 dark:text-slate-100 font-sans selection:bg-blue-500/30`;
+  const pageBackground = `${PAGE_SHELL} pb-20 font-sans selection:bg-blue-500/30`;
 
-  const cardClass = `relative overflow-hidden rounded-xl transition-all duration-300
-    bg-white border border-gray-200 shadow-sm
-    dark:bg-slate-900 dark:border-slate-800 dark:shadow-none`;
+  const cardClass = `${SURFACE_PANEL} relative overflow-hidden`;
 
   if (loading)
     return (
@@ -638,11 +634,11 @@ export default function PayInvoiceContent() {
         <div className={PAGE_CONTAINER}>
           <PageHeader
             icon={CreditCard}
-            title={`Record payment${invoiceId ? ` #${invoiceId}` : ''}`}
+            title={`Record Payment${invoiceId ? ` #${invoiceId}` : ''}`}
             breadcrumbs={[
               { label: 'Admin', href: '/admin' },
               { label: 'Invoices', href: '/admin/invoices' },
-              { label: 'Record payment' },
+              { label: 'Record Payment' },
             ]}
             actions={
               <label
@@ -710,14 +706,14 @@ export default function PayInvoiceContent() {
                   )}
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[600px] text-left text-xs md:min-w-[720px] md:text-sm">
-                    <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800">
+                  <table className="data-table min-w-[600px] md:min-w-[720px]">
+                    <thead>
                       <tr>
-                        <th className="p-4">Fee item</th>
-                        <th className="p-4 text-right">Billed</th>
-                        <th className="p-4 text-right">Previously paid</th>
-                        <th className="p-4 text-right">Due</th>
-                        <th className="w-44 bg-indigo-50 p-4 text-right text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
+                        <th>Fee item</th>
+                        <th className="text-right">Billed</th>
+                        <th className="text-right">Previously paid</th>
+                        <th className="text-right">Due</th>
+                        <th className="w-44 bg-indigo-50 text-right text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
                           Receive now
                         </th>
                       </tr>

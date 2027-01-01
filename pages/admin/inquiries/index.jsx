@@ -309,7 +309,7 @@ export default function InquiryManager() {
         {/* Header */}
         <PageHeader
           icon={Briefcase}
-          title="Inquiry pipeline"
+          title="Inquiry Pipeline"
           breadcrumbs={[
             { label: 'Admin', href: '/admin' },
             { label: 'Inquiries' },
@@ -400,17 +400,17 @@ export default function InquiryManager() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left">
-              <thead className="border-b border-slate-200 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:border-white/10 dark:bg-white/[.03] dark:text-slate-400">
+            <table className="data-table min-w-[760px]">
+              <thead>
                 <tr>
-                  <th className="px-5 py-3">Applicant & family</th>
-                  <th className="px-5 py-3">Stage</th>
-                  <th className="px-5 py-3">Next detail</th>
-                  <th className="px-5 py-3 text-center">Follow-ups</th>
-                  <th className="px-5 py-3 text-right">Record</th>
+                  <th>Applicant & family</th>
+                  <th>Stage</th>
+                  <th>Next detail</th>
+                  <th className="text-center">Follow-ups</th>
+                  <th className="text-right">Record</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+              <tbody>
                 {loading ? (
                   <tr>
                     <td colSpan="5" className="py-16 text-center text-sm text-slate-500">
