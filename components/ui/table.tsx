@@ -7,7 +7,7 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
     <div className="relative w-full overflow-x-auto">
       <table
         ref={ref}
-        className={cn('w-full border-collapse caption-bottom text-left text-sm', className)}
+        className={cn('w-full border-collapse caption-bottom text-left text-sm tabular-nums', className)}
         {...props}
       />
     </div>
@@ -55,7 +55,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
     <tr
       ref={ref}
       className={cn(
-        'border-b border-border/70 transition-colors hover:bg-muted/40 data-[state=selected]:bg-muted/70',
+        'border-b border-border/65 transition-colors hover:bg-brand/[0.045] data-[state=selected]:bg-brand/10',
         className
       )}
       {...props}

@@ -5,8 +5,8 @@
   padding: 1.5rem;
   text-align: center;
   color: hsl(var(--foreground));
-  background: radial-gradient(ellipse at 50% 36%, hsl(var(--brand) / 0.13), transparent 55%),
-    hsl(var(--background));
+  background-color: var(--page-surface-color);
+  background-image: var(--page-surface-image);
 }
 .content {
   width: min(100%, 40rem);

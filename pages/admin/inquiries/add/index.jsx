@@ -190,14 +190,14 @@ export default function AddInquiryPage() {
                 <Users className="w-24 h-24" />
               </div>
 
-              <h2 className="text-xl font-bold flex items-center gap-2 mb-6 text-gray-800 dark:text-white">
+              <h2 className="text-xl font-bold flex items-center gap-2 mb-6 text-foreground">
                 <BadgeCheck className="w-6 h-6 text-blue-600 dark:text-white" />
                 Guardian / Family Details
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10">
                 <div className="space-y-1.5">
-                  <Label className="ml-1 text-gray-700 dark:text-gray-300">
+                  <Label className="ml-1 text-muted-foreground">
                     Father's Name <span className="text-red-500">*</span>
                   </Label>
                   <Input
@@ -209,7 +209,7 @@ export default function AddInquiryPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="ml-1 text-gray-700 dark:text-gray-300">
+                  <Label className="ml-1 text-muted-foreground">
                     WhatsApp Contact <span className="text-red-500">*</span>
                   </Label>
                   <Input
@@ -221,7 +221,7 @@ export default function AddInquiryPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="ml-1 text-gray-700 dark:text-gray-300">Address</Label>
+                  <Label className="ml-1 text-muted-foreground">Address</Label>
                   <Input
                     className={glassInputClass}
                     placeholder="Home address"
@@ -231,7 +231,7 @@ export default function AddInquiryPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="ml-1 text-gray-700 dark:text-gray-300">Date</Label>
+                  <Label className="ml-1 text-muted-foreground">Date</Label>
                   <Input
                     type="date"
                     className={glassInputClass}
@@ -241,7 +241,7 @@ export default function AddInquiryPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="ml-1 text-gray-700 dark:text-gray-300">Session</Label>
+                  <Label className="ml-1 text-muted-foreground">Session</Label>
                   <select
                     className={`flex h-10 w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 ${glassInputClass}`}
                     value={sharedForm.session}
@@ -253,7 +253,7 @@ export default function AddInquiryPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="ml-1 text-gray-700 dark:text-gray-300">Year</Label>
+                  <Label className="ml-1 text-muted-foreground">Year</Label>
                   <Input
                     type="number"
                     className={glassInputClass}
@@ -271,7 +271,7 @@ export default function AddInquiryPage() {
               </div>
 
               <div className="flex items-center justify-between mb-6 relative z-10">
-                <h2 className="text-xl font-bold flex items-center gap-2 text-gray-800 dark:text-white">
+                <h2 className="text-xl font-bold flex items-center gap-2 text-foreground">
                   <GraduationCap className="w-6 h-6 text-purple-600 dark:text-white" />
                   Students ({siblings.length})
                 </h2>
@@ -315,7 +315,7 @@ export default function AddInquiryPage() {
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div className="space-y-1.5 sm:col-span-1">
-                          <Label className="ml-1 text-gray-700 dark:text-gray-300">
+                          <Label className="ml-1 text-muted-foreground">
                             Student Full Name <span className="text-red-500">*</span>
                           </Label>
                           <Input
@@ -326,7 +326,7 @@ export default function AddInquiryPage() {
                           />
                         </div>
                         <div className="space-y-1.5">
-                          <Label className="ml-1 text-gray-700 dark:text-gray-300">Class</Label>
+                          <Label className="ml-1 text-muted-foreground">Class</Label>
                           <Input
                             className={glassInputClass}
                             placeholder="e.g. PG"
@@ -335,7 +335,7 @@ export default function AddInquiryPage() {
                           />
                         </div>
                         <div className="space-y-1.5">
-                          <Label className="ml-1 text-gray-700 dark:text-gray-300">Previous School</Label>
+                          <Label className="ml-1 text-muted-foreground">Previous School</Label>
                           <Input
                             className={glassInputClass}
                             placeholder="Previous School"
@@ -351,7 +351,7 @@ export default function AddInquiryPage() {
                             <div className="p-2 rounded-lg bg-orange-500/20 text-orange-600">
                               <FileText className="w-4 h-4" />
                             </div>
-                            <span className="text-sm font-bold text-gray-800 dark:text-white">Fee Breakdown</span>
+                            <span className="text-sm font-bold text-foreground">Fee Breakdown</span>
                           </div>
                           <span className="text-sm font-black text-blue-700 dark:text-blue-300">
                             PKR {totalFee.toLocaleString()}
@@ -366,7 +366,7 @@ export default function AddInquiryPage() {
                             { key: "stationery", label: "Stationery/Books" },
                           ].map(({ key, label }) => (
                             <div key={key} className="space-y-1">
-                              <Label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">{label}</Label>
+                              <Label className="text-xs font-bold text-muted-foreground uppercase">{label}</Label>
                               <Input
                                 type="number"
                                 placeholder="0"
@@ -409,10 +409,10 @@ export default function AddInquiryPage() {
                     <MessageSquare className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-bold text-gray-800 dark:text-white">
+                    <h2 className="text-lg font-bold text-foreground">
                       Parent Notification Message
                     </h2>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">
+                    <p className="text-xs text-muted-foreground font-medium">
                   Customize message from customize button  
                   </p>
                   </div>
@@ -454,8 +454,8 @@ export default function AddInquiryPage() {
               <div className="relative z-10 space-y-3 pt-4 border-t border-green-200/30 dark:border-white/10">
                 {/* Recipient row */}
                 <div className="flex items-center gap-3 text-sm">
-                  <span className="font-semibold text-gray-700 dark:text-gray-300">To:</span>
-                  <span className="font-mono bg-white/50 dark:bg-white/10 px-2 py-0.5 rounded-md border border-white/20 text-gray-800 dark:text-gray-200">
+                  <span className="font-semibold text-muted-foreground">To:</span>
+                  <span className="font-mono bg-white/50 dark:bg-white/10 px-2 py-0.5 rounded-md border border-white/20 text-foreground">
                     {sharedForm.mobilenumber || "—"}
                   </span>
                   <span className="text-muted-foreground">
@@ -480,7 +480,7 @@ export default function AddInquiryPage() {
                   <div
                     onClick={handleOpenMessageEditor}
                     title="Click to edit"
-                    className="w-full rounded-xl px-4 py-3 text-sm font-mono leading-relaxed whitespace-pre-wrap bg-white/30 dark:bg-white/5 border border-white/20 text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-white/40 transition-colors min-h-[180px]"
+                    className="w-full rounded-xl px-4 py-3 text-sm font-mono leading-relaxed whitespace-pre-wrap bg-white/30 dark:bg-white/5 border border-white/20 text-muted-foreground cursor-pointer hover:bg-white/40 transition-colors min-h-[180px]"
                   >
                     {getPreviewMessage()}
                   </div>

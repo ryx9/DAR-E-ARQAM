@@ -108,9 +108,10 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border) / 0.85);
+  border-radius: calc(var(--radius) + 4px);
+  background: hsl(var(--card) / 0.96);
+  box-shadow: var(--card-shadow);
   padding: 14px 18px;
 }
 .metrics svg {
@@ -138,9 +139,10 @@
   min-width: 0;
 }
 .sidebar {
-  background: hsl(var(--card));
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  background: hsl(var(--card) / 0.96);
+  border: 1px solid hsl(var(--border) / 0.85);
+  border-radius: calc(var(--radius) + 4px);
+  box-shadow: var(--card-shadow);
   padding: 16px;
 }
 .sidebar h2 {
@@ -193,20 +195,22 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  background: hsl(var(--card));
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  background: hsl(var(--card) / 0.96);
+  border: 1px solid hsl(var(--border) / 0.85);
+  border-radius: calc(var(--radius) + 4px);
+  box-shadow: var(--card-shadow);
   padding: 6px;
 }
 .days button {
   flex: 1 1 auto;
   padding: 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: calc(var(--radius) - 2px);
   font-size: 13px;
 }
 .days button[aria-pressed='true'] {
   background: var(--accent);
+  color: hsl(var(--brand-foreground));
 }
 .canvas table {
   font-variant-numeric: tabular-nums;
@@ -344,10 +348,11 @@
 }
 .editBar {
   justify-content: space-between;
-  padding: 0.6rem 0.8rem;
-  background: hsl(var(--card));
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  background: hsl(var(--card) / 0.96);
+  border: 1px solid hsl(var(--border) / 0.85);
+  border-radius: calc(var(--radius) + 2px);
+  box-shadow: var(--card-shadow);
 }
 .editBar summary,
 .gridScroll summary {
@@ -384,7 +389,8 @@
   color: hsl(var(--muted-foreground));
 }
 .shell[data-expanded='true'] {
-  background: var(--page-surface);
+  background-color: var(--page-surface-color);
+  background-image: var(--page-surface-image);
   position: fixed;
   inset: 0;
   z-index: 10000;

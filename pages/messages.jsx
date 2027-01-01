@@ -246,7 +246,7 @@ export default function Messages() {
         <div className="space-y-3 p-3 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div
-              className="flex flex-wrap gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800"
+              className="flex flex-wrap gap-1 rounded-xl bg-muted/60 p-1"
               role="group"
               aria-label="Queue status"
             >
@@ -256,8 +256,8 @@ export default function Messages() {
                   className={
                     'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold focus-visible:outline-indigo-500 ' +
                     (!batch && status === key
-                      ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-950 dark:text-indigo-300'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white')
+                      ? 'bg-card text-indigo-700 shadow-sm dark:text-indigo-300'
+                      : 'text-muted-foreground hover:text-slate-900 dark:hover:text-white')
                   }
                   aria-pressed={!batch && status === key}
                   onClick={() => changeStatus(key)}
@@ -300,7 +300,7 @@ export default function Messages() {
                   />
                 </span>
               </label>
-              <details className="rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-800">
+              <details className="rounded-xl border border-border px-3 py-2">
                 <summary className="cursor-pointer text-sm font-semibold">
                   <span className="ml-1 inline-flex items-center gap-2">
                     <SlidersHorizontal size={15} />

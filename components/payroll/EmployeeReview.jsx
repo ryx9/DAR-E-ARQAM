@@ -145,7 +145,7 @@ export default function EmployeeReview({ row, period, update, close }) {
               {d.date} · {d.status.replaceAll('_', ' ')} {d.late && ' · late'}{' '}
               {d.early && ' · early'} {d.correction?.reason}
               {d.schedule && (
-                <span className="block text-xs text-slate-500 dark:text-slate-400">
+                <span className="block text-xs text-muted-foreground">
                   Scheduled {d.schedule.start_time.slice(0, 5)}–{d.schedule.end_time.slice(0, 5)}
                 </span>
               )}

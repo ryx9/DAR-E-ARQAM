@@ -92,7 +92,7 @@ const GRADE_BADGE_CLASSES = {
   D: 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300',
   E: 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300',
   F: 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300',
-  'N/A': 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
+  'N/A': 'bg-muted/60 text-muted-foreground',
 };
 
 const cardCls = SURFACE_PANEL;
@@ -103,7 +103,7 @@ const tdCls = 'px-3.5 py-2.5 text-sm text-foreground whitespace-nowrap tabular-n
 
 function pctPillClass(pct, high = 90, mid = 75) {
   if (pct === null || pct === undefined || !Number.isFinite(Number(pct))) {
-    return 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400';
+    return 'bg-muted/60 text-muted-foreground';
   }
   if (pct >= high)
     return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300';
@@ -113,7 +113,7 @@ function pctPillClass(pct, high = 90, mid = 75) {
 
 function KpiCard({ icon: Icon, label, value, sub, tone = 'indigo' }) {
   const tones = {
-    indigo: 'border-t-[#282650] dark:border-t-indigo-400 text-[#282650] dark:text-indigo-300',
+    indigo: 'border-t-brand text-brand',
     emerald: 'border-t-emerald-500 text-emerald-700 dark:text-emerald-400',
     blue: 'border-t-blue-500 text-blue-700 dark:text-blue-400',
     amber: 'border-t-amber-500 text-amber-700 dark:text-amber-400',
@@ -123,15 +123,15 @@ function KpiCard({ icon: Icon, label, value, sub, tone = 'indigo' }) {
   return (
     <div className={`${cardCls} border-t-[3px] p-4 ${tones[tone] || tones.indigo}`}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
           {label}
         </span>
         {Icon && <Icon className="h-4 w-4 opacity-80" />}
       </div>
-      <div className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums">
+      <div className="mt-2 text-2xl font-extrabold tracking-tight text-foreground tabular-nums">
         {value}
       </div>
-      {sub && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{sub}</p>}
+      {sub && <p className="mt-1 text-xs text-muted-foreground">{sub}</p>}
     </div>
   );
 }
@@ -437,7 +437,7 @@ export default function SuperAdminSchoolReportPage() {
 
   if (sessionLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen bg-muted/60">
         <Navbar />
         <div className="flex min-h-[60vh] items-center justify-center">
           <Loader />
@@ -448,21 +448,21 @@ export default function SuperAdminSchoolReportPage() {
 
   if (!isSuperAdmin) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen bg-muted/60">
         <Navbar />
         <main className="mx-auto max-w-2xl px-4 py-20 text-center">
           <div className={`${cardCls} p-8`}>
             <ShieldAlert className="mx-auto h-10 w-10 text-rose-500" />
-            <h1 className="mt-4 text-xl font-bold text-slate-900 dark:text-white">
+            <h1 className="mt-4 text-xl font-bold text-foreground">
               Super Admin Access Required
             </h1>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-sm text-muted-foreground">
               The Executive School Report combines fee collections, defaulters, attendance, and
               school-wide academic records and is restricted to super administrators.
             </p>
             <Link
               href={access?.role === 'admin' ? '/admin' : '/dashboard'}
-              className="mt-6 inline-flex rounded-lg bg-[#282650] px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-900"
+              className="mt-6 inline-flex rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-foreground hover:bg-brand/90"
             >
               Return to dashboard
             </Link>
@@ -508,7 +508,7 @@ export default function SuperAdminSchoolReportPage() {
                 type="button"
                 disabled={!report || loading}
                 onClick={() => setPdfDialogOpen(true)}
-                className="bg-[#282650] text-white hover:bg-indigo-900 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                className="bg-brand text-brand-foreground hover:bg-brand/90"
               >
                 <Download className="mr-2 h-4 w-4" />
                 Branded PDF
@@ -527,17 +527,17 @@ export default function SuperAdminSchoolReportPage() {
                 onClick={() => applyPreset(p.key)}
                 className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
                   preset === p.key
-                    ? 'bg-[#282650] text-white shadow-sm dark:bg-indigo-500'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                    ? 'bg-brand text-brand-foreground shadow-sm'
+                    : 'bg-muted/60 text-muted-foreground hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
                 {p.label}
               </button>
             ))}
             {report && (
-              <span className="ml-auto text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="ml-auto text-xs font-medium text-muted-foreground">
                 Showing:{' '}
-                <strong className="text-slate-800 dark:text-slate-200">
+                <strong className="text-foreground">
                   {report.meta.periodLabel}
                 </strong>
               </span>
@@ -545,7 +545,7 @@ export default function SuperAdminSchoolReportPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.1fr_auto_auto] lg:items-end">
-            <label className="grid gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <label className="grid gap-1 text-xs font-semibold text-muted-foreground">
               Start date
               <input
                 type="date"
@@ -557,7 +557,7 @@ export default function SuperAdminSchoolReportPage() {
                 }}
               />
             </label>
-            <label className="grid gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <label className="grid gap-1 text-xs font-semibold text-muted-foreground">
               End date
               <input
                 type="date"
@@ -569,7 +569,7 @@ export default function SuperAdminSchoolReportPage() {
                 }}
               />
             </label>
-            <label className="grid gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <label className="grid gap-1 text-xs font-semibold text-muted-foreground">
               Class scope
               <select
                 className={inputCls}
@@ -584,7 +584,7 @@ export default function SuperAdminSchoolReportPage() {
                 ))}
               </select>
             </label>
-            <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+            <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-border bg-muted/60 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200">
               <input
                 type="checkbox"
                 checked={activeOnly}
@@ -597,7 +597,7 @@ export default function SuperAdminSchoolReportPage() {
               type="button"
               disabled={loading}
               onClick={() => void loadReport(startDate, endDate)}
-              className="h-9 bg-[#282650] text-white hover:bg-indigo-900 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+              className="h-9 bg-brand text-brand-foreground hover:bg-brand/90"
             >
               <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               {rangeDirty ? 'Update range' : 'Refresh'}
@@ -614,7 +614,7 @@ export default function SuperAdminSchoolReportPage() {
         {loading && (
           <div className={`${cardCls} flex flex-col items-center justify-center py-16`}>
             <Loader />
-            <p className="mt-3 text-sm font-medium text-slate-600 dark:text-slate-300">
+            <p className="mt-3 text-sm font-medium text-muted-foreground">
               {progress || 'Building executive school report…'}
             </p>
           </div>
@@ -625,7 +625,7 @@ export default function SuperAdminSchoolReportPage() {
             {/* Navigation Tabs */}
             <nav
               aria-label="Report sections"
-              className="flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+              className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1 shadow-sm"
             >
               {TABS.map(tab => {
                 const Icon = tab.icon;
@@ -649,8 +649,8 @@ export default function SuperAdminSchoolReportPage() {
                     onClick={() => setActiveTab(tab.key)}
                     className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
                       active
-                        ? 'bg-[#282650] text-white shadow-sm dark:bg-indigo-600'
-                        : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                        ? 'bg-brand text-brand-foreground shadow-sm'
+                        : 'text-muted-foreground hover:bg-muted/60'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -664,7 +664,7 @@ export default function SuperAdminSchoolReportPage() {
                               ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
                               : tab.key === 'academics' && acad.testsPendingResults > 0
                                 ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                : 'bg-muted/60 text-muted-foreground'
                         }`}
                       >
                         {badge}
@@ -744,11 +744,11 @@ export default function SuperAdminSchoolReportPage() {
                     ],
                     ['PTMs / Events', `${eng.ptm.count} / ${eng.activities.count}`],
                   ].map(([k, v]) => (
-                    <div key={k} className="rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/50">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <div key={k} className="rounded-lg bg-muted/60 px-3 py-2">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                         {k}
                       </p>
-                      <p className="mt-0.5 text-sm font-extrabold text-slate-900 dark:text-white tabular-nums">
+                      <p className="mt-0.5 text-sm font-extrabold text-foreground tabular-nums">
                         {v}
                       </p>
                     </div>
@@ -759,10 +759,10 @@ export default function SuperAdminSchoolReportPage() {
                 {ov.classScorecard.length > 0 && (
                   <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                     <div className={`${cardCls} p-4`}>
-                      <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                      <h2 className="text-sm font-bold text-foreground">
                         Class Attendance % vs Academic Average %
                       </h2>
-                      <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">
+                      <p className="mb-3 text-xs text-muted-foreground">
                         Side-by-side comparison across classes for {report.meta.periodLabel}
                       </p>
                       <div className="h-64">
@@ -790,10 +790,10 @@ export default function SuperAdminSchoolReportPage() {
                     </div>
 
                     <div className={`${cardCls} p-4`}>
-                      <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                      <h2 className="text-sm font-bold text-foreground">
                         Fee Collection vs Pending by Class (PKR)
                       </h2>
-                      <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">
+                      <p className="mb-3 text-xs text-muted-foreground">
                         Net collected in range vs latest unpaid/partial balance
                       </p>
                       <div className="h-64">
@@ -837,12 +837,12 @@ export default function SuperAdminSchoolReportPage() {
 
                 {/* Unified Class Scorecard */}
                 <section className={`${cardCls} overflow-hidden`}>
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
                     <div>
-                      <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                      <h2 className="text-base font-bold text-foreground">
                         Class-by-Class Executive Scorecard
                       </h2>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                      <p className="text-xs text-muted-foreground">
                         Click any class row to filter the entire report to that class.
                       </p>
                     </div>
@@ -854,7 +854,7 @@ export default function SuperAdminSchoolReportPage() {
                   </div>
                   <div className="overflow-x-auto">
                     <table className="data-table">
-                      <thead className="bg-slate-50 dark:bg-slate-800/70">
+                      <thead className="bg-muted/60">
                         <tr>
                           <th className={thCls}>Class</th>
                           <th className={`${thCls} text-right`}>Students</th>
@@ -875,14 +875,14 @@ export default function SuperAdminSchoolReportPage() {
                           <th className={`${thCls} text-right`}>Diary %</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-border/70">
                         {ov.classScorecard.map(c => (
                           <tr
                             key={c.classId}
                             onClick={() => setSelectedClassId(c.classId)}
                             className="cursor-pointer transition hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30"
                           >
-                            <td className={`${tdCls} font-semibold text-slate-900 dark:text-white`}>
+                            <td className={`${tdCls} font-semibold text-foreground`}>
                               {c.className}
                             </td>
                             <td className={`${tdCls} text-right tabular-nums`}>
@@ -960,7 +960,7 @@ export default function SuperAdminSchoolReportPage() {
                           </tr>
                         ))}
                       </tbody>
-                      <tfoot className="border-t-2 border-slate-200 bg-slate-100/80 font-bold dark:border-slate-700 dark:bg-slate-800">
+                      <tfoot className="border-t-2 border-border bg-muted/60 font-bold">
                         <tr>
                           <td className={tdCls}>SCHOOL TOTAL</td>
                           <td className={`${tdCls} text-right tabular-nums`}>
@@ -1097,19 +1097,19 @@ export default function SuperAdminSchoolReportPage() {
                   </section>
 
                   <section className={`${cardCls} overflow-hidden lg:col-span-2`}>
-                    <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                    <div className="border-b border-border px-4 py-3">
                       <h2 className="text-sm font-bold">Collection by Fee Type (Net)</h2>
                     </div>
                     <div className="overflow-x-auto">
                       <table className="data-table">
-                        <thead className="bg-slate-50 dark:bg-slate-800/70">
+                        <thead className="bg-muted/60">
                           <tr>
                             <th className={thCls}>Fee Type</th>
                             <th className={`${thCls} text-right`}>Collected (PKR)</th>
                             <th className={`${thCls} text-right`}>Share</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        <tbody className="divide-y divide-border/70">
                           {fees.byFeeType.length ? (
                             fees.byFeeType.map(ft => (
                               <tr key={ft.feeType}>
@@ -1139,7 +1139,7 @@ export default function SuperAdminSchoolReportPage() {
 
                 {/* Cashier Reconciliation */}
                 <section className={`${cardCls} overflow-hidden`}>
-                  <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                  <div className="border-b border-border px-4 py-3">
                     <h2 className="text-sm font-bold">Cashier Handover Reconciliation</h2>
                     <p className="text-xs text-slate-500">
                       Separated by payment method for auditable shift/period handovers
@@ -1147,7 +1147,7 @@ export default function SuperAdminSchoolReportPage() {
                   </div>
                   <div className="overflow-x-auto">
                     <table className="data-table">
-                      <thead className="bg-slate-50 dark:bg-slate-800/70">
+                      <thead className="bg-muted/60">
                         <tr>
                           <th className={thCls}>Cashier</th>
                           {fees.paymentMethodColumns.map(m => (
@@ -1159,7 +1159,7 @@ export default function SuperAdminSchoolReportPage() {
                           <th className={`${thCls} text-right`}>Total (PKR)</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-border/70">
                         {fees.byCashier.length ? (
                           fees.byCashier.map(row => (
                             <tr key={row.cashier}>
@@ -1241,7 +1241,7 @@ export default function SuperAdminSchoolReportPage() {
                 </div>
 
                 <section className={`${cardCls} overflow-hidden`}>
-                  <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                  <div className="border-b border-border px-4 py-3">
                     <h2 className="text-sm font-bold">Attendance Summary by Class</h2>
                     <p className="text-xs text-slate-500">
                       Duplicate student/date records are automatically deduplicated.
@@ -1249,7 +1249,7 @@ export default function SuperAdminSchoolReportPage() {
                   </div>
                   <div className="overflow-x-auto">
                     <table className="data-table">
-                      <thead className="bg-slate-50 dark:bg-slate-800/70">
+                      <thead className="bg-muted/60">
                         <tr>
                           <th className={thCls}>Class</th>
                           <th className={`${thCls} text-right`}>Students</th>
@@ -1263,7 +1263,7 @@ export default function SuperAdminSchoolReportPage() {
                           <th className={`${thCls} text-right`}>Attendance %</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-border/70">
                         {att.byClass.map(c => (
                           <tr key={c.classId}>
                             <td className={`${tdCls} font-semibold`}>{c.className}</td>
@@ -1302,14 +1302,14 @@ export default function SuperAdminSchoolReportPage() {
                 </section>
 
                 <section className={`${cardCls} overflow-hidden`}>
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
                     <div>
                       <h2 className="text-sm font-bold">
                         Student Attendance Breakdown ({filteredAttendanceStudents.length})
                       </h2>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-muted-foreground">
                         <input
                           type="checkbox"
                           checked={attShortOnly}
@@ -1331,7 +1331,7 @@ export default function SuperAdminSchoolReportPage() {
                   </div>
                   <div className="max-h-[520px] overflow-auto">
                     <table className="data-table">
-                      <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800">
+                      <thead className="sticky top-0 bg-muted/60">
                         <tr>
                           <SortHeader
                             label="Student"
@@ -1382,14 +1382,14 @@ export default function SuperAdminSchoolReportPage() {
                           />
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-border/70">
                         {filteredAttendanceStudents.map(s => (
                           <tr
                             key={s.studentid}
-                            className="hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                            className="hover:bg-muted/60"
                           >
                             <td className={tdCls}>
-                              <p className="font-semibold text-slate-900 dark:text-white">
+                              <p className="font-semibold text-foreground">
                                 {s.name}
                               </p>
                               <p className="text-[11px] text-slate-500">
@@ -1449,7 +1449,7 @@ export default function SuperAdminSchoolReportPage() {
                 </div>
 
                 <section className={`${cardCls} overflow-hidden`}>
-                  <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                  <div className="border-b border-border px-4 py-3">
                     <h2 className="text-sm font-bold">Class-Wise Pending Dues</h2>
                     <p className="text-xs text-slate-500">
                       Uses each student&apos;s latest unpaid/partial invoice inside the period so
@@ -1458,7 +1458,7 @@ export default function SuperAdminSchoolReportPage() {
                   </div>
                   <div className="overflow-x-auto">
                     <table className="data-table">
-                      <thead className="bg-slate-50 dark:bg-slate-800/70">
+                      <thead className="bg-muted/60">
                         <tr>
                           <th className={thCls}>Class</th>
                           <th className={`${thCls} text-right`}>Defaulters</th>
@@ -1471,7 +1471,7 @@ export default function SuperAdminSchoolReportPage() {
                           <th className={`${thCls} text-right`}>Total Pending</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-border/70">
                         {def.byClass.length ? (
                           def.byClass.map(c => (
                             <tr key={c.classId}>
@@ -1517,7 +1517,7 @@ export default function SuperAdminSchoolReportPage() {
                 </section>
 
                 <section className={`${cardCls} overflow-hidden`}>
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
                     <h2 className="text-sm font-bold">
                       Defaulter Students ({filteredDefaulters.length})
                     </h2>
@@ -1543,7 +1543,7 @@ export default function SuperAdminSchoolReportPage() {
                   </div>
                   <div className="max-h-[540px] overflow-auto">
                     <table className="data-table">
-                      <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800">
+                      <thead className="sticky top-0 bg-muted/60">
                         <tr>
                           <SortHeader
                             label="Student"
@@ -1604,14 +1604,14 @@ export default function SuperAdminSchoolReportPage() {
                           <th className={thCls}>Last Paid</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-border/70">
                         {filteredDefaulters.map(d => (
                           <tr
                             key={d.studentid}
-                            className="hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                            className="hover:bg-muted/60"
                           >
                             <td className={tdCls}>
-                              <p className="font-semibold text-slate-900 dark:text-white">
+                              <p className="font-semibold text-foreground">
                                 {d.name}
                               </p>
                               <p className="text-[11px] text-slate-500">
@@ -1731,14 +1731,14 @@ export default function SuperAdminSchoolReportPage() {
                 </div>
 
                 <section className={`${cardCls} overflow-hidden`}>
-                  <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                  <div className="border-b border-border px-4 py-3">
                     <h2 className="text-sm font-bold">
                       Class-Wise Academic &amp; Results Entry Summary
                     </h2>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="data-table">
-                      <thead className="bg-slate-50 dark:bg-slate-800/70">
+                      <thead className="bg-muted/60">
                         <tr>
                           <th className={thCls}>Class</th>
                           <th className={`${thCls} text-right`}>Students</th>
@@ -1754,7 +1754,7 @@ export default function SuperAdminSchoolReportPage() {
                           <th className={`${thCls} text-right`}>Pass %</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-border/70">
                         {acad.byClass.map(c => (
                           <tr key={c.classId}>
                             <td className={`${tdCls} font-semibold`}>{c.className}</td>
@@ -1826,7 +1826,7 @@ export default function SuperAdminSchoolReportPage() {
                 {/* Subject-Wise Academic Performance & Assessment Types */}
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                   <section className={`${cardCls} overflow-hidden lg:col-span-2`}>
-                    <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                    <div className="border-b border-border px-4 py-3">
                       <h2 className="text-sm font-bold">Subject-Wise Academic Performance</h2>
                       <p className="text-xs text-slate-500">
                         Paired with checking issues found per subject (weakest average first)
@@ -1834,7 +1834,7 @@ export default function SuperAdminSchoolReportPage() {
                     </div>
                     <div className="overflow-x-auto">
                       <table className="data-table">
-                        <thead className="bg-slate-50 dark:bg-slate-800/70">
+                        <thead className="bg-muted/60">
                           <tr>
                             <th className={thCls}>Subject</th>
                             <th className={`${thCls} text-right`}>Tests</th>
@@ -1845,7 +1845,7 @@ export default function SuperAdminSchoolReportPage() {
                             <th className={`${thCls} text-right`}>Chk Issues</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        <tbody className="divide-y divide-border/70">
                           {(acad.bySubject || []).length ? (
                             acad.bySubject.map(sub => (
                               <tr key={sub.subject}>
@@ -1887,7 +1887,7 @@ export default function SuperAdminSchoolReportPage() {
                   </section>
 
                   <section className={`${cardCls} overflow-hidden`}>
-                    <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                    <div className="border-b border-border px-4 py-3">
                       <h2 className="text-sm font-bold">Assessment Types</h2>
                       <p className="text-xs text-slate-500">
                         Monthly, Midterm &amp; Terminal split
@@ -1895,7 +1895,7 @@ export default function SuperAdminSchoolReportPage() {
                     </div>
                     <div className="overflow-x-auto">
                       <table className="data-table">
-                        <thead className="bg-slate-50 dark:bg-slate-800/70">
+                        <thead className="bg-muted/60">
                           <tr>
                             <th className={thCls}>Type</th>
                             <th className={`${thCls} text-right`}>Tests</th>
@@ -1903,7 +1903,7 @@ export default function SuperAdminSchoolReportPage() {
                             <th className={`${thCls} text-right`}>Pass %</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        <tbody className="divide-y divide-border/70">
                           {(acad.byTestType || []).length ? (
                             acad.byTestType.map(tt => (
                               <tr key={tt.testType}>
@@ -1935,11 +1935,11 @@ export default function SuperAdminSchoolReportPage() {
                 {/* Top Performers & Holistic At-Risk Students */}
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                   <section className={`${cardCls} overflow-hidden`}>
-                    <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                    <div className="border-b border-border px-4 py-3">
                       <h2 className="text-sm font-bold">Top 10 Performers</h2>
                       <p className="text-xs text-slate-500">Highest overall percentage in range</p>
                     </div>
-                    <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                    <div className="divide-y divide-border/70">
                       {(acad.topPerformers || []).length ? (
                         acad.topPerformers.map((s, idx) => (
                           <button
@@ -1949,7 +1949,7 @@ export default function SuperAdminSchoolReportPage() {
                             className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm transition hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30"
                           >
                             <div className="flex min-w-0 items-center gap-3">
-                              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-extrabold text-[#282650] dark:bg-indigo-950 dark:text-indigo-200">
+                              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xs font-extrabold text-brand">
                                 {idx + 1}
                               </span>
                               <div className="min-w-0">
@@ -1981,7 +1981,7 @@ export default function SuperAdminSchoolReportPage() {
                   </section>
 
                   <section className={`${cardCls} overflow-hidden`}>
-                    <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                    <div className="border-b border-border px-4 py-3">
                       <h2 className="text-sm font-bold">
                         Students Needing Follow-Up ({(acad.atRiskStudents || []).length})
                       </h2>
@@ -1990,7 +1990,7 @@ export default function SuperAdminSchoolReportPage() {
                         pending fee
                       </p>
                     </div>
-                    <div className="max-h-96 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
+                    <div className="max-h-96 divide-y divide-border/70 overflow-y-auto">
                       {(acad.atRiskStudents || []).length ? (
                         acad.atRiskStudents.slice(0, 30).map(s => (
                           <button
@@ -2033,7 +2033,7 @@ export default function SuperAdminSchoolReportPage() {
 
                 {/* Test-by-Test Register */}
                 <section className={`${cardCls} overflow-hidden`}>
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
                     <div>
                       <h2 className="text-sm font-bold">
                         Test-by-Test Register ({filteredTests.length})
@@ -2066,7 +2066,7 @@ export default function SuperAdminSchoolReportPage() {
                   </div>
                   <div className="max-h-[520px] overflow-auto">
                     <table className="data-table">
-                      <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800">
+                      <thead className="sticky top-0 bg-muted/60">
                         <tr>
                           <th className={thCls}>Date</th>
                           <th className={thCls}>Class</th>
@@ -2080,10 +2080,10 @@ export default function SuperAdminSchoolReportPage() {
                           <th className={`${thCls} text-center`}>Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-border/70">
                         {filteredTests.length ? (
                           filteredTests.map(t => (
-                            <tr key={t.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                            <tr key={t.id} className="hover:bg-muted/60">
                               <td className={`${tdCls} text-xs`}>{fmtDate(t.date)}</td>
                               <td className={`${tdCls} font-semibold`}>{t.className}</td>
                               <td className={tdCls}>{t.subject}</td>
@@ -2222,12 +2222,12 @@ export default function SuperAdminSchoolReportPage() {
                   </section>
 
                   <section className={`${cardCls} overflow-hidden lg:col-span-2`}>
-                    <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                    <div className="border-b border-border px-4 py-3">
                       <h2 className="text-sm font-bold">Subject-Wise Checking Findings</h2>
                     </div>
                     <div className="overflow-x-auto">
                       <table className="data-table">
-                        <thead className="bg-slate-50 dark:bg-slate-800/70">
+                        <thead className="bg-muted/60">
                           <tr>
                             <th className={thCls}>Subject</th>
                             <th className={`${thCls} text-right`}>Duties</th>
@@ -2240,7 +2240,7 @@ export default function SuperAdminSchoolReportPage() {
                             <th className={`${thCls} text-right`}>Clean %</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        <tbody className="divide-y divide-border/70">
                           {chk.bySubject.length ? (
                             chk.bySubject.map(s => (
                               <tr key={s.subject}>
@@ -2285,12 +2285,12 @@ export default function SuperAdminSchoolReportPage() {
                 </div>
 
                 <section className={`${cardCls} overflow-hidden`}>
-                  <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                  <div className="border-b border-border px-4 py-3">
                     <h2 className="text-sm font-bold">Class-Wise Checking &amp; Rechecking</h2>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="data-table">
-                      <thead className="bg-slate-50 dark:bg-slate-800/70">
+                      <thead className="bg-muted/60">
                         <tr>
                           <th className={thCls}>Class</th>
                           <th className={`${thCls} text-right`}>Duties</th>
@@ -2307,7 +2307,7 @@ export default function SuperAdminSchoolReportPage() {
                           <th className={`${thCls} text-right`}>Clean %</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-border/70">
                         {chk.byClass.filter(c => c.totalDuties > 0).length ? (
                           chk.byClass
                             .filter(c => c.totalDuties > 0)
@@ -2371,7 +2371,7 @@ export default function SuperAdminSchoolReportPage() {
                 </section>
 
                 <section className={`${cardCls} overflow-hidden`}>
-                  <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                  <div className="border-b border-border px-4 py-3">
                     <h2 className="text-sm font-bold">
                       Staff Checking &amp; Rechecking Accountability
                     </h2>
@@ -2381,7 +2381,7 @@ export default function SuperAdminSchoolReportPage() {
                   </div>
                   <div className="overflow-x-auto">
                     <table className="data-table">
-                      <thead className="bg-slate-50 dark:bg-slate-800/70">
+                      <thead className="bg-muted/60">
                         <tr>
                           <th className={thCls}>Staff Member</th>
                           <th className={thCls}>Role</th>
@@ -2398,7 +2398,7 @@ export default function SuperAdminSchoolReportPage() {
                           <th className={`${thCls} text-right`}>Clean %</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-border/70">
                         {chk.byStaff.length ? (
                           chk.byStaff.map(st => (
                             <tr key={st.key}>
@@ -2454,7 +2454,7 @@ export default function SuperAdminSchoolReportPage() {
                 </section>
 
                 <section className={`${cardCls} overflow-hidden`}>
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
                     <div>
                       <h2 className="text-sm font-bold">
                         Checking Duties Register ({filteredDuties.length})
@@ -2492,7 +2492,7 @@ export default function SuperAdminSchoolReportPage() {
                   </div>
                   <div className="max-h-[520px] overflow-auto">
                     <table className="data-table">
-                      <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800">
+                      <thead className="sticky top-0 bg-muted/60">
                         <tr>
                           <th className={thCls}>Class</th>
                           <th className={thCls}>Subject</th>
@@ -2505,10 +2505,10 @@ export default function SuperAdminSchoolReportPage() {
                           <th className={`${thCls} text-right`}>Issues</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-border/70">
                         {filteredDuties.length ? (
                           filteredDuties.map(d => (
-                            <tr key={d.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                            <tr key={d.id} className="hover:bg-muted/60">
                               <td className={`${tdCls} font-semibold`}>{d.className}</td>
                               <td className={tdCls}>{d.subject}</td>
                               <td className={tdCls}>
@@ -2620,12 +2620,12 @@ export default function SuperAdminSchoolReportPage() {
 
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                   <section className={`${cardCls} overflow-hidden`}>
-                    <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                    <div className="border-b border-border px-4 py-3">
                       <h2 className="text-sm font-bold">Daily Diary Compliance by Class</h2>
                     </div>
                     <div className="overflow-x-auto">
                       <table className="data-table">
-                        <thead className="bg-slate-50 dark:bg-slate-800/70">
+                        <thead className="bg-muted/60">
                           <tr>
                             <th className={thCls}>Class</th>
                             <th className={`${thCls} text-right`}>Entries</th>
@@ -2634,7 +2634,7 @@ export default function SuperAdminSchoolReportPage() {
                             <th className={`${thCls} text-right`}>Compliance %</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        <tbody className="divide-y divide-border/70">
                           {eng.diary.byClass.map(c => (
                             <tr key={c.classId}>
                               <td className={`${tdCls} font-semibold`}>{c.className}</td>
@@ -2656,14 +2656,14 @@ export default function SuperAdminSchoolReportPage() {
                   </section>
 
                   <section className={`${cardCls} overflow-hidden`}>
-                    <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                    <div className="border-b border-border px-4 py-3">
                       <h2 className="text-sm font-bold">
                         Parent-Teacher Meetings ({eng.ptm.count})
                       </h2>
                     </div>
                     <div className="overflow-x-auto">
                       <table className="data-table">
-                        <thead className="bg-slate-50 dark:bg-slate-800/70">
+                        <thead className="bg-muted/60">
                           <tr>
                             <th className={thCls}>Date</th>
                             <th className={thCls}>Meeting</th>
@@ -2672,7 +2672,7 @@ export default function SuperAdminSchoolReportPage() {
                             <th className={`${thCls} text-right`}>Att %</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        <tbody className="divide-y divide-border/70">
                           {eng.ptm.list.length ? (
                             eng.ptm.list.map(p => (
                               <tr key={p.id}>
@@ -2701,7 +2701,7 @@ export default function SuperAdminSchoolReportPage() {
                 </div>
 
                 <section className={`${cardCls} overflow-hidden`}>
-                  <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                  <div className="border-b border-border px-4 py-3">
                     <h2 className="text-sm font-bold">
                       Daily Rounds Summary by Class ({eng.dailyRounds.count} visits)
                     </h2>
@@ -2711,7 +2711,7 @@ export default function SuperAdminSchoolReportPage() {
                   </div>
                   <div className="overflow-x-auto">
                     <table className="data-table">
-                      <thead className="bg-slate-50 dark:bg-slate-800/70">
+                      <thead className="bg-muted/60">
                         <tr>
                           <th className={thCls}>Class</th>
                           <th className={`${thCls} text-right`}>Visits</th>
@@ -2723,7 +2723,7 @@ export default function SuperAdminSchoolReportPage() {
                           <th className={thCls}>Subjects Observed</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-border/70">
                         {(eng.dailyRounds.byClass || []).length ? (
                           eng.dailyRounds.byClass.map(c => (
                             <tr key={c.classId}>
@@ -2750,7 +2750,7 @@ export default function SuperAdminSchoolReportPage() {
                               <td className={`${tdCls} text-right tabular-nums`}>
                                 {fmtNum(c.actionablesCount)}
                               </td>
-                              <td className="px-3 py-2.5 text-xs text-slate-600 dark:text-slate-300">
+                              <td className="px-3 py-2.5 text-xs text-muted-foreground">
                                 {c.subjects || '—'}
                               </td>
                             </tr>
@@ -2769,14 +2769,14 @@ export default function SuperAdminSchoolReportPage() {
 
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                   <section className={`${cardCls} overflow-hidden`}>
-                    <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                    <div className="border-b border-border px-4 py-3">
                       <h2 className="text-sm font-bold">
                         Syllabus Tracking ({eng.syllabus.count})
                       </h2>
                     </div>
                     <div className="max-h-80 overflow-auto">
                       <table className="data-table">
-                        <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800">
+                        <thead className="sticky top-0 bg-muted/60">
                           <tr>
                             <th className={thCls}>Class</th>
                             <th className={thCls}>Subject</th>
@@ -2785,7 +2785,7 @@ export default function SuperAdminSchoolReportPage() {
                             <th className={`${thCls} text-right`}>Score</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        <tbody className="divide-y divide-border/70">
                           {eng.syllabus.list.length ? (
                             eng.syllabus.list.map(sy => (
                               <tr key={sy.id}>
@@ -2813,14 +2813,14 @@ export default function SuperAdminSchoolReportPage() {
                   </section>
 
                   <section className={`${cardCls} overflow-hidden`}>
-                    <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                    <div className="border-b border-border px-4 py-3">
                       <h2 className="text-sm font-bold">
                         Co-Curricular Activities ({eng.activities.count})
                       </h2>
                     </div>
                     <div className="max-h-80 overflow-auto">
                       <table className="data-table">
-                        <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800">
+                        <thead className="sticky top-0 bg-muted/60">
                           <tr>
                             <th className={thCls}>Event</th>
                             <th className={thCls}>Dates</th>
@@ -2828,7 +2828,7 @@ export default function SuperAdminSchoolReportPage() {
                             <th className={thCls}>Status</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        <tbody className="divide-y divide-border/70">
                           {eng.activities.list.length ? (
                             eng.activities.list.map(a => (
                               <tr key={a.id}>
@@ -2861,7 +2861,7 @@ export default function SuperAdminSchoolReportPage() {
             {/* ── TAB 8: STUDENT-SPECIFIC LIST ────────────────────────────── */}
             {activeTab === 'students' && (
               <section className={`${cardCls} overflow-hidden`}>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
                   <div>
                     <h2 className="text-base font-bold">
                       Student-Specific Performance Directory ({filteredStudents.length})
@@ -2898,7 +2898,7 @@ export default function SuperAdminSchoolReportPage() {
                 </div>
                 <div className="max-h-[640px] overflow-auto">
                   <table className="data-table">
-                    <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800">
+                    <thead className="sticky top-0 bg-muted/60">
                       <tr>
                         <SortHeader
                           label="Rank"
@@ -2966,7 +2966,7 @@ export default function SuperAdminSchoolReportPage() {
                         />
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tbody className="divide-y divide-border/70">
                       {filteredStudents.map(s => (
                         <tr
                           key={s.studentid}
@@ -2977,7 +2977,7 @@ export default function SuperAdminSchoolReportPage() {
                             {s.classRank ? `#${s.classRank}` : '—'}
                           </td>
                           <td className={tdCls}>
-                            <p className="font-semibold text-slate-900 dark:text-white">{s.name}</p>
+                            <p className="font-semibold text-foreground">{s.name}</p>
                             <p className="text-[11px] text-slate-500">
                               {s.studentid} · {s.fathername}
                             </p>
@@ -3057,7 +3057,7 @@ export default function SuperAdminSchoolReportPage() {
 
       {/* PDF Section Selector Dialog */}
       <Dialog open={pdfDialogOpen} onOpenChange={open => !exportingPdf && setPdfDialogOpen(open)}>
-        <DialogContent className="z-[110] max-w-md rounded-2xl border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+        <DialogContent className="z-[110] max-w-md rounded-2xl border-border bg-card text-foreground">
           <DialogHeader>
             <DialogTitle>Export Branded Executive PDF</DialogTitle>
             <DialogDescription>
@@ -3069,7 +3069,7 @@ export default function SuperAdminSchoolReportPage() {
             {PDF_SECTION_OPTIONS.map(opt => (
               <label
                 key={opt.key}
-                className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800/60"
+                className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted/60"
               >
                 <input
                   type="checkbox"
@@ -3094,7 +3094,7 @@ export default function SuperAdminSchoolReportPage() {
               type="button"
               disabled={exportingPdf}
               onClick={handleExportPdf}
-              className="bg-[#282650] text-white hover:bg-indigo-900"
+              className="bg-brand text-brand-foreground hover:bg-brand/90"
             >
               {exportingPdf ? 'Generating PDF…' : 'Generate Branded PDF'}
             </Button>
@@ -3107,7 +3107,7 @@ export default function SuperAdminSchoolReportPage() {
         open={Boolean(selectedStudent)}
         onOpenChange={open => !open && setSelectedStudent(null)}
       >
-        <DialogContent className="z-[110] max-h-[85vh] max-w-2xl overflow-y-auto rounded-2xl border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+        <DialogContent className="z-[110] max-h-[85vh] max-w-2xl overflow-y-auto rounded-2xl border-border bg-card text-foreground">
           {selectedStudent && (
             <>
               <DialogHeader>
@@ -3127,14 +3127,14 @@ export default function SuperAdminSchoolReportPage() {
               </DialogHeader>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/70">
+                <div className="rounded-lg bg-muted/60 p-3">
                   <p className="text-[10px] font-bold uppercase text-slate-500">Academic Avg</p>
                   <p className="text-lg font-extrabold">{fmtPct(selectedStudent.avgPct)}</p>
                   <p className="text-[11px] text-slate-500">
                     Rank: {selectedStudent.classRank ? `#${selectedStudent.classRank}` : '—'}
                   </p>
                 </div>
-                <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/70">
+                <div className="rounded-lg bg-muted/60 p-3">
                   <p className="text-[10px] font-bold uppercase text-slate-500">Tests Entered</p>
                   <p className="text-lg font-extrabold">
                     {selectedStudent.testsEntered} / {selectedStudent.classTestsConducted}
@@ -3143,7 +3143,7 @@ export default function SuperAdminSchoolReportPage() {
                     {selectedStudent.passedCount}P / {selectedStudent.failedCount}F
                   </p>
                 </div>
-                <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/70">
+                <div className="rounded-lg bg-muted/60 p-3">
                   <p className="text-[10px] font-bold uppercase text-slate-500">Attendance</p>
                   <p className="text-lg font-extrabold">{fmtPct(selectedStudent.attendancePct)}</p>
                   <p className="text-[11px] text-slate-500">
@@ -3151,7 +3151,7 @@ export default function SuperAdminSchoolReportPage() {
                     {selectedStudent.leaveDays}L
                   </p>
                 </div>
-                <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/70">
+                <div className="rounded-lg bg-muted/60 p-3">
                   <p className="text-[10px] font-bold uppercase text-slate-500">Fee Status</p>
                   <p
                     className={`text-lg font-extrabold ${
@@ -3168,13 +3168,13 @@ export default function SuperAdminSchoolReportPage() {
                 </div>
               </div>
 
-              <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
-                <div className="bg-slate-50 px-3 py-2 text-xs font-bold uppercase text-slate-500 dark:bg-slate-800">
+              <div className="mt-2 overflow-hidden rounded-xl border border-border">
+                <div className="bg-muted/60 px-3 py-2 text-xs font-bold uppercase text-slate-500">
                   Test Marks in Selected Period ({selectedStudent.marks.length})
                 </div>
                 {selectedStudent.marks.length > 0 ? (
                   <table className="data-table">
-                    <thead className="border-b border-slate-100 bg-slate-50/50 text-[11px] uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/40">
+                    <thead className="border-b border-border bg-muted/60 text-[11px] uppercase text-slate-500">
                       <tr>
                         <th className="px-3 py-2">Date</th>
                         <th className="px-3 py-2">Subject</th>
@@ -3184,7 +3184,7 @@ export default function SuperAdminSchoolReportPage() {
                         <th className="px-3 py-2 text-center">Grade</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tbody className="divide-y divide-border/70">
                       {selectedStudent.marks.map(m => (
                         <tr key={`${m.testId}-${m.date}`}>
                           <td className="px-3 py-2 text-xs">{fmtDate(m.date)}</td>
@@ -3214,14 +3214,14 @@ export default function SuperAdminSchoolReportPage() {
                 )}
               </div>
 
-              <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
-                <div className="bg-slate-50 px-3 py-2 text-xs font-bold uppercase text-slate-500 dark:bg-slate-800">
+              <div className="mt-2 overflow-hidden rounded-xl border border-border">
+                <div className="bg-muted/60 px-3 py-2 text-xs font-bold uppercase text-slate-500">
                   Notebook Checking &amp; Rechecking (
                   {selectedStudent.checking?.entries?.length || 0})
                 </div>
                 {selectedStudent.checking?.entries?.length > 0 ? (
                   <table className="data-table">
-                    <thead className="border-b border-slate-100 bg-slate-50/50 text-[11px] uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/40">
+                    <thead className="border-b border-border bg-muted/60 text-[11px] uppercase text-slate-500">
                       <tr>
                         <th className="px-3 py-2">Date</th>
                         <th className="px-3 py-2">Subject</th>
@@ -3232,7 +3232,7 @@ export default function SuperAdminSchoolReportPage() {
                         <th className="px-3 py-2 text-right">Wrong</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tbody className="divide-y divide-border/70">
                       {selectedStudent.checking.entries.map((entry, idx) => (
                         <tr key={`${entry.dutyId}-${idx}`}>
                           <td className="px-3 py-2 text-xs">

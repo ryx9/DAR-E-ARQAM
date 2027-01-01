@@ -342,7 +342,7 @@ export default function AdminEmployeeLeavesPage() {
 
   if (sessionLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen bg-muted/60">
         <Navbar />
         <div className="flex min-h-[60vh] items-center justify-center">
           <Loader />
@@ -353,25 +353,25 @@ export default function AdminEmployeeLeavesPage() {
 
   if (!isSuperAdmin) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen bg-muted/60">
         <Navbar />
         <main className="mx-auto max-w-2xl px-4 py-20 text-center">
           <div className={`${panel} p-8`}>
             <ShieldAlert className="mx-auto h-10 w-10 text-rose-500" />
             <h1 className="mt-4 text-xl font-bold">Super Admin Access Required</h1>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-sm text-muted-foreground">
               Only super administrators can review, approve, or reject employee leave requests.
             </p>
             <div className="mt-6 flex justify-center gap-2">
               <Link
                 href="/my-leaves"
-                className="rounded-lg bg-[#282650] px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-900"
+                className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-foreground hover:bg-brand/90"
               >
                 Go to My Leaves
               </Link>
               <Link
                 href={access?.role === 'admin' ? '/admin' : '/dashboard'}
-                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold hover:bg-slate-50 dark:border-slate-700"
+                className="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:bg-slate-50"
               >
                 Dashboard
               </Link>
@@ -416,7 +416,7 @@ export default function AdminEmployeeLeavesPage() {
               <Button
                 type="button"
                 onClick={() => setCreateOpen(true)}
-                className="bg-[#282650] text-white hover:bg-indigo-900 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                className="bg-brand text-brand-foreground hover:bg-brand/90"
               >
                 <Plus className="mr-2 h-4 w-4" /> Record Leave
               </Button>
@@ -459,7 +459,7 @@ export default function AdminEmployeeLeavesPage() {
             },
           ].map(card => (
             <div key={card.label} className={`${panel} p-4`}>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 {card.label}
               </p>
               <p className={`mt-1.5 text-2xl font-extrabold tabular-nums ${card.tone}`}>
@@ -481,14 +481,14 @@ export default function AdminEmployeeLeavesPage() {
         {/* View Toggle & Filters */}
         <section className={`${panel} space-y-3 p-4`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+            <div className="flex gap-1 rounded-lg bg-muted/60 p-1">
               <button
                 type="button"
                 onClick={() => setViewMode('requests')}
                 className={`rounded-md px-3 py-1.5 text-xs font-bold transition ${
                   viewMode === 'requests'
-                    ? 'bg-white shadow-sm dark:bg-slate-900'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'bg-card shadow-sm'
+                    : 'text-muted-foreground'
                 }`}
               >
                 Leave Requests ({filteredRequests.length})
@@ -498,8 +498,8 @@ export default function AdminEmployeeLeavesPage() {
                 onClick={() => setViewMode('balances')}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition ${
                   viewMode === 'balances'
-                    ? 'bg-white shadow-sm dark:bg-slate-900'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'bg-card shadow-sm'
+                    : 'text-muted-foreground'
                 }`}
               >
                 <Users className="h-3.5 w-3.5" /> Employee Summary
@@ -515,8 +515,8 @@ export default function AdminEmployeeLeavesPage() {
                     onClick={() => setStatusFilter(st)}
                     className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
                       statusFilter === st
-                        ? 'bg-[#282650] text-white dark:bg-indigo-600'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                        ? 'bg-brand text-brand-foreground'
+                        : 'bg-muted/60 text-muted-foreground hover:bg-slate-200'
                     }`}
                   >
                     {st}
@@ -590,7 +590,7 @@ export default function AdminEmployeeLeavesPage() {
           <section className={`${panel} overflow-hidden`}>
             <div className="overflow-x-auto">
               <table className="data-table">
-                <thead className="bg-slate-50 dark:bg-slate-800/70">
+                <thead className="bg-muted/60">
                   <tr>
                     <th className={thCls}>Employee</th>
                     <th className={thCls}>Type</th>
@@ -601,7 +601,7 @@ export default function AdminEmployeeLeavesPage() {
                     <th className={`${thCls} text-right`}>Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-border/70">
                   {filteredRequests.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="p-8 text-center text-sm text-slate-500">
@@ -617,10 +617,10 @@ export default function AdminEmployeeLeavesPage() {
                       return (
                         <tr
                           key={item.id}
-                          className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30"
+                          className="hover:bg-muted/60"
                         >
                           <td className={tdCls}>
-                            <p className="font-semibold text-slate-900 dark:text-white">
+                            <p className="font-semibold text-foreground">
                               {empName(item.profile_id)}
                             </p>
                             <p className="text-[11px] capitalize text-slate-500">
@@ -647,7 +647,7 @@ export default function AdminEmployeeLeavesPage() {
                               {meta.label}
                             </span>
                           </td>
-                          <td className="max-w-xs px-3 py-2.5 text-xs text-slate-600 dark:text-slate-300">
+                          <td className="max-w-xs px-3 py-2.5 text-xs text-muted-foreground">
                             <p className="line-clamp-2">{item.reason}</p>
                             {item.review_notes && (
                               <p className="mt-0.5 text-[11px] italic text-slate-500">
@@ -682,7 +682,7 @@ export default function AdminEmployeeLeavesPage() {
                                 type="button"
                                 onClick={() => setDeleteTarget(item)}
                                 title="Delete record"
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border text-slate-500 hover:bg-rose-50 hover:text-rose-700"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
@@ -700,7 +700,7 @@ export default function AdminEmployeeLeavesPage() {
           <section className={`${panel} overflow-hidden`}>
             <div className="overflow-x-auto">
               <table className="data-table">
-                <thead className="bg-slate-50 dark:bg-slate-800/70">
+                <thead className="bg-muted/60">
                   <tr>
                     <th className={thCls}>Employee</th>
                     <th className={thCls}>Role</th>
@@ -713,7 +713,7 @@ export default function AdminEmployeeLeavesPage() {
                     <th className={`${thCls} text-right`}>Half/Short</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-border/70">
                   {employeeBalances.map(row => (
                     <tr key={row.profile.id}>
                       <td className={`${tdCls} font-semibold`}>
@@ -765,7 +765,7 @@ export default function AdminEmployeeLeavesPage() {
         open={Boolean(reviewTarget)}
         onOpenChange={open => !open && !busy && setReviewTarget(null)}
       >
-        <DialogContent className="z-[110] max-w-md rounded-2xl border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+        <DialogContent className="z-[110] max-w-md rounded-2xl border-border bg-card text-foreground">
           {reviewTarget && (
             <>
               <DialogHeader>
@@ -785,7 +785,7 @@ export default function AdminEmployeeLeavesPage() {
                 <label className="grid gap-1 text-xs font-semibold">
                   Remarks / Notes to employee (optional)
                   <textarea
-                    className="min-h-20 w-full rounded-lg border border-slate-200 bg-white p-3 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950"
+                    className="min-h-20 w-full rounded-lg border border-border bg-card p-3 text-sm outline-none focus:border-indigo-500"
                     value={reviewNotes}
                     onChange={e => setReviewNotes(e.target.value)}
                     placeholder="Add approval conditions or rejection reason"
@@ -825,7 +825,7 @@ export default function AdminEmployeeLeavesPage() {
 
       {/* Record Leave on Behalf of Employee */}
       <Dialog open={createOpen} onOpenChange={open => !open && !busy && setCreateOpen(false)}>
-        <DialogContent className="z-[110] max-w-lg rounded-2xl border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+        <DialogContent className="z-[110] max-w-lg rounded-2xl border-border bg-card text-foreground">
           <DialogHeader>
             <DialogTitle>Record Employee Leave</DialogTitle>
             <DialogDescription>
@@ -911,7 +911,7 @@ export default function AdminEmployeeLeavesPage() {
               Reason
               <textarea
                 required
-                className="min-h-20 w-full rounded-lg border border-slate-200 bg-white p-3 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950"
+                className="min-h-20 w-full rounded-lg border border-border bg-card p-3 text-sm outline-none focus:border-indigo-500"
                 value={createForm.reason}
                 onChange={e => setCreateForm(c => ({ ...c, reason: e.target.value }))}
               />
@@ -938,7 +938,7 @@ export default function AdminEmployeeLeavesPage() {
               <Button
                 type="submit"
                 disabled={busy}
-                className="bg-[#282650] text-white hover:bg-indigo-900"
+                className="bg-brand text-brand-foreground hover:bg-brand/90"
               >
                 {busy ? 'Saving…' : 'Save Leave'}
               </Button>
@@ -952,7 +952,7 @@ export default function AdminEmployeeLeavesPage() {
         open={Boolean(deleteTarget)}
         onOpenChange={open => !open && !busy && setDeleteTarget(null)}
       >
-        <DialogContent className="z-[110] max-w-md rounded-2xl border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+        <DialogContent className="z-[110] max-w-md rounded-2xl border-border bg-card text-foreground">
           <DialogHeader>
             <DialogTitle>Delete employee leave record?</DialogTitle>
             <DialogDescription>

@@ -436,7 +436,7 @@ export default function StudentsPage() {
                 className={`h-10 px-4 rounded-lg border transition-all gap-2 ${
                   showInactive
                     ? 'bg-orange-50 border-orange-300 text-orange-700 hover:bg-orange-100 dark:bg-orange-900/20 dark:border-orange-700 dark:text-orange-400 dark:hover:bg-orange-900/30'
-                    : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300 dark:bg-white/5 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10'
+                    : 'bg-white border-border text-muted-foreground hover:border-gray-300 dark:bg-white/5 dark:hover:bg-white/10'
                 }`}
               >
                 {showInactive ? (
@@ -488,7 +488,7 @@ export default function StudentsPage() {
           {/* --- FILTERS --- */}
           <div className="flex flex-col gap-4 mb-6">
             <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-hide">
-              <div className="flex items-center gap-2 text-gray-500 dark:text-slate-400 mr-2 shrink-0">
+              <div className="flex items-center gap-2 text-muted-foreground mr-2 shrink-0">
                 <Filter className="w-4 h-4" />
                 <span className="text-xs font-bold uppercase tracking-wider">Class</span>
               </div>
@@ -498,7 +498,7 @@ export default function StudentsPage() {
                 className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all border ${
                   filterClasses.length === 0
                     ? 'bg-blue-600 text-white border-blue-600 shadow-md'
-                    : 'bg-white text-gray-600 border-gray-200 hover:border-blue-300 hover:text-blue-600 dark:bg-white/5 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:border-white/20'
+                    : 'bg-white text-muted-foreground border-border hover:border-blue-300 hover:text-blue-600 dark:bg-white/5 dark:hover:bg-white/10 dark:hover:border-white/20'
                 }`}
               >
                 All
@@ -513,7 +513,7 @@ export default function StudentsPage() {
                     className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all border ${
                       isActive
                         ? 'bg-blue-600 text-white border-blue-600 shadow-md'
-                        : 'bg-white text-gray-600 border-gray-200 hover:border-blue-300 hover:text-blue-600 dark:bg-white/5 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:border-white/20'
+                        : 'bg-white text-muted-foreground border-border hover:border-blue-300 hover:text-blue-600 dark:bg-white/5 dark:hover:bg-white/10 dark:hover:border-white/20'
                     }`}
                   >
                     {c.name}
@@ -524,7 +524,7 @@ export default function StudentsPage() {
 
             {!showInactive && (
               <div className="flex items-center gap-6 ml-1">
-                <div className="flex items-center gap-2 text-gray-500 dark:text-slate-400 mr-2">
+                <div className="flex items-center gap-2 text-muted-foreground mr-2">
                   <CheckCircle2 className="w-4 h-4" />
                   <span className="text-xs font-bold uppercase tracking-wider">Status</span>
                 </div>
@@ -534,7 +534,7 @@ export default function StudentsPage() {
                     className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
                       filterClear.includes('TRUE')
                         ? 'bg-green-600 border-green-600'
-                        : 'bg-white border-gray-300 group-hover:border-green-500 dark:bg-white/5 dark:border-white/20 dark:group-hover:border-green-400'
+                        : 'bg-white border-border group-hover:border-green-500 dark:bg-white/5 dark:group-hover:border-green-400'
                     }`}
                   >
                     {filterClear.includes('TRUE') && <ChevronDown className="w-3 h-3 text-white" />}
@@ -559,7 +559,7 @@ export default function StudentsPage() {
                     className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
                       filterClear.includes('FALSE')
                         ? 'bg-red-500 border-red-500'
-                        : 'bg-white border-gray-300 group-hover:border-red-400 dark:bg-white/5 dark:border-white/20 dark:group-hover:border-red-400'
+                        : 'bg-white border-border group-hover:border-red-400 dark:bg-white/5 dark:group-hover:border-red-400'
                     }`}
                   >
                     {filterClear.includes('FALSE') && (
@@ -658,7 +658,7 @@ export default function StudentsPage() {
                             placeholder="Amount..."
                             value={feeAdjustAmount}
                             onChange={e => setFeeAdjustAmount(e.target.value)}
-                            className="h-8 w-24 text-sm rounded-md border border-gray-300 px-2 shadow-sm focus:border-blue-500 focus:ring-1 bg-white dark:bg-white/5 dark:text-white text-black focus:ring-blue-500 dark:border-white/20 dark:bg-[#0b1220] dark:text-white"
+                            className="h-8 w-24 text-sm rounded-md border border-gray-300 px-2 shadow-sm focus:border-blue-500 focus:ring-1 bg-background text-foreground focus:ring-brand/20"
                           />
                           {feeAdjustLoading ? (
                             <Loader small />
@@ -688,7 +688,7 @@ export default function StudentsPage() {
                           <select
                             value={targetClassId}
                             onChange={e => setTargetClassId(e.target.value)}
-                            className="h-8 text-black bg-white text-sm rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-white/20 dark:bg-white/5 dark:text-blue-200"
+                            className="h-8 text-black bg-white text-sm rounded-md border-border shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-white/5 dark:text-blue-200"
                           >
                             <option value="">Move to class...</option>
                             {classes.map(c => (
@@ -733,7 +733,7 @@ export default function StudentsPage() {
                         setTargetClassId('');
                         setFeeAdjustAmount('');
                       }}
-                      className="text-gray-600 hover:text-gray-800 dark:text-slate-400 dark:hover:text-slate-200 h-8 ml-auto md:ml-0"
+                      className="text-muted-foreground hover:text-gray-800 dark:hover:text-slate-200 h-8 ml-auto md:ml-0"
                     >
                       Cancel
                     </Button>
@@ -757,7 +757,7 @@ export default function StudentsPage() {
                       <th className="w-10 pl-6">
                         <input
                           type="checkbox"
-                          className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer dark:border-white/20 dark:bg-white/10 dark:checked:bg-blue-600"
+                          className="rounded border-border text-blue-600 focus:ring-blue-500 cursor-pointer dark:bg-white/10 dark:checked:bg-blue-600"
                           onChange={e =>
                             setSelectedStudents(
                               e.target.checked ? students.map(s => s.studentid) : []
@@ -779,7 +779,7 @@ export default function StudentsPage() {
                       <th className="py-4 pr-6 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-white/5">
+                  <tbody className="divide-y divide-border/70">
                     {students.length === 0 ? (
                       <tr>
                         <td
@@ -807,7 +807,7 @@ export default function StudentsPage() {
                           <td className="py-3 pl-6">
                             <input
                               type="checkbox"
-                              className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer dark:border-white/20 dark:bg-white/10 dark:checked:bg-blue-600"
+                              className="rounded border-border text-blue-600 focus:ring-blue-500 cursor-pointer dark:bg-white/10 dark:checked:bg-blue-600"
                               checked={selectedStudents.includes(s.studentid)}
                               onChange={e =>
                                 setSelectedStudents(prev =>
@@ -821,10 +821,10 @@ export default function StudentsPage() {
                           <td className="py-3 px-3 font-mono text-xs text-gray-500 dark:text-slate-500">
                             #{s.studentid}
                           </td>
-                          <td className="py-3 px-3 font-semibold text-gray-900 dark:text-slate-200">
+                          <td className="py-3 px-3 font-semibold text-foreground">
                             <span
                               className={
-                                showInactive ? 'line-through text-gray-400 dark:text-slate-500' : ''
+                                showInactive ? 'line-through text-muted-foreground' : ''
                               }
                             >
                               {s.name}
@@ -835,14 +835,14 @@ export default function StudentsPage() {
                               </span>
                             )}
                           </td>
-                          <td className="py-3 px-3 text-gray-600 dark:text-slate-400">
+                          <td className="py-3 px-3 text-muted-foreground">
                             {s.fathername}
                           </td>
-                          <td className="py-3 px-3 text-gray-600 dark:text-slate-400 font-mono text-xs">
+                          <td className="py-3 px-3 text-muted-foreground font-mono text-xs">
                             {s.mobilenumber}
                           </td>
 
-                          <td className="py-3 px-3 text-gray-600 dark:text-slate-400 font-mono text-xs">
+                          <td className="py-3 px-3 text-muted-foreground font-mono text-xs">
                             {s.dob
                               ? new Date(s.dob).toLocaleDateString('en-US', {
                                   month: 'short',
@@ -887,13 +887,13 @@ export default function StudentsPage() {
                                     }`}
                                   >
                                     <option
-                                      className="bg-white text-gray-900 dark:bg-white/5 dark:text-gray-100"
+                                      className="bg-white text-foreground dark:bg-white/5"
                                       value="TRUE"
                                     >
                                       Cleared
                                     </option>
                                     <option
-                                      className="bg-white text-gray-900 dark:bg-white/5 dark:text-gray-100"
+                                      className="bg-white text-foreground dark:bg-white/5"
                                       value="FALSE"
                                     >
                                       Pending
@@ -926,7 +926,7 @@ export default function StudentsPage() {
                                   <button
                                     onClick={() => handleReactivate(s.studentid)}
                                     disabled={loadingLeave === s.studentid}
-                                    className="p-1.5 text-gray-500 hover:text-green-600 hover:bg-green-50 rounded-md transition-colors dark:text-slate-400 dark:hover:text-green-400 dark:hover:bg-green-900/30"
+                                    className="p-1.5 text-muted-foreground hover:text-green-600 hover:bg-green-50 rounded-md transition-colors dark:hover:text-green-400 dark:hover:bg-green-900/30"
                                     title="Reactivate student"
                                   >
                                     {loadingLeave === s.studentid ? (
@@ -948,7 +948,7 @@ export default function StudentsPage() {
                                   </button>
                                   <button
                                     onClick={() => handleManageRedirect(s.studentid)}
-                                    className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors dark:text-slate-400 dark:hover:text-blue-400 dark:hover:bg-blue-900/30"
+                                    className="p-1.5 text-muted-foreground hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors dark:hover:text-blue-400 dark:hover:bg-blue-900/30"
                                     title="Edit"
                                   >
                                     <Edit className="w-4 h-4" />
@@ -956,7 +956,7 @@ export default function StudentsPage() {
                                   <button
                                     onClick={() => handleLeave(s.studentid)}
                                     disabled={loadingLeave === s.studentid}
-                                    className="p-1.5 text-gray-500 hover:text-orange-600 hover:bg-orange-50 rounded-md transition-colors dark:text-slate-400 dark:hover:text-orange-400 dark:hover:bg-orange-900/30"
+                                    className="p-1.5 text-muted-foreground hover:text-orange-600 hover:bg-orange-50 rounded-md transition-colors dark:hover:text-orange-400 dark:hover:bg-orange-900/30"
                                     title="Mark as left (inactive)"
                                   >
                                     {loadingLeave === s.studentid ? (
@@ -967,7 +967,7 @@ export default function StudentsPage() {
                                   </button>
                                   <button
                                     onClick={() => handleDelete(s.studentid)}
-                                    className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors dark:text-slate-400 dark:hover:text-red-400 dark:hover:bg-red-900/30"
+                                    className="p-1.5 text-muted-foreground hover:text-red-600 hover:bg-red-50 rounded-md transition-colors dark:hover:text-red-400 dark:hover:bg-red-900/30"
                                     title="Delete permanently"
                                   >
                                     <Trash2 className="w-4 h-4" />
@@ -1000,12 +1000,12 @@ export default function StudentsPage() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 16, scale: 0.98 }}
               onMouseDown={event => event.stopPropagation()}
-              className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-slate-900"
+              className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl"
             >
               <p className="text-xs font-bold uppercase tracking-[.16em] text-violet-600">
                 Student migration
               </p>
-              <h2 className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
+              <h2 className="mt-2 text-xl font-bold text-foreground">
                 Migration certificate
               </h2>
               <p className="mt-2 text-sm leading-6 text-slate-500">

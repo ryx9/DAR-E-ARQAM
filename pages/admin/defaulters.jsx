@@ -393,17 +393,17 @@ function DefaulterListContent() {
              <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 items-start">
                
                {/* Date Range */}
-               <div className="xl:col-span-1 space-y-4 border-b xl:border-b-0 xl:border-r border-gray-300 dark:border-gray-700 pb-6 xl:pb-0 xl:pr-6">
-                  <h3 className="text-sm font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2 flex items-center gap-2">
+               <div className="xl:col-span-1 space-y-4 border-b xl:border-b-0 xl:border-r border-border pb-6 xl:pb-0 xl:pr-6">
+                  <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-2">
                     <Filter className="w-4 h-4" /> Invoice Dates
                   </h3>
                   <div className="space-y-3">
                     <div>
-                      <Label className="ml-1 text-xs text-gray-600 dark:text-gray-400 font-semibold uppercase">From</Label>
+                      <Label className="ml-1 text-xs text-muted-foreground font-semibold uppercase">From</Label>
                       <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={glassInputClass} />
                     </div>
                     <div>
-                      <Label className="ml-1 text-xs text-gray-600 dark:text-gray-400 font-semibold uppercase">To</Label>
+                      <Label className="ml-1 text-xs text-muted-foreground font-semibold uppercase">To</Label>
                       <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={glassInputClass} />
                     </div>
                   </div>
@@ -412,13 +412,13 @@ function DefaulterListContent() {
                {/* Multi-Class Selection */}
                <div className="xl:col-span-2 space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider flex items-center gap-2">
+                    <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
                       <Users className="w-4 h-4" /> Select Classes
                     </h3>
                     <Button 
                       variant="ghost" 
                       size="sm" 
-                      className="h-8 text-xs font-semibold bg-white/30 dark:bg-white/5 hover:bg-white/50 dark:hover:bg-white/10 text-gray-800 dark:text-gray-200 transition-all rounded-md"
+                      className="h-8 text-xs font-semibold bg-white/30 dark:bg-white/5 hover:bg-white/50 dark:hover:bg-white/10 text-foreground transition-all rounded-md"
                       onClick={() => setSelectedClasses(new Set(classes.map(c => c.id)))}
                     >
                       Select All
@@ -431,7 +431,7 @@ function DefaulterListContent() {
                         className={`flex items-start gap-2 p-2.5 w-full rounded-lg border cursor-pointer transition-all text-sm font-medium shadow-sm backdrop-blur-md ${
                           selectedClasses.has(c.id) 
                             ? 'bg-blue-500/10 border-blue-500/50 text-blue-900 dark:bg-blue-500/20 dark:border-blue-500/50 dark:text-blue-100' 
-                            : 'bg-white/40 border-white/20 text-gray-700 dark:bg-black/20 dark:border-white/10 dark:text-gray-300 hover:bg-white/60 dark:hover:bg-white/5'
+                            : 'bg-white/40 border-white/20 text-muted-foreground dark:bg-black/20 dark:border-white/10 hover:bg-white/60 dark:hover:bg-white/5'
                         }`}
                       >
                         <input 
@@ -468,8 +468,8 @@ function DefaulterListContent() {
                    <MessageSquare className="w-6 h-6 text-blue-700 dark:text-blue-400" />
                  </div>
                  <div>
-                   <h3 className="font-bold text-lg text-gray-900 dark:text-white">Bulk Formal Reminders</h3>
-                   <p className="text-sm text-gray-600 dark:text-gray-400">Send formal WhatsApp/SMS notices to selected defaulters.</p>
+                   <h3 className="font-bold text-lg text-foreground">Bulk Formal Reminders</h3>
+                   <p className="text-sm text-muted-foreground">Send formal WhatsApp/SMS notices to selected defaulters.</p>
                  </div>
                </div>
                
@@ -489,9 +489,9 @@ function DefaulterListContent() {
           <div className={`${glassCardClass} !p-0 print:border-none print:shadow-none print:bg-transparent print:backdrop-blur-none`}>
              
              <div className="flex justify-between items-center p-5 border-b border-white/20 dark:border-white/10 bg-white/20 dark:bg-black/20 print:hidden">
-                 <h3 className="font-bold text-lg flex items-center gap-2 text-gray-800 dark:text-white">
+                 <h3 className="font-bold text-lg flex items-center gap-2 text-foreground">
                    Defaulter Records
-                   <span className="text-sm font-medium bg-white/40 dark:bg-white/10 px-2.5 py-0.5 rounded-full text-gray-700 dark:text-gray-300 border border-white/20">
+                   <span className="text-sm font-medium bg-white/40 dark:bg-white/10 px-2.5 py-0.5 rounded-full text-muted-foreground border border-white/20">
                      {defaulters.length} found
                    </span>
                  </h3>
@@ -502,7 +502,7 @@ function DefaulterListContent() {
                    <Loader />
                  </div>
              ) : defaulters.length === 0 ? (
-                 <div className="h-64 flex flex-col items-center justify-center text-gray-500 dark:text-gray-400 border-2 border-dashed border-gray-300 dark:border-gray-700 m-6 rounded-2xl print:hidden bg-white/10 dark:bg-black/10">
+                 <div className="h-64 flex flex-col items-center justify-center text-muted-foreground border-2 border-dashed border-border m-6 rounded-2xl print:hidden bg-white/10 dark:bg-black/10">
                    <CheckSquare className="w-10 h-10 mb-3 opacity-30" />
                    <p className="text-base font-medium">No defaulters found for the selected criteria.</p>
                  </div>
@@ -547,8 +547,8 @@ function DefaulterListContent() {
                                          />
                                      </td>
                                      <td className="p-4">
-                                         <div className="font-bold text-gray-900 dark:text-white print:text-black text-base">{student.name}</div>
-                                         <div className="text-xs text-gray-500 dark:text-gray-400 print:text-gray-600">{student.fathername} • {student.studentid}</div>
+                                         <div className="font-bold text-foreground print:text-black text-base">{student.name}</div>
+                                         <div className="text-xs text-muted-foreground print:text-gray-600">{student.fathername} • {student.studentid}</div>
                                      </td>
                                      <td className="p-4 font-medium print:text-black">
                                          <span className="bg-white/50 dark:bg-black/30 border border-white/20 dark:border-white/10 px-2 py-1 rounded-md text-xs">{student.className}</span>
@@ -565,7 +565,7 @@ function DefaulterListContent() {
                                      <td className="p-4 text-right font-medium text-orange-700 dark:text-orange-300 print:text-black">
                                          {student.stationeryCharges > 0 ? student.stationeryCharges.toLocaleString() : "-"}
                                      </td>
-                                     <td className="p-4 text-right font-medium text-gray-600 dark:text-gray-400 print:text-black">
+                                     <td className="p-4 text-right font-medium text-muted-foreground print:text-black">
                                          {student.arrears > 0 ? student.arrears.toLocaleString() : "-"}
                                      </td>
                                      <td className="p-4 text-right">
@@ -583,7 +583,7 @@ function DefaulterListContent() {
                              })}
                              
                              <tr className="bg-white/40 dark:bg-black/40 backdrop-blur-md font-bold print:bg-gray-100 text-base">
-                               <td colSpan={3} className="p-4 text-right print:hidden text-gray-900 dark:text-white">Grand Totals:</td>
+                               <td colSpan={3} className="p-4 text-right print:hidden text-foreground">Grand Totals:</td>
                                <td colSpan={2} className="p-4 text-right hidden print:table-cell text-black">Grand Totals:</td>
                                <td className="p-4 text-right text-blue-700 dark:text-blue-400 print:text-black">
                                  {defaulters.reduce((acc, curr) => acc + curr.currentTuition, 0).toLocaleString()}
@@ -597,7 +597,7 @@ function DefaulterListContent() {
                                <td className="p-4 text-right text-orange-700 dark:text-orange-400 print:text-black">
                                  {defaulters.reduce((acc, curr) => acc + curr.stationeryCharges, 0).toLocaleString()}
                                </td>
-                               <td className="p-4 text-right text-gray-900 dark:text-white print:text-black">
+                               <td className="p-4 text-right text-foreground print:text-black">
                                  {defaulters.reduce((acc, curr) => acc + curr.arrears, 0).toLocaleString()}
                                </td>
                                <td className="p-4 text-right font-mono text-red-600 dark:text-red-500 print:text-black">
@@ -612,7 +612,7 @@ function DefaulterListContent() {
                  </div>
              )}
           </div>
-          {defaulters.length > 0 && <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          {defaulters.length > 0 && <section className="rounded-2xl border border-border bg-card p-5">
             <h2 className="text-lg font-bold">Time since last payment</h2>
             <p className="mt-1 text-xs text-slate-500">Calendar months since the most recent recorded payment as of {endDate}. Students who paid in the end month are omitted.</p>
             <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">{['1 month', '2 months', '3 months or more', 'No recorded payment'].map((label, index) => {
@@ -624,7 +624,7 @@ function DefaulterListContent() {
                 const gap = endYear * 12 + endMonth - (year * 12 + month)
                 return index === 0 ? gap === 1 : index === 1 ? gap === 2 : index === 2 ? gap >= 3 : false
               })
-              return <div key={label} className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"><h3 className="font-semibold">{label} <span className="text-slate-500">({members.length})</span></h3>{members.length ? <ul className="mt-2 space-y-2 text-sm">{members.map(student => <li key={student.studentid}>{student.name}<span className="block text-xs text-slate-500">{student.className} · {student.lastPaymentAt ? new Date(student.lastPaymentAt).toLocaleDateString('en-GB', { timeZone: 'Asia/Karachi' }) : 'Never recorded'}</span></li>)}</ul> : <p className="mt-2 text-xs text-slate-500">No students</p>}</div>
+              return <div key={label} className="rounded-xl border border-border p-4"><h3 className="font-semibold">{label} <span className="text-slate-500">({members.length})</span></h3>{members.length ? <ul className="mt-2 space-y-2 text-sm">{members.map(student => <li key={student.studentid}>{student.name}<span className="block text-xs text-slate-500">{student.className} · {student.lastPaymentAt ? new Date(student.lastPaymentAt).toLocaleDateString('en-GB', { timeZone: 'Asia/Karachi' }) : 'Never recorded'}</span></li>)}</ul> : <p className="mt-2 text-xs text-slate-500">No students</p>}</div>
             })}</div>
           </section>}
         </div>

@@ -221,7 +221,7 @@ export default function PTMPage() {
                 {className(meeting.class_id) || 'Multi-class'} · {participants.length} students
               </span>
             </div>
-            <details className="rounded-xl bg-slate-50 px-4 py-3 dark:bg-slate-800/60">
+            <details className="rounded-xl bg-muted/60 px-4 py-3">
               <summary className="cursor-pointer text-sm font-semibold">
                 Agenda and parent instructions
               </summary>
@@ -239,7 +239,7 @@ export default function PTMPage() {
               <button
                 key={key}
                 aria-pressed={tab === key}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold ${tab === key ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'hover:bg-slate-50 dark:hover:bg-slate-800'}`}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold ${tab === key ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'hover:bg-muted/60'}`}
                 onClick={() => setTab(key)}
               >
                 <Icon size={16} />
@@ -251,7 +251,7 @@ export default function PTMPage() {
           {notice && <Notice>{notice}</Notice>}
           {tab === 'attendance' ? (
             <section className={panel + ' overflow-hidden'} aria-label="Attendance roster">
-              <div className="space-y-3 border-b border-slate-200 p-4 dark:border-slate-800 md:p-5">
+              <div className="space-y-3 border-b border-border p-4 md:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="text-lg font-bold">Parent attendance</h2>
@@ -261,13 +261,13 @@ export default function PTMPage() {
                     </p>
                   </div>
                   <span className={muted}>
-                    <strong className="text-slate-900 dark:text-white">
+                    <strong className="text-foreground">
                       {counts.present + counts.absent}
                     </strong>{' '}
                     of {participants.length} marked
                   </span>
                 </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                <div className="h-1.5 overflow-hidden rounded-full bg-muted/60">
                   <div
                     className="h-full bg-blue-600 transition-all"
                     style={{
@@ -293,7 +293,7 @@ export default function PTMPage() {
                       onClick={() => setStatus(key)}
                     >
                       {label}
-                      <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                      <span className="text-xs tabular-nums text-muted-foreground">
                         {count}
                       </span>
                     </button>
@@ -340,7 +340,7 @@ export default function PTMPage() {
                     : 'No students are registered for this meeting.'}
                 </Empty>
               ) : (
-                <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+                <ul className="divide-y divide-border/70">
                   {visible.map(p => (
                     <li
                       key={p.id}
@@ -405,8 +405,8 @@ export default function PTMPage() {
                     <section key={kind} className={panel + ' space-y-3 p-4'}>
                       <h2 className="font-bold">{label}</h2>
                       <p className={muted}>
-                        <strong className="text-slate-900 dark:text-white">{queued}</strong> queued
-                        · <strong className="text-slate-900 dark:text-white">{sent}</strong> marked
+                        <strong className="text-foreground">{queued}</strong> queued
+                        · <strong className="text-foreground">{sent}</strong> marked
                         sent
                       </p>
                       <button

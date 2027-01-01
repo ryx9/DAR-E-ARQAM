@@ -321,7 +321,7 @@ function ManageStudentContent() {
                   {inquiryResults.map(inq => (
                     <div key={inq.id} className="flex justify-between items-center p-3 rounded-lg bg-white/60 dark:bg-white/5 border border-white/20 shadow-sm">
                       <div>
-                        <p className="font-bold text-sm text-gray-800 dark:text-gray-200">{inq.name}</p>
+                        <p className="font-bold text-sm text-foreground">{inq.name}</p>
                         <p className="text-xs text-gray-500">
                           {inq.father_name || inq.fathername || "—"} &nbsp;·&nbsp; {inq.mobile || inq.mobilenumber || "—"}
                         </p>
@@ -348,7 +348,7 @@ function ManageStudentContent() {
                 <User className="w-24 h-24" />
               </div>
               
-              <h2 className="text-xl font-bold flex items-center gap-2 mb-6 text-gray-800 dark:text-white">
+              <h2 className="text-xl font-bold flex items-center gap-2 mb-6 text-foreground">
                 <BadgeCheck className="w-6 h-6 text-blue-600 dark:text-white" /> 
                 Student Identity
               </h2>
@@ -357,7 +357,7 @@ function ManageStudentContent() {
                 
                 {/* ID INPUT */}
                 <div className="col-span-1 md:col-span-2">
-                    <Label className="text-gray-700 dark:text-gray-300 font-semibold ml-1">Student ID (Roll No)</Label>
+                    <Label className="text-muted-foreground font-semibold ml-1">Student ID (Roll No)</Label>
                     <div className="relative mt-1.5">
                       <Hash className="absolute left-3 top-2.5 h-4 w-4 text-blue-600 dark:text-blue-400" />
                       <Input 
@@ -372,17 +372,17 @@ function ManageStudentContent() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="ml-1 text-gray-700 dark:text-gray-300">Full Name <span className="text-red-500">*</span></Label>
+                  <Label className="ml-1 text-muted-foreground">Full Name <span className="text-red-500">*</span></Label>
                   <Input required className={glassInputClass} value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} placeholder="Student Name" />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="ml-1 text-gray-700 dark:text-gray-300">Father Name</Label>
+                  <Label className="ml-1 text-muted-foreground">Father Name</Label>
                   <Input className={glassInputClass} value={formData.fathername} onChange={e => setFormData({...formData, fathername: e.target.value})} placeholder="Parent/Guardian Name" />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="ml-1 text-gray-700 dark:text-gray-300">Mobile Number</Label>
+                  <Label className="ml-1 text-muted-foreground">Mobile Number</Label>
                   <div className="relative">
                     <Phone className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
                     <Input className={`${glassInputClass} pl-9`} value={formData.mobilenumber} onChange={e => setFormData({...formData, mobilenumber: e.target.value})} placeholder="0300-1234567" />
@@ -390,12 +390,12 @@ function ManageStudentContent() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="ml-1 text-gray-700 dark:text-gray-300">Date of Birth</Label>
+                  <Label className="ml-1 text-muted-foreground">Date of Birth</Label>
                   <Input type="date" className={glassInputClass} value={formData.dob} onChange={e => setFormData({...formData, dob: e.target.value})} />
                 </div>
 
                 <div className="space-y-1.5">
-                    <Label className="ml-1 text-gray-700 dark:text-gray-300">Gender</Label>
+                    <Label className="ml-1 text-muted-foreground">Gender</Label>
                     <select 
                       className={`flex h-10 w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 ${glassInputClass}`}
                       value={formData.gender}
@@ -407,7 +407,7 @@ function ManageStudentContent() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="ml-1 text-gray-700 dark:text-gray-300">Address</Label>
+                  <Label className="ml-1 text-muted-foreground">Address</Label>
                   <Input className={glassInputClass} value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} placeholder="City / Area" />
                 </div>
               </div>
@@ -419,14 +419,14 @@ function ManageStudentContent() {
                 <BookOpen className="w-24 h-24" />
               </div>
 
-              <h2 className="text-xl font-bold flex items-center gap-2 mb-6 text-gray-800 dark:text-white">
+              <h2 className="text-xl font-bold flex items-center gap-2 mb-6 text-foreground">
                 <DollarSign className="w-6 h-6 text-green-600 dark:text-white" /> 
                 Academic & Fee Structure
               </h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
                 <div className="space-y-1.5">
-                  <Label className="ml-1 text-gray-700 dark:text-gray-300">Assign Class <span className="text-red-500">*</span></Label>
+                  <Label className="ml-1 text-muted-foreground">Assign Class <span className="text-red-500">*</span></Label>
                   <select 
                     className={`flex h-10 w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 ${glassInputClass}`}
                     value={formData.class_id}
@@ -439,7 +439,7 @@ function ManageStudentContent() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="ml-1 text-gray-700 dark:text-gray-300">Joining Date</Label>
+                  <Label className="ml-1 text-muted-foreground">Joining Date</Label>
                   <div className="relative">
                     <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
                     <Input type="date" className={`${glassInputClass} pl-9`} value={formData.joining_date} onChange={e => setFormData({...formData, joining_date: e.target.value})} />
@@ -447,7 +447,7 @@ function ManageStudentContent() {
                 </div>
 
                 <div className="space-y-1.5 md:col-span-2">
-                  <Label className="ml-1 text-gray-700 dark:text-gray-300">Monthly Tuition Fee (PKR) <span className="text-red-500">*</span></Label>
+                  <Label className="ml-1 text-muted-foreground">Monthly Tuition Fee (PKR) <span className="text-red-500">*</span></Label>
                   <div className="relative">
                     <DollarSign className="absolute left-3 top-2.5 h-4 w-4 text-green-600" />
                     <Input 
@@ -469,32 +469,32 @@ function ManageStudentContent() {
                   <div className="flex items-center gap-3">
                     <FileText className="w-6 h-6 text-blue-600 dark:text-white" />
                     <div>
-                      <h2 className="text-xl font-bold text-gray-800 dark:text-white">First Invoice Details</h2>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">Mandatory for new admissions</p>
+                      <h2 className="text-xl font-bold text-foreground">First Invoice Details</h2>
+                      <p className="text-xs text-muted-foreground font-medium">Mandatory for new admissions</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="animate-in fade-in slide-in-from-top-4 space-y-5 pt-4 border-t border-gray-200/30 dark:border-white/10 relative z-10">
+                <div className="animate-in fade-in slide-in-from-top-4 space-y-5 pt-4 border-t border-border relative z-10">
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    <div><Label htmlFor="admission-invoice-date" className="text-xs font-bold text-gray-500 dark:text-gray-300 uppercase">Invoice Date</Label><Input id="admission-invoice-date" type="date" required className={glassInputClass} value={invoiceData.invoiceDate} onChange={e => {
+                    <div><Label htmlFor="admission-invoice-date" className="text-xs font-bold text-muted-foreground uppercase">Invoice Date</Label><Input id="admission-invoice-date" type="date" required className={glassInputClass} value={invoiceData.invoiceDate} onChange={e => {
                       const next = e.target.value
                       setInvoiceData(prev => ({ ...prev, invoiceDate: next, ...(next && next.slice(0, 7) !== prev.invoiceDate.slice(0, 7) ? { dueDate: `${next.slice(0, 7)}-10`, feeLabel: feeLabelForDate(next) } : {}) }))
                     }} /></div>
-                    <div><Label htmlFor="admission-due-date" className="text-xs font-bold text-gray-500 dark:text-gray-300 uppercase">Due Date</Label><Input id="admission-due-date" type="date" required className={glassInputClass} value={invoiceData.dueDate} onChange={e => setInvoiceData(prev => ({ ...prev, dueDate: e.target.value }))} /></div>
-                    <div><Label htmlFor="admission-fee-label" className="text-xs font-bold text-gray-500 dark:text-gray-300 uppercase">Main Fee Label (e.g. Tuition Fee)</Label><Input id="admission-fee-label" required className={glassInputClass} value={invoiceData.feeLabel} onChange={e => setInvoiceData(prev => ({ ...prev, feeLabel: e.target.value }))} /></div>
+                    <div><Label htmlFor="admission-due-date" className="text-xs font-bold text-muted-foreground uppercase">Due Date</Label><Input id="admission-due-date" type="date" required className={glassInputClass} value={invoiceData.dueDate} onChange={e => setInvoiceData(prev => ({ ...prev, dueDate: e.target.value }))} /></div>
+                    <div><Label htmlFor="admission-fee-label" className="text-xs font-bold text-muted-foreground uppercase">Main Fee Label (e.g. Tuition Fee)</Label><Input id="admission-fee-label" required className={glassInputClass} value={invoiceData.feeLabel} onChange={e => setInvoiceData(prev => ({ ...prev, feeLabel: e.target.value }))} /></div>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="space-y-1">
-                        <Label className="text-xs font-bold text-gray-500 dark:text-gray-300 uppercase">Admission Fee</Label>
+                        <Label className="text-xs font-bold text-muted-foreground uppercase">Admission Fee</Label>
                         <Input type="number" className={glassInputClass} value={invoiceData.admission_fee} onChange={e => setInvoiceData({...invoiceData, admission_fee: e.target.value})} />
                     </div>
                     <div className="space-y-1">
-                        <Label className="text-xs font-bold text-gray-500 dark:text-gray-300 uppercase">Annual Charges</Label>
+                        <Label className="text-xs font-bold text-muted-foreground uppercase">Annual Charges</Label>
                         <Input type="number" className={glassInputClass} value={invoiceData.annual_charges} onChange={e => setInvoiceData({...invoiceData, annual_charges: e.target.value})} />
                     </div>
                     <div className="space-y-1">
-                        <Label className="text-xs font-bold text-gray-500 dark:text-gray-300 uppercase">Stationery/Books</Label>
+                        <Label className="text-xs font-bold text-muted-foreground uppercase">Stationery/Books</Label>
                         <Input type="number" className={glassInputClass} value={invoiceData.stationery_charges} onChange={e => setInvoiceData({...invoiceData, stationery_charges: e.target.value})} />
                     </div>
                     <div className="space-y-1">
@@ -504,12 +504,12 @@ function ManageStudentContent() {
                   </div>
 
                   <div className="flex flex-col sm:flex-row justify-between items-end gap-4 bg-white/30 dark:bg-black/20 p-4 rounded-xl backdrop-blur-md border border-white/20">
-                    <div className="text-xs text-gray-600 dark:text-gray-400 italic max-w-xs">
+                    <div className="text-xs text-muted-foreground italic max-w-xs">
                         Formula: Monthly Fee ({formData.monthly_fee}) + Admission + Annual + Stationery - Discount.
                     </div>
                     <div className="text-right">
                       <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Total Payable Now</p>
-                      <p className="text-3xl font-black text-gray-900 dark:text-white leading-none drop-shadow-sm">
+                      <p className="text-3xl font-black text-foreground leading-none drop-shadow-sm">
                         <span className="text-sm font-normal text-gray-500 mr-1">PKR</span>
                         {(
                           Number(formData.monthly_fee || 0) + 

@@ -182,7 +182,7 @@ export default function InquiryWorkspace() {
               {family.map(member => (
                 <div
                   key={member.id}
-                  className={`flex items-center gap-2 rounded-xl px-2 py-1 transition ${String(member.id) === activeId ? 'bg-indigo-600 text-white' : 'hover:bg-slate-50 dark:hover:bg-white/5'}`}
+                  className={`flex items-center gap-2 rounded-xl px-2 py-1 transition ${String(member.id) === activeId ? 'bg-indigo-600 text-white' : 'hover:bg-muted/60'}`}
                 >
                   <input
                     type="checkbox"
@@ -337,7 +337,7 @@ export default function InquiryWorkspace() {
               </div>
             </div>
 
-            <div className="mt-4 flex gap-3 border-y border-slate-100 py-3 text-xs font-bold dark:border-white/10">
+            <div className="mt-4 flex gap-3 border-y border-border py-3 text-xs font-bold">
               <button
                 onClick={() => setSelectedIds(family.map(member => String(member.id)))}
                 className="text-indigo-600 hover:text-indigo-800 dark:text-indigo-300"
@@ -404,7 +404,7 @@ export default function InquiryWorkspace() {
               </Button>
             </div>
 
-            <div className="mt-5 border-t border-slate-100 pt-5 dark:border-white/10">
+            <div className="mt-5 border-t border-border pt-5">
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Family documents
               </p>

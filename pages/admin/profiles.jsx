@@ -471,7 +471,7 @@ export default function ProfilesPage() {
     switch(role) {
       case 'superadmin': return <span className="px-2 py-1 bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 rounded text-xs font-bold uppercase flex items-center gap-1 w-max"><ShieldAlert className="w-3 h-3"/> Super Admin</span>
       case 'admin': return <span className="px-2 py-1 bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 rounded text-xs font-bold uppercase flex items-center gap-1 w-max"><Shield className="w-3 h-3"/> Admin</span>
-      default: return <span className="px-2 py-1 bg-gray-100 text-gray-700 dark:bg-slate-800 dark:text-slate-300 rounded text-xs font-bold uppercase flex items-center gap-1 w-max"><UserCog className="w-3 h-3"/> Teacher</span>
+      default: return <span className="px-2 py-1 bg-muted/60 text-muted-foreground rounded text-xs font-bold uppercase flex items-center gap-1 w-max"><UserCog className="w-3 h-3"/> Teacher</span>
     }
   }
 
@@ -548,7 +548,7 @@ export default function ProfilesPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-slate-500" />
               <Input
                 placeholder="Search name, email, or phone..."
-                className="pl-10 h-10 rounded-lg bg-white border-gray-200 text-gray-900 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100 dark:placeholder:text-slate-400"
+                className="pl-10 h-10 rounded-lg bg-card border-border text-foreground dark:placeholder:text-slate-400"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
               />
@@ -558,7 +558,7 @@ export default function ProfilesPage() {
           {/* --- FILTERS --- */}
           <div className="flex flex-col gap-4 mb-6">
             <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-hide">
-              <div className="flex items-center gap-2 text-gray-500 dark:text-slate-400 mr-2 shrink-0">
+              <div className="flex items-center gap-2 text-muted-foreground mr-2 shrink-0">
                 <Filter className="w-4 h-4" />
                 <span className="text-xs font-bold uppercase tracking-wider">Role</span>
               </div>
@@ -568,7 +568,7 @@ export default function ProfilesPage() {
                 className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all border ${
                   filterRoles.length === 0
                     ? "bg-blue-600 text-white border-blue-600 shadow-md"
-                    : "bg-white text-gray-600 border-gray-200 hover:border-blue-300 hover:text-blue-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700"
+                    : "bg-card text-muted-foreground border-border hover:border-blue-300 hover:text-blue-600 dark:hover:bg-slate-700"
                 }`}
               >
                 All Roles
@@ -583,7 +583,7 @@ export default function ProfilesPage() {
                     className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all border capitalize ${
                       isActive
                         ? "bg-blue-600 text-white border-blue-600 shadow-md"
-                        : "bg-white text-gray-600 border-gray-200 hover:border-blue-300 hover:text-blue-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700"
+                        : "bg-card text-muted-foreground border-border hover:border-blue-300 hover:text-blue-600 dark:hover:bg-slate-700"
                     }`}
                   >
                     {role}
@@ -641,7 +641,7 @@ export default function ProfilesPage() {
                         <select
                           value={targetRole}
                           onChange={(e) => setTargetRole(e.target.value)}
-                          className="h-8 text-black bg-white text-sm rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-blue-200 capitalize"
+                          className="h-8 text-black bg-card text-sm rounded-md border-border shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:text-blue-200 capitalize"
                         >
                           <option value="">Change role...</option>
                           {roles.map(r => <option key={r} value={r}>{r}</option>)}
@@ -657,7 +657,7 @@ export default function ProfilesPage() {
                       </div>
                     )}
 
-                    <Button size="sm" variant="ghost" onClick={() => { setSelectedProfiles([]); setTargetRole(""); }} className="text-gray-600 hover:text-gray-800 dark:text-slate-400 dark:hover:text-slate-200 h-8 ml-auto md:ml-0">
+                    <Button size="sm" variant="ghost" onClick={() => { setSelectedProfiles([]); setTargetRole(""); }} className="text-muted-foreground hover:text-gray-800 dark:hover:text-slate-200 h-8 ml-auto md:ml-0">
                       Cancel
                     </Button>
                   </div>
@@ -708,7 +708,7 @@ export default function ProfilesPage() {
                           selectedProfiles.includes(p.id) ? "bg-blue-50 dark:bg-blue-900/20" : 
                           rowStatus === "pending" ? "bg-amber-50/40 hover:bg-amber-50/70 dark:bg-amber-900/10 dark:hover:bg-amber-900/20" :
                           rowStatus === "blocked" ? "bg-red-50/30 hover:bg-red-50/60 dark:bg-red-900/10 dark:hover:bg-red-900/20" : 
-                          "hover:bg-gray-50 dark:hover:bg-slate-800/50"
+                          "hover:bg-muted/60"
                         }`}>
                           <td className="py-3 pl-6">
                             <input type="checkbox" className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer dark:border-slate-600 dark:bg-slate-700 dark:checked:bg-blue-600"
@@ -717,16 +717,16 @@ export default function ProfilesPage() {
                             />
                           </td>
                           <td className="py-3 px-3">
-                            <div className="font-semibold text-gray-900 dark:text-slate-200">
+                            <div className="font-semibold text-foreground">
                               {p.name || <span className="text-gray-400 italic">Unnamed</span>}
                               {isSelf && <span className="ml-2 rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">You</span>}
                             </div>
-                            <div className="text-xs text-gray-400 dark:text-slate-500 font-mono mt-0.5 truncate w-32 md:w-auto" title={p.id}>
+                            <div className="text-xs text-muted-foreground font-mono mt-0.5 truncate w-32 md:w-auto" title={p.id}>
                               ID: {p.id.split('-')[0]}...
                             </div>
                           </td>
                           <td className="py-3 px-3">
-                            <div className="flex items-center text-gray-600 dark:text-slate-400 text-sm mb-1">
+                            <div className="flex items-center text-muted-foreground text-sm mb-1">
                               <Mail className="w-3 h-3 mr-1.5 shrink-0" /> {p.email}
                             </div>
                             <div className="flex items-center text-gray-500 dark:text-slate-500 text-xs font-mono">
@@ -806,11 +806,11 @@ export default function ProfilesPage() {
           >
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white dark:bg-slate-900 text-gray-900 dark:text-white rounded-xl shadow-2xl border border-gray-200 dark:border-slate-800 w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]"
+              className="bg-card text-foreground rounded-xl shadow-2xl border border-border w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]"
             >
-              <div className="p-5 border-b border-gray-100 dark:border-slate-800 flex justify-between items-center shrink-0">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Edit Profile</h3>
-                <button onClick={() => setEditingProfile(null)} className="text-gray-400 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-200">
+              <div className="p-5 border-b border-border flex justify-between items-center shrink-0">
+                <h3 className="text-lg font-semibold text-foreground">Edit Profile</h3>
+                <button onClick={() => setEditingProfile(null)} className="text-muted-foreground hover:text-gray-600 dark:hover:text-gray-200">
                   <XCircle className="w-5 h-5" />
                 </button>
               </div>
@@ -821,31 +821,31 @@ export default function ProfilesPage() {
                 ) : (
                   <>
                     <div>
-                      <label className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1">Full Name</label>
+                      <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">Full Name</label>
                       <Input 
                         value={editForm.name} 
                         onChange={e => setEditForm({...editForm, name: e.target.value})}
                         placeholder="E.g. Jane Doe"
-                        className="bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500"
+                        className="bg-card border-border text-foreground placeholder:text-gray-400 dark:placeholder:text-gray-500"
                       />
                     </div>
                     
                     <div>
-                      <label className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1">Mobile Number</label>
+                      <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">Mobile Number</label>
                       <Input 
                         value={editForm.mobilenumber} 
                         onChange={e => setEditForm({...editForm, mobilenumber: e.target.value})}
                         placeholder="0300-0000000"
-                        className="bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500"
+                        className="bg-card border-border text-foreground placeholder:text-gray-400 dark:placeholder:text-gray-500"
                       />
                     </div>
                     
                     <div>
-                      <label className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1">Role</label>
+                      <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">Role</label>
                       <select 
                         value={editForm.role} 
                         onChange={e => setEditForm({...editForm, role: e.target.value})}
-                        className="w-full h-10 px-3 rounded-md border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 capitalize"
+                        className="w-full h-10 px-3 rounded-md border border-border bg-card text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 capitalize"
                       >
                         {roles.map(r => <option key={r} value={r}>{r}</option>)}
                       </select>
@@ -854,7 +854,7 @@ export default function ProfilesPage() {
                     {editForm.role === 'admin' && (
                       <fieldset className="space-y-3 rounded-lg border p-3" disabled={!accessAvailable}>
                         <legend className="px-1 text-sm font-semibold">Admin page access</legend>
-                        <p className="text-xs text-gray-500 dark:text-slate-400">Module switches are master controls. Use the page switches to grant access to specific pages.</p>
+                        <p className="text-xs text-muted-foreground">Module switches are master controls. Use the page switches to grant access to specific pages.</p>
                         {ADMIN_MODULES.map(module => (
                           <section key={module.key} className="space-y-2 border-t pt-3 first:border-t-0 first:pt-0">
                             <label className="flex items-start gap-2 text-sm font-semibold">
@@ -903,9 +903,9 @@ export default function ProfilesPage() {
                             </div>
                           </section>
                         ))}
-                        <p className="text-xs text-gray-500 dark:text-slate-400">Fee pages and admissions also require both Fees and Students modules.</p>
-                        <p className="text-xs text-gray-500 dark:text-slate-400">The contact and fee checkbox only controls student list and award sheet reports; it does not restrict database access or other pages.</p>
-                        <p className="text-xs text-gray-500 dark:text-slate-400">To print invoices from Fee reports, enable both Fee reports and Print fee invoices.</p>
+                        <p className="text-xs text-muted-foreground">Fee pages and admissions also require both Fees and Students modules.</p>
+                        <p className="text-xs text-muted-foreground">The contact and fee checkbox only controls student list and award sheet reports; it does not restrict database access or other pages.</p>
+                        <p className="text-xs text-muted-foreground">To print invoices from Fee reports, enable both Fee reports and Print fee invoices.</p>
                         {!accessAvailable && <p className="text-xs text-amber-700 dark:text-amber-300">Page-level admin access is pending database activation.</p>}
                       </fieldset>
                     )}
@@ -916,15 +916,15 @@ export default function ProfilesPage() {
                           initial={{ opacity: 0, height: 0 }} 
                           animate={{ opacity: 1, height: 'auto' }} 
                           exit={{ opacity: 0, height: 0 }}
-                          className="pt-2 border-t border-gray-100 dark:border-slate-800"
+                          className="pt-2 border-t border-border"
                         >
-                          <label className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                          <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
                             Special class assignments (in addition to published timetable)
                           </label>
                           <p className="mb-3 text-sm text-gray-500">From published timetable: {timetableClasses.map(id => availableClasses.find(c => String(c.id) === id)?.name || id).join(', ') || 'None'}. Change those assignments in Timetable; the checkboxes below grant extra access.</p>
-                          <div className="bg-gray-50 dark:bg-slate-800/50 p-3 rounded-lg border border-gray-200 dark:border-slate-700 max-h-48 overflow-y-auto">
+                          <div className="bg-muted/60 p-3 rounded-lg border border-border max-h-48 overflow-y-auto">
                             {availableClasses.length === 0 ? (
-                              <p className="text-sm text-gray-500 dark:text-slate-400 italic">No classes available.</p>
+                              <p className="text-sm text-muted-foreground italic">No classes available.</p>
                             ) : (
                               <div className="grid grid-cols-2 gap-3">
                                 {availableClasses.map(cls => (
@@ -935,7 +935,7 @@ export default function ProfilesPage() {
                                       onChange={() => handleClassToggle(cls.id)}
                                       className="rounded border-gray-300 dark:border-slate-600 text-blue-600 focus:ring-blue-500 dark:bg-slate-700 dark:checked:bg-blue-600 cursor-pointer"
                                     />
-                                    <span className="text-sm text-gray-700 dark:text-slate-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors truncate">
+                                    <span className="text-sm text-muted-foreground group-hover:text-gray-900 dark:group-hover:text-white transition-colors truncate">
                                       {cls.name}
                                     </span>
                                   </label>
@@ -947,9 +947,9 @@ export default function ProfilesPage() {
                       )}
                     </AnimatePresence>
 
-                    <div className="pt-4 border-t border-gray-100 dark:border-slate-800 space-y-3">
+                    <div className="pt-4 border-t border-border space-y-3">
                       <div>
-                        <label className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1">New Password</label>
+                        <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">New Password</label>
                         <div className="relative">
                           <Input
                             type={showNewPassword ? "text" : "password"}
@@ -957,30 +957,30 @@ export default function ProfilesPage() {
                             value={newPassword}
                             onChange={e => setNewPassword(e.target.value)}
                             placeholder="At least 8 characters"
-                            className="pr-10 bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500"
+                            className="pr-10 bg-card border-border text-foreground placeholder:text-gray-400 dark:placeholder:text-gray-500"
                           />
                           <button
                             type="button"
                             onClick={() => setShowNewPassword(prev => !prev)}
                             aria-label={showNewPassword ? "Hide password" : "Show password"}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-slate-400"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                           >
                             {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
                         </div>
                       </div>
                       <div>
-                        <label className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1">Confirm Password</label>
+                        <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">Confirm Password</label>
                         <Input
                           type={showNewPassword ? "text" : "password"}
                           autoComplete="new-password"
                           value={confirmPassword}
                           onChange={e => setConfirmPassword(e.target.value)}
                           placeholder="Re-enter the new password"
-                          className="bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500"
+                          className="bg-card border-border text-foreground placeholder:text-gray-400 dark:placeholder:text-gray-500"
                         />
                       </div>
-                      <p className="text-xs text-gray-500 dark:text-slate-400">
+                      <p className="text-xs text-muted-foreground">
                         This updates the account directly in Supabase Auth by profile ID. The email address does not need to be valid.
                       </p>
                       <Button
@@ -996,7 +996,7 @@ export default function ProfilesPage() {
                 )}
               </div>
               
-              <div className="p-5 bg-gray-50 dark:bg-slate-800/50 border-t border-gray-100 dark:border-slate-800 flex justify-end gap-3 shrink-0">
+              <div className="p-5 bg-muted/60 border-t border-border flex justify-end gap-3 shrink-0">
                 <Button variant="outline" onClick={() => setEditingProfile(null)} className="dark:bg-slate-800 dark:border-slate-700 dark:text-white dark:hover:bg-slate-700">Cancel</Button>
                 <Button onClick={handleSaveProfile} disabled={saveLoading || modalLoading} className="bg-blue-600 hover:bg-blue-700 text-white min-w-[100px]">
                   {saveLoading ? <Loader small /> : "Save Changes"}

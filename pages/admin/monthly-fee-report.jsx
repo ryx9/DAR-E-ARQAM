@@ -176,13 +176,13 @@ export default function MonthlyFeeReport() {
               { label: 'Monthly Fee Overview' },
             ]}
           />
-          <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-4">
+          <section className="grid gap-4 rounded-2xl border border-border bg-card p-5 md:grid-cols-4">
             <label className="text-sm font-medium">
               Class
               <select
                 value={classId}
                 onChange={e => setClassId(e.target.value)}
-                className="mt-2 h-10 w-full rounded-md border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-800"
+                className="mt-2 h-10 w-full rounded-md border border-border bg-card px-3"
               >
                 <option value="all">All classes</option>
                 {classes.map(c => (
@@ -261,7 +261,7 @@ export default function MonthlyFeeReport() {
                               <th
                                 key={month}
                                 colSpan="2"
-                                className="border-l border-slate-200 p-2 text-center dark:border-slate-700"
+                                className="border-l border-border p-2 text-center"
                               >
                                 {monthLabel(month)}
                               </th>
@@ -282,7 +282,7 @@ export default function MonthlyFeeReport() {
                           {rows.map(row => (
                             <tr
                               key={row.studentid}
-                              className="border-t border-slate-100 dark:border-slate-800"
+                              className="border-t border-border"
                             >
                               <td className="p-3">{row.studentid}</td>
                               <td className="p-3 font-medium">{row.name}</td>
@@ -311,17 +311,17 @@ export default function MonthlyFeeReport() {
                 );
               })}
               {!report.rows.length && (
-                <p className="rounded-xl bg-white p-8 text-center text-sm text-slate-500 dark:bg-slate-900">
+                <p className="rounded-xl bg-card p-8 text-center text-sm text-slate-500">
                   No active students found.
                 </p>
               )}
               {report.rows.length > 0 && (
-                <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                <section className="rounded-2xl border border-border bg-card p-5">
                   <h2 className="text-lg font-bold">Time since last payment</h2>
                   <p className="mt-1 text-xs text-slate-500">Calendar months since the latest recorded payment as of {report.end}. Students who paid in the end month are omitted.</p>
                   <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                     {paymentAgeGroups(report.rows, report.end).map((members, index) => (
-                      <div key={index} className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                      <div key={index} className="rounded-xl border border-border p-4">
                         <h3 className="font-semibold">{['1 month', '2 months', '3 months or more', 'No recorded payment'][index]} <span className="text-slate-500">({members.length})</span></h3>
                         {members.length ? <ul className="mt-2 space-y-2 text-sm">{members.map(student => <li key={student.studentid}>{student.name}<span className="block text-xs text-slate-500">{report.classes.find(c => String(c.id) === String(student.class_id))?.name || '—'} · {student.lastPaymentAt ? new Date(student.lastPaymentAt).toLocaleDateString('en-GB', { timeZone: 'Asia/Karachi' }) : 'Never recorded'}</span></li>)}</ul> : <p className="mt-2 text-xs text-slate-500">No students</p>}
                       </div>

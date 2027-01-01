@@ -733,7 +733,7 @@ export default function DatesheetBuilder() {
           </div>
         )}
         <section className={`${card} overflow-hidden`}>
-          <div className="grid divide-y divide-gray-100 dark:divide-white/10 md:grid-cols-3 md:divide-x md:divide-y-0">
+          <div className="grid divide-y divide-border/70 md:grid-cols-3 md:divide-x md:divide-y-0">
             {[
               [
                 '1',
@@ -772,7 +772,7 @@ export default function DatesheetBuilder() {
                   </span>
                   <div>
                     <p className="text-sm font-semibold">{name}</p>
-                    <p className="text-xs text-gray-500 dark:text-slate-400">{status}</p>
+                    <p className="text-xs text-muted-foreground">{status}</p>
                   </div>
                 </div>
               );
@@ -817,7 +817,7 @@ export default function DatesheetBuilder() {
         <section className={`${card} p-5`}>
           <div className="mb-4">
             <h2 className="font-semibold">Linked review windows</h2>
-            <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
+            <p className="mt-1 text-sm text-muted-foreground">
               Save the attendance period and optional parent-meeting period with this datesheet so
               reports and result cards use the same academic context.
             </p>
@@ -862,7 +862,7 @@ export default function DatesheetBuilder() {
           </div>
         </section>
         <section className={`${card} overflow-hidden`}>
-          <div className="flex flex-col gap-4 border-b border-gray-200 bg-gray-50/70 p-5 dark:border-white/10 dark:bg-white/[.03] lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-4 border-b border-border bg-gray-50/70 p-5 dark:bg-white/[.03] lg:flex-row lg:items-end lg:justify-between">
             <div className="min-w-0 flex-1 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-lg font-semibold">Schedules in this examination period</h2>
@@ -870,7 +870,7 @@ export default function DatesheetBuilder() {
                   {schedules.length} schedule{schedules.length === 1 ? '' : 's'}
                 </span>
               </div>
-              <p className="text-sm text-gray-500 dark:text-slate-400">
+              <p className="text-sm text-muted-foreground">
                 Pick a schedule from the dropdown or cards below to edit it, or create a new one.
                 Each class should belong to only one schedule in the same period.
               </p>
@@ -917,7 +917,7 @@ export default function DatesheetBuilder() {
             </div>
           </div>
 
-          <div className="border-b border-gray-100 p-4 dark:border-white/5">
+          <div className="border-b border-border p-4">
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {schedules.map((track, idx) => {
                 const isActive = activeTrack?.key === track.key;
@@ -950,7 +950,7 @@ export default function DatesheetBuilder() {
                         ? 'border-indigo-500 bg-indigo-50/70 shadow-sm ring-1 ring-indigo-500/30 dark:border-indigo-400 dark:bg-indigo-500/10'
                         : hasConflict
                           ? 'border-amber-300 bg-amber-50/50 hover:border-amber-400 dark:border-amber-500/40 dark:bg-amber-500/5'
-                          : 'border-gray-200 bg-white hover:border-indigo-300 dark:border-white/10 dark:bg-white/[.02]'
+                          : 'border-border bg-white hover:border-indigo-300 dark:bg-white/[.02]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -969,7 +969,7 @@ export default function DatesheetBuilder() {
                             {isSaved ? 'Saved' : 'New'}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
+                        <p className="mt-0.5 text-xs text-muted-foreground">
                           <span
                             className={
                               trackComplete
@@ -990,7 +990,7 @@ export default function DatesheetBuilder() {
                           type="button"
                           title="Duplicate schedule"
                           onClick={() => duplicateScheduleTrack(track)}
-                          className="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/10 dark:hover:text-slate-200"
+                          className="rounded-md p-1 text-gray-400 hover:bg-muted/60 hover:text-gray-700 dark:hover:text-slate-200"
                         >
                           <Copy className="h-3.5 w-3.5" />
                         </button>
@@ -1018,7 +1018,7 @@ export default function DatesheetBuilder() {
                               className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                                 conflicted
                                   ? 'bg-amber-200/80 text-amber-900 dark:bg-amber-500/30 dark:text-amber-200'
-                                  : 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-slate-200'
+                                  : 'bg-muted/60 text-gray-700 dark:text-slate-200'
                               }`}
                             >
                               {item.name}
@@ -1036,7 +1036,7 @@ export default function DatesheetBuilder() {
               })}
             </div>
             {unassignedClasses.length > 0 && (
-              <p className="mt-3 text-xs text-gray-500 dark:text-slate-400">
+              <p className="mt-3 text-xs text-muted-foreground">
                 <span className="font-semibold">Not scheduled in this period:</span>{' '}
                 {unassignedClasses.map(item => item.name).join(', ')}
               </p>
@@ -1086,10 +1086,10 @@ export default function DatesheetBuilder() {
               ).length;
               return (
                 <div>
-                  <div className="flex flex-col gap-3 border-b border-gray-200 p-5 dark:border-white/10 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="flex flex-col gap-3 border-b border-border p-5 sm:flex-row sm:items-end sm:justify-between">
                     <div className="flex flex-1 flex-col gap-1.5 sm:max-w-md">
                       <div className="flex flex-wrap items-center gap-2">
-                        <label className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400">
+                        <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                           Schedule {activeTrackIndex + 1} name
                         </label>
                         <span
@@ -1133,11 +1133,11 @@ export default function DatesheetBuilder() {
                       )}
                     </div>
                   </div>
-                  <div className="border-b border-gray-100 p-5 dark:border-white/5">
+                  <div className="border-b border-border p-5">
                     <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <span className={label}>Classes included in this schedule</span>
-                        <p className="text-xs text-gray-500 dark:text-slate-400">
+                        <p className="text-xs text-muted-foreground">
                           Only selected classes receive these papers. Selecting a class already in
                           another schedule shows a warning.
                         </p>
@@ -1171,8 +1171,8 @@ export default function DatesheetBuilder() {
                                 : isChecked
                                   ? 'border-blue-500 bg-blue-600 text-white'
                                   : owners.length
-                                    ? 'border-dashed border-amber-300 bg-amber-50/40 text-gray-600 hover:border-amber-400 dark:border-amber-500/30 dark:bg-amber-500/5 dark:text-slate-300'
-                                    : 'border-gray-200 hover:border-blue-300 dark:border-white/10'
+                                    ? 'border-dashed border-amber-300 bg-amber-50/40 text-muted-foreground hover:border-amber-400 dark:border-amber-500/30 dark:bg-amber-500/5'
+                                    : 'border-border hover:border-blue-300'
                             }`}
                           >
                             <input
@@ -1193,7 +1193,7 @@ export default function DatesheetBuilder() {
                       })}
                     </div>
                   </div>
-                  <div className="divide-y divide-gray-100 dark:divide-white/5">
+                  <div className="divide-y divide-border/70">
                     {activeTrack.rows.map((row, index) => (
                       <div key={index} className="grid grid-cols-1 gap-3 p-4 md:grid-cols-12">
                         <select
@@ -1243,7 +1243,7 @@ export default function DatesheetBuilder() {
                       </div>
                     ))}
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 px-5 py-3 dark:border-white/5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-5 py-3">
                     <Button
                       type="button"
                       size="sm"
@@ -1253,7 +1253,7 @@ export default function DatesheetBuilder() {
                       <Plus className="mr-1 h-4 w-4" />
                       Add paper to {activeTrack.label || `Schedule ${activeTrackIndex + 1}`}
                     </Button>
-                    <span className="text-xs text-gray-500 dark:text-slate-400">
+                    <span className="text-xs text-muted-foreground">
                       {trackValid.length}/{activeTrack.rows.length} papers ready
                     </span>
                   </div>
@@ -1272,7 +1272,7 @@ export default function DatesheetBuilder() {
         >
           <div>
             <p className="font-semibold">Ready to save?</p>
-            <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
+            <p className="mt-1 text-sm text-muted-foreground">
               Save the timetable first. Parent PDFs and notices are prepared afterwards.
             </p>
           </div>
@@ -1303,7 +1303,7 @@ export default function DatesheetBuilder() {
                 <Users className="h-4 w-4 text-indigo-600" />
                 <h2 className="font-semibold">Parent pack</h2>
               </div>
-              <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
+              <p className="mt-1 text-sm text-muted-foreground">
                 Load active students, balances, and attendance once, then download PDFs or queue
                 notices.
               </p>
@@ -1318,7 +1318,7 @@ export default function DatesheetBuilder() {
             </Button>
           </div>
           {students.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-3 border-t border-gray-100 pt-4 dark:border-white/10">
+            <div className="mt-4 flex flex-wrap gap-3 border-t border-border pt-4">
               <Button variant="outline" onClick={pdf} disabled={!!busy || !students.length}>
                 <FileDown className="mr-2 h-4 w-4" />
                 PDF datesheets
@@ -1339,11 +1339,11 @@ export default function DatesheetBuilder() {
         </section>
         {showMessageSetup && students.length > 0 && (
           <section className={`${card} overflow-hidden`}>
-            <div className="border-b border-gray-200 bg-gradient-to-r from-blue-50 to-white p-5 dark:border-white/10 dark:from-blue-950/20 dark:to-transparent">
+            <div className="border-b border-border bg-gradient-to-r from-blue-50 to-white p-5 dark:from-blue-950/20 dark:to-transparent">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <h2 className="font-semibold">Parent message recipients</h2>
-                  <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
+                  <p className="mt-1 text-sm text-muted-foreground">
                     Choose who receives the datesheet notice. Balances are shown before messages are
                     queued.
                   </p>
@@ -1362,7 +1362,7 @@ export default function DatesheetBuilder() {
                   <button
                     key={mode}
                     onClick={() => chooseRecipients(mode)}
-                    className={`rounded-xl border px-3 py-3 text-left text-sm font-semibold transition ${messageMode === mode ? 'border-blue-500 bg-blue-600 text-white shadow-lg shadow-blue-500/20' : 'border-gray-200 bg-white text-gray-700 hover:border-blue-300 dark:border-white/10 dark:bg-white/5 dark:text-slate-200'}`}
+                    className={`rounded-xl border px-3 py-3 text-left text-sm font-semibold transition ${messageMode === mode ? 'border-blue-500 bg-blue-600 text-white shadow-lg shadow-blue-500/20' : 'border-border bg-white text-gray-700 hover:border-blue-300 dark:bg-white/5 dark:text-slate-200'}`}
                   >
                     <span className="block text-xs opacity-75">
                       {mode === 'all'
@@ -1379,7 +1379,7 @@ export default function DatesheetBuilder() {
                 ))}
               </div>
             </div>
-            <div className="max-h-80 overflow-auto divide-y divide-gray-100 dark:divide-white/5">
+            <div className="max-h-80 overflow-auto divide-y divide-border/70">
               {students
                 .filter(
                   student =>
@@ -1419,7 +1419,7 @@ export default function DatesheetBuilder() {
                   </label>
                 ))}
             </div>
-            <div className="flex flex-col gap-3 border-t border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
+            <div className="flex flex-col gap-3 border-t border-border p-5 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-gray-500">
                 {recipientIds.length} selected · Notices are queued, not sent immediately.
               </p>
@@ -1439,14 +1439,14 @@ export default function DatesheetBuilder() {
           </section>
         )}
         <section className={card}>
-          <div className="p-4 border-b border-gray-200 dark:border-white/10">
+          <div className="p-4 border-b border-border">
             <h2 className="font-semibold">Saved datesheets</h2>
             <p className="text-sm text-gray-500">
               Activate a saved datesheet to show it to parents in the datesheets portal.
             </p>
           </div>
           {batches.length ? (
-            <div className="divide-y divide-gray-100 dark:divide-white/5">
+            <div className="divide-y divide-border/70">
               {batches.map(batch => (
                 <div
                   key={batch.id}
@@ -1481,7 +1481,7 @@ export default function DatesheetBuilder() {
                             return (
                               <span
                                 key={schedule.id}
-                                className="rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-700 dark:bg-white/10 dark:text-slate-200"
+                                className="rounded-md bg-muted/60 px-2 py-0.5 text-xs text-gray-700 dark:text-slate-200"
                               >
                                 <span className="font-semibold">{schedule.label}:</span>{' '}
                                 {names.length ? names.join(', ') : 'No classes'}

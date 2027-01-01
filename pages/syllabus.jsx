@@ -178,7 +178,7 @@ export default function SyllabusTracker() {
   // Helper: Color logic with Glow
   function getColorRelativeToAvg(value, avg) {
     if (value === undefined || value === null || avg === undefined)
-      return "text-gray-400 dark:text-slate-500";
+      return "text-muted-foreground";
     if (value >= avg) return "text-green-600 dark:text-green-400 font-bold drop-shadow-[0_0_8px_rgba(74,222,128,0.3)]";
     return "text-red-500 dark:text-red-400 font-bold drop-shadow-[0_0_8px_rgba(248,113,113,0.3)]";
   }
@@ -225,45 +225,45 @@ export default function SyllabusTracker() {
 
     return (
       <div className={`${glassCardClass} overflow-hidden`}>
-        <div className="p-4 border-b border-gray-200 dark:border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-2">
+        <div className="p-4 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-2">
             <div>
-                <h2 className="font-semibold text-lg flex items-center gap-2 text-gray-900 dark:text-slate-100">
+                <h2 className="font-semibold text-lg flex items-center gap-2 text-foreground">
                     <LayoutList className="h-5 w-5 text-blue-500" />
                     {title}
                 </h2>
-                <p className="text-sm text-gray-500 dark:text-slate-400">{subtitle}</p>
+                <p className="text-sm text-muted-foreground">{subtitle}</p>
             </div>
         </div>
 
         {subjects.length === 0 ? (
            <div className="flex flex-col items-center justify-center py-12 text-center">
-             <div className="bg-gray-100 dark:bg-white/10 p-4 rounded-full mb-3">
-               <BookOpen className="h-8 w-8 text-gray-400 dark:text-slate-500" />
+             <div className="bg-muted/60 p-4 rounded-full mb-3">
+               <BookOpen className="h-8 w-8 text-muted-foreground" />
              </div>
-             <p className="text-gray-500 dark:text-slate-400 text-sm">No syllabus data found.</p>
+             <p className="text-muted-foreground text-sm">No syllabus data found.</p>
            </div>
         ) : (
           <div className="overflow-x-auto">
             <Table>
-              <TableHeader className="bg-gray-50 dark:bg-white/5">
-                <TableRow className="border-b border-gray-200 dark:border-white/10 hover:bg-transparent">
-                  <TableHead className="text-gray-500 dark:text-slate-400 font-semibold uppercase text-xs w-[120px]">Class</TableHead>
+              <TableHeader className="bg-muted/60">
+                <TableRow className="border-b border-border hover:bg-transparent">
+                  <TableHead className="text-muted-foreground font-semibold uppercase text-xs w-[120px]">Class</TableHead>
                   {subjects.map((s) => (
-                    <TableHead key={s} className="text-gray-500 dark:text-slate-400 font-semibold uppercase text-xs text-center min-w-[100px]">
+                    <TableHead key={s} className="text-muted-foreground font-semibold uppercase text-xs text-center min-w-[100px]">
                       {s}
                     </TableHead>
                   ))}
                 </TableRow>
               </TableHeader>
-              <TableBody className="divide-y divide-gray-100 dark:divide-white/5">
+              <TableBody className="divide-y divide-border/70">
                 {classIds.map((cid) => {
                   const cls = classes.find((c) => c.id === cid);
                   return (
                     <TableRow
                       key={cid}
-                      className="group hover:bg-gray-50 dark:hover:bg-white/10 transition-colors border-none"
+                      className="group hover:bg-muted/60 transition-colors border-none"
                     >
-                      <TableCell className="font-medium text-gray-900 dark:text-slate-200 bg-gray-50/50 dark:bg-white/10">
+                      <TableCell className="font-medium text-foreground bg-muted/60">
                         {cls?.name ?? "—"}
                       </TableCell>
                       {subjects.map((s) => {
@@ -294,10 +294,10 @@ export default function SyllabusTracker() {
                   );
                 })}
                 {/* Average Row */}
-                <TableRow className="bg-gray-100/50 dark:bg-white/5 font-semibold border-t border-gray-200 dark:border-white/10">
-                  <TableCell className="text-gray-900 dark:text-slate-100">Avg Wk</TableCell>
+                <TableRow className="bg-muted/60 font-semibold border-t border-border">
+                  <TableCell className="text-foreground">Avg Wk</TableCell>
                   {subjects.map((s) => (
-                    <TableCell key={s} className="text-center text-gray-600 dark:text-slate-300">
+                    <TableCell key={s} className="text-center text-muted-foreground">
                       {colAvg[s] ? colAvg[s].toFixed(1) : "—"}
                     </TableCell>
                   ))}
@@ -347,7 +347,7 @@ export default function SyllabusTracker() {
 
         {/* Input Form Card */}
         <div className={glassCardClass}>
-            <div className="p-4 border-b border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/10">
+            <div className="p-4 border-b border-border bg-muted/60">
                 <h3 className="font-semibold text-sm flex items-center gap-2">
                     <Plus className="h-4 w-4 text-blue-500" /> Update Syllabus
                 </h3>
@@ -445,7 +445,7 @@ export default function SyllabusTracker() {
         {loading ? (
            <div className="flex flex-col items-center justify-center py-20">
              <Loader2 className="h-10 w-10 animate-spin text-blue-600 dark:text-blue-400" />
-             <p className="text-gray-500 dark:text-slate-400 mt-4 animate-pulse">Fetching syllabus records...</p>
+             <p className="text-muted-foreground mt-4 animate-pulse">Fetching syllabus records...</p>
            </div>
         ) : (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">

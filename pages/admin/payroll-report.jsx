@@ -97,7 +97,7 @@ export default function PayrollReport() {
           card + ' overflow-x-auto print:border-0 print:bg-white print:p-0 print:shadow-none'
         }
       >
-        <header className="border-b border-slate-200 pb-4 dark:border-slate-700">
+        <header className="border-b border-border pb-4">
           <p className="font-bold">DAR-E-ARQAM SCHOOL</p>
           <h2 className="mt-2 text-2xl font-bold">
             {type === 'attendance'

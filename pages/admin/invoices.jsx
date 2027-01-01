@@ -208,7 +208,7 @@ function InvoicesPageContent() {
           <div className={`${glassPanel} flex flex-col overflow-hidden`}>
             
             {/* FILTERS TOOLBAR */}
-            <div className="p-5 border-b border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-center bg-slate-50 dark:bg-slate-900">
+            <div className="p-5 border-b border-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-center bg-muted/60">
               
               {/* Search */}
               <div className="lg:col-span-4 relative group">
@@ -329,11 +329,11 @@ function InvoicesPageContent() {
                             {getInitials(inv.students?.name)}
                           </div>
                           <div className="flex flex-col">
-                            <span className="font-bold text-slate-800 dark:text-slate-100 text-[15px]">
+                            <span className="font-bold text-foreground text-[15px]">
                               {inv.students?.name || "Unknown"}
                             </span>
                             <span className="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
-                              <span className="bg-slate-100 dark:bg-white/10 px-1.5 rounded text-[10px] font-semibold text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/5">
+                              <span className="bg-muted/60 px-1.5 rounded text-[10px] font-semibold text-muted-foreground border border-border">
                                 {inv.students?.classes?.name}
                               </span>
                               <span>ID: {inv.students?.studentid}</span>
@@ -353,7 +353,7 @@ function InvoicesPageContent() {
                       {/* Dates */}
                       <td className="px-6 py-4">
                         <div className="flex flex-col text-sm">
-                           <span className="text-slate-700 dark:text-slate-300 font-medium">
+                           <span className="text-muted-foreground font-medium">
                              {new Date(inv.invoice_date).toLocaleDateString()}
                            </span>
                            {(inv.status === 'unpaid' || inv.status === 'partial') && (
@@ -372,7 +372,7 @@ function InvoicesPageContent() {
                       {/* Amount */}
                       <td className="px-6 py-4 text-right">
                           <div className="flex flex-col items-end">
-                             <span className={`font-bold text-lg tracking-tight ${inv.status === 'expired' ? 'text-slate-400 line-through' : 'text-slate-800 dark:text-white'}`}>
+                             <span className={`font-bold text-lg tracking-tight ${inv.status === 'expired' ? 'text-slate-400 line-through' : 'text-foreground'}`}>
                                {Number(inv.total_amount).toLocaleString()}
                              </span>
                              <span className="text-[10px] uppercase font-bold text-slate-400">PKR</span>
@@ -390,7 +390,7 @@ function InvoicesPageContent() {
                             <AlertCircle className="w-3.5 h-3.5" /> Partial
                           </span>
                         ) : inv.status === 'expired' ? (
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200 shadow-sm dark:bg-white/5 dark:text-slate-400 dark:border-white/10">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-muted/60 text-muted-foreground border border-border shadow-sm">
                               <AlertCircle className="w-3.5 h-3.5" /> Expired
                             </span>
                         ) : (
@@ -447,9 +447,9 @@ function InvoicesPageContent() {
             </div>
 
             {/* --- PAGINATION FOOTER --- */}
-            <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="px-6 py-4 border-t border-border bg-muted/60 flex flex-col sm:flex-row items-center justify-between gap-4">
                <div className="text-xs text-slate-500 font-medium order-2 sm:order-1">
-                 Showing <span className="text-slate-900 dark:text-white font-bold">{invoices.length > 0 ? page * ITEMS_PER_PAGE + 1 : 0}</span> - <span className="text-slate-900 dark:text-white font-bold">{Math.min((page + 1) * ITEMS_PER_PAGE, totalCount)}</span> of <span className="text-slate-900 dark:text-white font-bold">{totalCount}</span>
+                 Showing <span className="text-foreground font-bold">{invoices.length > 0 ? page * ITEMS_PER_PAGE + 1 : 0}</span> - <span className="text-foreground font-bold">{Math.min((page + 1) * ITEMS_PER_PAGE, totalCount)}</span> of <span className="text-foreground font-bold">{totalCount}</span>
                </div>
                
                <div className="flex items-center gap-2 order-1 sm:order-2">
@@ -484,7 +484,7 @@ function InvoicesPageContent() {
 
 export default function InvoicesPage() {
   return (
-    <Suspense fallback={<div className="h-screen w-full flex items-center justify-center bg-slate-50 dark:bg-slate-950"><Loader /></div>}>
+    <Suspense fallback={<div className="h-screen w-full flex items-center justify-center bg-muted/60"><Loader /></div>}>
       <InvoicesPageContent />
     </Suspense>
   )

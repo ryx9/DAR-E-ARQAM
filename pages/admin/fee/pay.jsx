@@ -486,7 +486,7 @@ export default function PayInvoiceContent() {
 
   if (loading)
     return (
-      <div className="h-screen flex items-center justify-center bg-gray-50 dark:bg-slate-950">
+      <div className="h-screen flex items-center justify-center bg-muted/60">
         <Loader />
       </div>
     );
@@ -504,7 +504,7 @@ export default function PayInvoiceContent() {
               <FileQuestion className="w-10 h-10 text-orange-600 dark:text-orange-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+              <h1 className="text-2xl font-bold text-foreground mb-2">
                 Invoice Not Found
               </h1>
               <p className="text-gray-600 dark:text-orange-200">
@@ -523,7 +523,7 @@ export default function PayInvoiceContent() {
               <Button
                 variant="ghost"
                 onClick={() => router.push('/admin/invoices')}
-                className="text-slate-700 dark:text-slate-300"
+                className="text-muted-foreground"
               >
                 Return to Dashboard
               </Button>
@@ -545,7 +545,7 @@ export default function PayInvoiceContent() {
               <Search className="w-8 h-8 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+              <h1 className="text-2xl font-bold text-foreground mb-2">
                 Find Invoice
               </h1>
               <p className="text-gray-600 dark:text-blue-300 text-sm">
@@ -554,7 +554,7 @@ export default function PayInvoiceContent() {
             </div>
             <form onSubmit={handleManualIdSubmit} className="space-y-4 pt-2">
               <div className="space-y-2 text-left">
-                <Label className="text-xs uppercase font-bold text-gray-500 dark:text-slate-400">
+                <Label className="text-xs uppercase font-bold text-muted-foreground">
                   Invoice ID
                 </Label>
                 <Input
@@ -562,7 +562,7 @@ export default function PayInvoiceContent() {
                   placeholder="e.g. 1024"
                   value={manualIdInput}
                   onChange={e => setManualIdInput(e.target.value)}
-                  className="flex h-12 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-lg tracking-wider text-black placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500 dark:focus-visible:ring-blue-500"
+                  className="flex h-12 w-full rounded-md border border-border bg-card px-3 py-2 text-lg tracking-wider text-black placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 dark:text-white dark:placeholder:text-slate-500 dark:focus-visible:ring-blue-500"
                 />
               </div>
               <Button
@@ -591,7 +591,7 @@ export default function PayInvoiceContent() {
             <Ban className="w-10 h-10 text-red-600 dark:text-red-400" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+            <h1 className="text-2xl font-bold text-foreground mb-2">
               Obsolete Invoice
             </h1>
             <p className="text-gray-600 dark:text-red-200">
@@ -610,7 +610,7 @@ export default function PayInvoiceContent() {
             <Button
               variant="ghost"
               onClick={() => router.back()}
-              className="text-slate-700 dark:text-slate-300"
+              className="text-muted-foreground"
             >
               Go Back
             </Button>
@@ -658,7 +658,7 @@ export default function PayInvoiceContent() {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-5">
             <section className="order-2 min-w-0 space-y-6 md:col-span-2">
               <div className={`${cardClass} overflow-hidden`}>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/60 px-5 py-4">
                   <div>
                     <h2 className="font-bold">Payment allocation</h2>
                     <p className="mt-0.5 text-sm text-slate-500">
@@ -671,7 +671,7 @@ export default function PayInvoiceContent() {
                   className={`flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5 transition-colors ${
                     applyLateFine
                       ? 'border-amber-200 bg-amber-50/80 dark:border-amber-500/30 dark:bg-amber-500/10'
-                      : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/60'
+                      : 'border-border bg-card'
                   }`}
                 >
                   <label className="flex cursor-pointer items-start gap-3">
@@ -682,11 +682,11 @@ export default function PayInvoiceContent() {
                       className="mt-0.5 h-4 w-4 accent-amber-600"
                     />
                     <span>
-                      <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
                         <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                         Add late payment fine
                       </span>
-                      <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
+                      <span className="mt-0.5 block text-xs text-muted-foreground">
                         {daysLate > 0
                           ? `Past due (${invoice?.due_date} · ${daysLate} day${daysLate === 1 ? '' : 's'} late · standard Rs. ${DAILY_LATE_FEE}/day = Rs. ${suggestedFine.toLocaleString()}). Appends to Invoice #${invoiceId}.`
                           : `When enabled, the fine you enter is appended to Invoice #${invoiceId} and included in this payment.`}
@@ -699,7 +699,7 @@ export default function PayInvoiceContent() {
                       size="sm"
                       variant="outline"
                       onClick={() => setLateFineInput(String(suggestedFine))}
-                      className="border-amber-300 bg-white text-xs font-semibold text-amber-800 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-slate-900 dark:text-amber-200 dark:hover:bg-amber-500/20"
+                      className="border-amber-300 bg-card text-xs font-semibold text-amber-800 hover:bg-amber-100 dark:border-amber-500/40 dark:text-amber-200 dark:hover:bg-amber-500/20"
                     >
                       Use Rs. {suggestedFine.toLocaleString()} ({daysLate}d × {DAILY_LATE_FEE})
                     </Button>
@@ -722,7 +722,7 @@ export default function PayInvoiceContent() {
                       {calculatedDetails.map(item => (
                         <tr
                           key={item.id}
-                          className={`border-b border-slate-100 last:border-0 dark:border-slate-800 ${item.isFullyPaid ? 'bg-slate-50/70 dark:bg-slate-900/40' : ''}`}
+                          className={`border-b border-slate-100 last:border-0 dark:border-slate-800 ${item.isFullyPaid ? 'bg-muted/60' : ''}`}
                         >
                           <td className="p-4">
                             <div className="font-semibold">{item.fee_type}</div>
@@ -738,7 +738,7 @@ export default function PayInvoiceContent() {
                               </span>
                             )}
                           </td>
-                          <td className="p-4 text-right font-mono text-slate-600 dark:text-slate-300">
+                          <td className="p-4 text-right font-mono text-muted-foreground">
                             {item.totalAmount.toLocaleString()}
                           </td>
                           <td className="p-4 text-right font-mono text-emerald-600 dark:text-emerald-400">
@@ -787,7 +787,7 @@ export default function PayInvoiceContent() {
                               value={lateFineNote}
                               onChange={e => setLateFineNote(e.target.value)}
                               placeholder={defaultFineDescription}
-                              className="mt-2 h-8 max-w-md border-amber-200 bg-white text-xs dark:border-amber-500/30 dark:bg-slate-900"
+                              className="mt-2 h-8 max-w-md border-amber-200 bg-card text-xs dark:border-amber-500/30"
                             />
                           </td>
                           <td className="p-4 text-right font-mono font-semibold text-amber-800 dark:text-amber-300">
@@ -838,7 +838,7 @@ export default function PayInvoiceContent() {
                     </p>
                   </div>
                 </div>
-                <dl className="mt-5 space-y-2 border-t border-slate-200 pt-4 text-sm dark:border-slate-800">
+                <dl className="mt-5 space-y-2 border-t border-border pt-4 text-sm">
                   <div className="flex justify-between gap-3">
                     <dt className="text-slate-500">Father / guardian</dt>
                     <dd className="font-medium text-right">{student?.fathername || '—'}</dd>
@@ -861,14 +861,14 @@ export default function PayInvoiceContent() {
                 </dl>
               </section>
               <section
-                className={`${cardClass} order-1 h-full p-5 text-slate-900 dark:text-slate-100`}
+                className={`${cardClass} order-1 h-full p-5 text-foreground`}
               >
-                <p className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   Invoice balance
                 </p>
                 <div className="mt-4 space-y-3 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-slate-500 dark:text-slate-400">Invoice total</span>
+                    <span className="text-muted-foreground">Invoice total</span>
                     <b>{grandTotal.toLocaleString()}</b>
                   </div>
                   {applyLateFine && (
@@ -878,7 +878,7 @@ export default function PayInvoiceContent() {
                         <b>+{normalizedFineAmount.toLocaleString()}</b>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500 dark:text-slate-400">
+                        <span className="text-muted-foreground">
                           Updated invoice total
                         </span>
                         <b>{updatedGrandTotal.toLocaleString()}</b>
@@ -894,7 +894,7 @@ export default function PayInvoiceContent() {
                       −{totalPreviouslyPaid.toLocaleString()}
                     </b>
                   </div>
-                  <div className="border-t border-slate-200 pt-3 dark:border-slate-700">
+                  <div className="border-t border-border pt-3">
                     <div className="flex items-end justify-between">
                       <span className="font-semibold text-indigo-700 dark:text-indigo-300">
                         Balance due
@@ -910,7 +910,7 @@ export default function PayInvoiceContent() {
                   if (!submitting) setCheckoutOpen(open);
                 }}
               >
-                <DialogContent className="max-h-[85vh] overflow-y-auto rounded-2xl border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+                <DialogContent className="max-h-[85vh] overflow-y-auto rounded-2xl border-border bg-card text-foreground">
                   <DialogHeader>
                     <DialogTitle>Complete payment</DialogTitle>
                     <DialogDescription>
@@ -940,7 +940,7 @@ export default function PayInvoiceContent() {
                             key={option.id}
                             type="button"
                             onClick={() => setPaymentMethod(option.id)}
-                            className={`flex items-center gap-2 rounded-xl border p-3 text-left text-sm font-semibold transition ${active ? 'border-indigo-600 bg-indigo-600 text-white shadow-md shadow-indigo-600/20' : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'}`}
+                            className={`flex items-center gap-2 rounded-xl border p-3 text-left text-sm font-semibold transition ${active ? 'border-indigo-600 bg-indigo-600 text-white shadow-md shadow-indigo-600/20' : 'border-border bg-card text-muted-foreground hover:border-indigo-300'}`}
                           >
                             <Icon className="h-4 w-4" />
                             {option.label}
@@ -982,7 +982,7 @@ export default function PayInvoiceContent() {
                       </>
                     )}
                   </section>
-                  <div className="flex gap-3 border-t border-slate-200 pt-4 dark:border-slate-700">
+                  <div className="flex gap-3 border-t border-border pt-4">
                     <Button
                       variant="outline"
                       disabled={submitting}
@@ -1018,7 +1018,7 @@ export default function PayInvoiceContent() {
                   >
                     PKR {totalPayingNow.toLocaleString()}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     {applyLateFine && normalizedFineAmount > 0
                       ? `Includes PKR ${normalizedFineAmount.toLocaleString()} late payment fine appended to Invoice #${invoiceId}.`
                       : 'Choose payment method and add comments at checkout.'}

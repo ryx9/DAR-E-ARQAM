@@ -5,7 +5,7 @@ import { supabase } from '../../utils/supabaseClient';
 import { parentMessage, messageDate } from '../../utils/parentMessages';
 import { canAccessClass, getClassAccess } from '../../utils/classAccess';
 import Navbar from '../../components/Navbar';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_PANEL } from '../../components/PageHeader';
 import AssessmentNav from '../../components/AssessmentNav';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -103,9 +103,9 @@ const GRADE_CHIP = {
 };
 const gradeChip = g =>
   GRADE_CHIP[g] ||
-  'bg-slate-100 text-slate-600 border-slate-200 dark:bg-white/5 dark:text-slate-400 dark:border-white/10';
+  'bg-muted/60 text-muted-foreground border-border';
 const heat = p => {
-  if (p === null || p === undefined || Number.isNaN(p)) return 'text-slate-400 dark:text-slate-500';
+  if (p === null || p === undefined || Number.isNaN(p)) return 'text-muted-foreground';
   if (p >= 90)
     return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300';
   if (p >= 80) return 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300';
@@ -116,8 +116,7 @@ const heat = p => {
   return 'bg-red-200 text-red-900 dark:bg-red-500/30 dark:text-red-200';
 };
 
-const CARD =
-  'rounded-2xl border border-border bg-card text-card-foreground shadow-sm dark:shadow-none';
+const CARD = SURFACE_PANEL;
 const FIELD =
   'h-11 rounded-xl border-input bg-background text-foreground [color-scheme:light] dark:[color-scheme:dark]';
 const LABEL = 'text-[11px] font-bold uppercase tracking-widest text-muted-foreground';
@@ -2453,7 +2452,7 @@ export default function ResultCenterPage() {
   return (
     <>
       <Navbar />
-      <div className={`reports-theme ${PAGE_SHELL}`}>
+      <div className={`${PAGE_SHELL} font-sans`}>
         <main className={`${PAGE_CONTAINER} relative z-10 pb-16`}>
           <PageHeader
             icon={GraduationCap}
@@ -2498,7 +2497,7 @@ export default function ResultCenterPage() {
                   <select
                     value={datesheetId}
                     onChange={e => applyDatesheet(e.target.value)}
-                    className="h-10 flex-1 rounded-lg border border-indigo-200 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500 dark:border-indigo-500/30 dark:bg-slate-950 dark:text-slate-100"
+                    className="h-10 flex-1 rounded-lg border border-indigo-200 bg-card px-3 text-sm font-medium text-foreground outline-none focus:ring-2 focus:ring-indigo-500 dark:border-indigo-500/30"
                   >
                     <option value="">Manual date range / standalone tests</option>
                     {datesheets.map(batch => (

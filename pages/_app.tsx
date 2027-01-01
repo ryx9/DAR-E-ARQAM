@@ -13,6 +13,8 @@ import {
 import { SchoolSession } from '../utils/schoolSession';
 import { useRouter } from 'next/router';
 import WelcomeScreen from '../components/WelcomeScreen';
+import { SURFACE_PANEL } from '../components/PageHeader';
+import { Button } from '../components/ui/button';
 
 const OPEN_ROUTES = [
   '/login',
@@ -214,21 +216,23 @@ export default function MyApp({ Component, pageProps }: AppProps) {
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <SchoolSession.Provider value={{ access, loading }}>
         {pageDenied && !redirect ? (
-          <main className="grid min-h-screen place-items-center bg-background p-6 text-foreground">
-            <p role="alert">You do not have access to this page. Contact a superadmin for access.</p>
+          <main className="grid min-h-screen place-items-center p-6 text-foreground">
+            <div className={`${SURFACE_PANEL} max-w-md space-y-2 p-6 text-center`} role="alert">
+              <h1 className="text-lg font-semibold tracking-tight">Access restricted</h1>
+              <p className="text-sm text-muted-foreground">
+                You do not have access to this page. Contact a superadmin for access.
+              </p>
+            </div>
           </main>
         ) : isPublic || (!loading && !greeting && !redirect && !error && hasPageAccess) ? (
           <Component {...pageProps} />
         ) : error ? (
-          <main className="grid min-h-screen place-items-center bg-background p-6 text-foreground">
-            <div className="space-y-3 text-center" role="alert">
-              <p>{error}</p>
-              <button
-                className="rounded-lg border px-4 py-2"
-                onClick={() => setRetry(value => value + 1)}
-              >
+          <main className="grid min-h-screen place-items-center p-6 text-foreground">
+            <div className={`${SURFACE_PANEL} max-w-md space-y-4 p-6 text-center`} role="alert">
+              <p className="text-sm text-foreground">{error}</p>
+              <Button variant="outline" onClick={() => setRetry(value => value + 1)}>
                 Try again
-              </button>
+              </Button>
             </div>
           </main>
         ) : (

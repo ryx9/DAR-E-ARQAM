@@ -289,7 +289,7 @@ export default function SalaryReview({ mode, period, profiles }) {
                 : 'Approved salaries'}{' '}
             · {formatPayrollMonth(period)}
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-muted-foreground">
             {rows.length} employees · {ids.length} selected
           </p>
         </div>
@@ -328,7 +328,7 @@ export default function SalaryReview({ mode, period, profiles }) {
             className={panel + ' min-w-0 overflow-hidden'}
             aria-label="Employees in this stage"
           >
-            <div className="space-y-3 border-b border-slate-200 p-4 dark:border-slate-800">
+            <div className="space-y-3 border-b border-border p-4">
               <h3 className="flex items-center gap-2 font-bold">
                 <Users size={17} className="text-indigo-600 dark:text-indigo-400" />
                 Employees
@@ -376,7 +376,7 @@ export default function SalaryReview({ mode, period, profiles }) {
             )}
             <div className="max-h-[37rem] overflow-auto">
               <table className="w-full min-w-[1040px] border-collapse text-left text-sm">
-                <thead className="sticky top-0 z-10 bg-slate-100 text-xs uppercase tracking-wide text-slate-600 shadow-sm dark:bg-slate-800 dark:text-slate-300">
+                <thead className="sticky top-0 z-10 bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground shadow-sm">
                   <tr>
                     <th className="w-12 px-4 py-3">Select</th>
                     <th className="px-4 py-3">Employee</th>
@@ -391,7 +391,7 @@ export default function SalaryReview({ mode, period, profiles }) {
                     <th className="px-4 py-3 text-right">Decision</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tbody className="divide-y divide-border/70">
                   {visibleRows.map(row => {
                     const totals = payrollTotals(row);
                     const issues =
@@ -407,7 +407,7 @@ export default function SalaryReview({ mode, period, profiles }) {
                           className={
                             active
                               ? 'bg-indigo-50/70 dark:bg-indigo-950/30'
-                              : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'
+                              : 'hover:bg-muted/60'
                           }
                         >
                           <td className="px-4 py-3 align-top">
@@ -424,7 +424,7 @@ export default function SalaryReview({ mode, period, profiles }) {
                               }
                             />
                           </td>
-                          <td className="px-4 py-3 align-top font-semibold text-slate-900 dark:text-slate-100">
+                          <td className="px-4 py-3 align-top font-semibold text-foreground">
                             {row.name}
                             {row.review_visible && (
                               <span className="ml-2 text-xs font-normal text-slate-500">
@@ -472,7 +472,7 @@ export default function SalaryReview({ mode, period, profiles }) {
                               <span className="tabular-nums">{row.waived_days || 0}</span>
                             )}
                           </td>
-                          <td className="px-4 py-3 text-right align-top font-bold tabular-nums text-slate-900 dark:text-white">
+                          <td className="px-4 py-3 text-right align-top font-bold tabular-nums text-foreground">
                             Rs {amount(totals.net)}
                           </td>
                           <td className="px-4 py-3 align-top">
@@ -570,7 +570,7 @@ export default function SalaryReview({ mode, period, profiles }) {
             <section className={card + ' space-y-4'}>
               <div>
                 <h3 className="font-bold">Batch actions</h3>
-                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                <p className="mt-1 text-sm text-muted-foreground">
                   {ids.length
                     ? `${ids.length} selected · Rs ${amount(selected.reduce((sum, r) => sum + payrollTotals(r).net, 0))} receivable`
                     : 'Select employees to prepare, approve or finalise together.'}

@@ -4,7 +4,9 @@ import { supabase } from '../../utils/supabaseClient';
 import Navbar from '../../components/Navbar';
 import SchoolTools from '../../components/SchoolTools';
 import { useSchoolSession } from '../../utils/schoolSession';
-import PageHeader, { PAGE_CONTAINER, PAGE_SHELL, SURFACE_PANEL } from '../../components/PageHeader';
+import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../../components/PageHeader';
+import { StatCard } from '../../components/SurfaceCard';
+import { Alert, AlertDescription } from '../../components/ui/alert';
 import {
   Users,
   UserPlus,
@@ -133,7 +135,7 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className={`${PAGE_SHELL} font-sans selection:bg-indigo-500/30`}>
+    <div className={`${PAGE_SHELL} font-sans`}>
       <Navbar />
 
       <main className={`${PAGE_CONTAINER} pb-20`}>
@@ -142,14 +144,14 @@ export default function AdminDashboard() {
           title={`Welcome Back${userName ? `, ${userName}` : ''}`}
           breadcrumbs={[{ label: 'Admin Dashboard' }]}
           actions={
-            <div className="flex items-center rounded-full border border-border bg-card p-1 shadow-sm">
+            <div className="flex items-center rounded-full border border-border/80 bg-card/95 p-1 shadow-surface backdrop-blur-sm">
               {[7, 30, 90, 365].map(days => (
                 <button
                   key={days}
                   onClick={() => setDaysFilter(days)}
                   className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors md:px-4 ${
                     daysFilter === days
-                      ? 'bg-[hsl(var(--brand))] text-white shadow-sm'
+                      ? 'bg-brand text-brand-foreground shadow-sm'
                       : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                   }`}
                 >
@@ -160,13 +162,13 @@ export default function AdminDashboard() {
           }
         />
         {router.query.restricted === '1' && (
-          <p
-            role="alert"
-            className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100"
-          >
-            Your account does not have access to that data. A superadmin can change your access in
-            Manage Teachers.
-          </p>
+          <Alert variant="warning">
+            <AlertCircle aria-hidden="true" />
+            <AlertDescription>
+              Your account does not have access to that data. A superadmin can change your access in
+              Manage Teachers.
+            </AlertDescription>
+          </Alert>
         )}
 
         {/* STATS WIDGETS */}
@@ -177,59 +179,65 @@ export default function AdminDashboard() {
         ) : (
           <motion.div
             layout
-            className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 md:gap-4"
+            className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-6"
           >
             <AnimatePresence mode="popLayout">
               {showStudents && (
-                <StatsCard
+                <StatCard
                   key="total"
                   icon={Users}
                   label="Total Students"
-                  value={stats.totalStudents}
-                  color="blue"
+                  value={stats.totalStudents.toLocaleString()}
+                  tone="blue"
+                  interactive
                 />
               )}
               {showStudents && (
-                <StatsCard
+                <StatCard
                   key="new"
                   icon={UserPlus}
                   label="New Admissions"
-                  value={stats.newAdmissions}
-                  color="indigo"
+                  value={stats.newAdmissions.toLocaleString()}
+                  tone="indigo"
+                  interactive
                 />
               )}
               {showStudents && (
-                <StatsCard
+                <StatCard
                   key="inq"
                   icon={HelpCircle}
                   label="New Inquiries"
-                  value={stats.recentInquiries}
-                  color="amber"
+                  value={stats.recentInquiries.toLocaleString()}
+                  tone="amber"
+                  interactive
                 />
               )}
-              <StatsCard
+              <StatCard
                 key="comp"
                 icon={AlertCircle}
                 label="Active Complaints"
-                value={stats.unresolvedComplaints}
-                color="rose"
+                value={stats.unresolvedComplaints.toLocaleString()}
+                tone="rose"
+                interactive
               />
               {showFees && (
-                <StatsCard
+                <StatCard
                   key="inv"
                   icon={FileText}
                   label="Invoices Generated"
-                  value={stats.recentInvoices}
-                  color="orange"
+                  value={stats.recentInvoices.toLocaleString()}
+                  tone="orange"
+                  interactive
                 />
               )}
               {showFees && (
-                <StatsCard
+                <StatCard
                   key="paid"
                   icon={Banknote}
                   label="Invoices Paid"
-                  value={stats.uniquePayments}
-                  color="emerald"
+                  value={stats.uniquePayments.toLocaleString()}
+                  tone="emerald"
+                  interactive
                 />
               )}
             </AnimatePresence>
@@ -237,9 +245,9 @@ export default function AdminDashboard() {
         )}
 
         <section aria-label="School tools" className="space-y-4">
-          <div className="flex items-center gap-2.5 border-b border-slate-200/80 pb-3 dark:border-white/10">
-            <LayoutGrid className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-            <h2 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
+            <LayoutGrid className="h-5 w-5 text-brand" />
+            <h2 className="text-xl font-extrabold tracking-tight text-foreground">
               School Tools
             </h2>
           </div>
@@ -247,65 +255,5 @@ export default function AdminDashboard() {
         </section>
       </main>
     </div>
-  );
-}
-
-// --- SUB-COMPONENT: Re-Styled Stats Card ---
-function StatsCard({ icon: Icon, label, value, color }) {
-  const styles = {
-    blue: {
-      icon: 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/15',
-      border: 'hover:border-blue-300 dark:hover:border-blue-500/40',
-    },
-    indigo: {
-      icon: 'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/15',
-      border: 'hover:border-indigo-300 dark:hover:border-indigo-500/40',
-    },
-    orange: {
-      icon: 'text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-500/15',
-      border: 'hover:border-orange-300 dark:hover:border-orange-500/40',
-    },
-    emerald: {
-      icon: 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/15',
-      border: 'hover:border-emerald-300 dark:hover:border-emerald-500/40',
-    },
-    rose: {
-      icon: 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/15',
-      border: 'hover:border-rose-300 dark:hover:border-rose-500/40',
-    },
-    amber: {
-      icon: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/15',
-      border: 'hover:border-amber-300 dark:hover:border-amber-500/40',
-    },
-  };
-
-  const activeStyle = styles[color] || styles.blue;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.3 }}
-      className={`
-        ${SURFACE_PANEL} group relative overflow-hidden p-4 md:p-5
-        hover:shadow-lg transition-all duration-300 ease-out hover:-translate-y-1
-        ${activeStyle.border}
-      `}
-    >
-      <div className="flex items-center justify-between mb-3">
-        <div className={`p-2 rounded-xl flex items-center justify-center ${activeStyle.icon}`}>
-          <Icon size={16} className="md:w-[18px] md:h-[18px]" />
-        </div>
-      </div>
-      <div>
-        <h3 className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight mb-0.5 tabular-nums">
-          {value.toLocaleString()}
-        </h3>
-        <p className="text-[10px] md:text-xs font-bold text-muted-foreground uppercase tracking-wider truncate">
-          {label}
-        </p>
-      </div>
-    </motion.div>
   );
 }

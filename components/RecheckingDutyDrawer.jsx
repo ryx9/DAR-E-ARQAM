@@ -40,7 +40,7 @@ import {
 } from '../utils/recheckingProgress.mjs';
 
 const fieldClass =
-  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-900 dark:focus:ring-indigo-950';
+  'w-full rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-950';
 
 const ENTRY_TYPE_META = {
   progress: {
@@ -604,10 +604,10 @@ export default function RecheckingDutyDrawer({
         role="dialog"
         aria-modal="true"
         aria-label={`${duty.subject} rechecking workspace`}
-        className="flex h-full w-full max-w-4xl flex-col bg-white shadow-2xl dark:bg-slate-950"
+        className="flex h-full w-full max-w-4xl flex-col bg-card shadow-2xl"
       >
         {/* Sticky Drawer Header */}
-        <header className="border-b border-slate-200 bg-slate-50/90 px-5 py-4 dark:border-slate-800 dark:bg-slate-900/70">
+        <header className="border-b border-border bg-muted/60 px-5 py-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -619,7 +619,7 @@ export default function RecheckingDutyDrawer({
                 >
                   {statusMeta.label}
                 </span>
-                <span className="rounded-md bg-slate-200/80 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <span className="rounded-md bg-slate-200/80 px-2 py-0.5 text-[11px] font-semibold text-muted-foreground dark:bg-slate-800">
                   {duty.duty_type === 'exam' ? 'Exam bundle' : 'Routine sample'} · Round{' '}
                   {duty.checking_round}
                 </span>
@@ -630,7 +630,7 @@ export default function RecheckingDutyDrawer({
                         ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
                         : urgency.tone === 'soon'
                           ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                          : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                          : 'bg-muted/60 text-muted-foreground'
                     }`}
                   >
                     <Clock className="h-3 w-3" />
@@ -638,11 +638,11 @@ export default function RecheckingDutyDrawer({
                   </span>
                 )}
               </div>
-              <h2 className="mt-2 text-xl font-bold text-slate-900 dark:text-slate-100">
+              <h2 className="mt-2 text-xl font-bold text-foreground">
                 {duty.subject}
               </h2>
               {duty.title && (
-                <p className="text-xs text-slate-500 dark:text-slate-400">{duty.title}</p>
+                <p className="text-xs text-muted-foreground">{duty.title}</p>
               )}
             </div>
 
@@ -652,7 +652,7 @@ export default function RecheckingDutyDrawer({
                   type="button"
                   disabled={isBusy}
                   onClick={() => onDownloadForm(duty)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold text-slate-700 shadow-sm hover:bg-muted/60 disabled:opacity-50 dark:text-slate-200"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Form PDF
@@ -662,7 +662,7 @@ export default function RecheckingDutyDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Close drawer"
-                className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800"
+                className="rounded-lg border border-border bg-card p-2 text-muted-foreground hover:bg-muted/60 hover:text-slate-800"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -670,7 +670,7 @@ export default function RecheckingDutyDrawer({
           </div>
 
           {/* Meta Details Strip */}
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1">
               <UserCheck className="h-3.5 w-3.5 text-slate-400" />
               Checker: <b>{checkerName}</b>
@@ -700,7 +700,7 @@ export default function RecheckingDutyDrawer({
               className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                 drawerTab === 'action'
                   ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300'
+                  : 'bg-card text-muted-foreground hover:bg-slate-100'
               }`}
             >
               {duty.status === 'completed'
@@ -717,7 +717,7 @@ export default function RecheckingDutyDrawer({
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                 drawerTab === 'timeline'
                   ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300'
+                  : 'bg-card text-muted-foreground hover:bg-slate-100'
               }`}
             >
               <History className="h-3.5 w-3.5" />
@@ -773,12 +773,12 @@ export default function RecheckingDutyDrawer({
                 <div className="space-y-4">
                   <div>
                     <h3 className="text-base font-bold">Record checker handover</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-muted-foreground">
                       Enter the total scripts checked and hand the bundle over to {recheckerName}.
                     </p>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-3">
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="text-xs font-semibold text-muted-foreground">
                       Total scripts / items
                       <input
                         className={`${fieldClass} mt-1`}
@@ -792,7 +792,7 @@ export default function RecheckingDutyDrawer({
                         }}
                       />
                     </label>
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="text-xs font-semibold text-muted-foreground">
                       Checking date
                       <input
                         className={`${fieldClass} mt-1`}
@@ -804,7 +804,7 @@ export default function RecheckingDutyDrawer({
                         }}
                       />
                     </label>
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="text-xs font-semibold text-muted-foreground">
                       Handed over at
                       <input
                         className={`${fieldClass} mt-1`}
@@ -817,7 +817,7 @@ export default function RecheckingDutyDrawer({
                       />
                     </label>
                   </div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <label className="block text-xs font-semibold text-muted-foreground">
                     Notes for rechecker (optional)
                     <textarea
                       rows={3}
@@ -861,11 +861,11 @@ export default function RecheckingDutyDrawer({
                           Work Books Rechecking Report · Round {duty.checking_round}
                         </p>
                         <div className="mt-1 flex flex-wrap items-baseline gap-2">
-                          <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
+                          <span className="text-2xl font-extrabold text-foreground">
                             {rowSummary.checkedCount}
                             {effectiveTarget > 0 ? ` / ${effectiveTarget}` : ''}
                           </span>
-                          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                          <span className="text-xs font-medium text-muted-foreground">
                             students checked
                             {rowSummary.notPresentCount > 0
                               ? ` · ${rowSummary.notPresentCount} book${rowSummary.notPresentCount === 1 ? '' : 's'} not present`
@@ -884,10 +884,10 @@ export default function RecheckingDutyDrawer({
                           className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs ${
                             formError?.field === 'total_items'
                               ? 'border-rose-400 bg-rose-50 dark:border-rose-700 dark:bg-rose-950/40'
-                              : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'
+                              : 'border-border bg-card'
                           }`}
                         >
-                          <span className="text-slate-500 dark:text-slate-400">Target</span>
+                          <span className="text-muted-foreground">Target</span>
                           <input
                             ref={totalItemsRef}
                             type="number"
@@ -901,7 +901,7 @@ export default function RecheckingDutyDrawer({
                               setSavedNotice('');
                               setEntry(prev => ({ ...prev, total_items: e.target.value }));
                             }}
-                            className="w-16 rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-right text-xs font-bold outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800"
+                            className="w-16 rounded border border-border bg-muted/60 px-2 py-0.5 text-right text-xs font-bold outline-none focus:border-indigo-500"
                           />
                         </label>
                       )}
@@ -921,7 +921,7 @@ export default function RecheckingDutyDrawer({
                             />
                           )}
                         </div>
-                        <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                        <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
                           <span>
                             {projectedPercent}% accounted ({rowSummary.checkedCount} checked
                             {rowSummary.notPresentCount > 0
@@ -945,21 +945,21 @@ export default function RecheckingDutyDrawer({
                         className={`rounded-md px-2 py-0.5 font-semibold ring-1 ${
                           rowSummary.notPresentCount > 0
                             ? 'bg-orange-50 text-orange-800 ring-orange-200 dark:bg-orange-950/50 dark:text-orange-200 dark:ring-orange-900'
-                            : 'bg-white text-slate-600 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'
+                            : 'bg-card text-muted-foreground ring-slate-200 dark:ring-slate-700'
                         }`}
                       >
                         Not present: {rowSummary.notPresentCount}
                       </span>
-                      <span className="rounded-md bg-white px-2 py-0.5 font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-700">
+                      <span className="rounded-md bg-card px-2 py-0.5 font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 dark:text-slate-200 dark:ring-slate-700">
                         Unchecked: {rowSummary.unchecked_count}
                       </span>
-                      <span className="rounded-md bg-white px-2 py-0.5 font-semibold text-sky-700 shadow-sm ring-1 ring-sky-200 dark:bg-slate-900 dark:text-sky-300 dark:ring-sky-900">
+                      <span className="rounded-md bg-card px-2 py-0.5 font-semibold text-sky-700 shadow-sm ring-1 ring-sky-200 dark:text-sky-300 dark:ring-sky-900">
                         No correction: {rowSummary.no_correction_count}
                       </span>
-                      <span className="rounded-md bg-white px-2 py-0.5 font-semibold text-amber-700 shadow-sm ring-1 ring-amber-200 dark:bg-slate-900 dark:text-amber-300 dark:ring-amber-900">
+                      <span className="rounded-md bg-card px-2 py-0.5 font-semibold text-amber-700 shadow-sm ring-1 ring-amber-200 dark:text-amber-300 dark:ring-amber-900">
                         Poor checking: {rowSummary.poor_checking_count}
                       </span>
-                      <span className="rounded-md bg-white px-2 py-0.5 font-semibold text-rose-700 shadow-sm ring-1 ring-rose-200 dark:bg-slate-900 dark:text-rose-300 dark:ring-rose-900">
+                      <span className="rounded-md bg-card px-2 py-0.5 font-semibold text-rose-700 shadow-sm ring-1 ring-rose-200 dark:text-rose-300 dark:ring-rose-900">
                         Wrong answer: {rowSummary.wrong_answer_count}
                       </span>
                       {progress.latestSyllabusWeek && (
@@ -971,12 +971,12 @@ export default function RecheckingDutyDrawer({
                   </div>
 
                   {/* Work Date Row */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-900/50">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/60 px-3.5 py-2.5">
                     <div>
-                      <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                      <p className="text-xs font-bold text-foreground">
                         Log work done on
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <p className="text-[11px] text-muted-foreground">
                         Mark each student Clean, record issues found, or mark Book not present
                       </p>
                     </div>
@@ -996,7 +996,7 @@ export default function RecheckingDutyDrawer({
                           className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                             entry.worked_on === d
                               ? 'bg-indigo-600 text-white'
-                              : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                              : 'border border-border bg-card text-muted-foreground hover:bg-slate-100'
                           }`}
                         >
                           {label}
@@ -1012,7 +1012,7 @@ export default function RecheckingDutyDrawer({
                           setSavedNotice('');
                           setEntry(prev => ({ ...prev, worked_on: e.target.value }));
                         }}
-                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+                        className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium outline-none focus:border-indigo-500"
                       />
                     </div>
                   </div>
@@ -1021,14 +1021,14 @@ export default function RecheckingDutyDrawer({
                   <div
                     ref={studentTableRef}
                     tabIndex={-1}
-                    className={`rounded-2xl border bg-white dark:bg-slate-950 ${
+                    className={`rounded-2xl border bg-card ${
                       formError?.field === 'students'
                         ? 'border-rose-400 ring-2 ring-rose-100 dark:border-rose-700 dark:ring-rose-950/50'
-                        : 'border-slate-200 dark:border-slate-800'
+                        : 'border-border'
                     }`}
                   >
                     {/* Toolbar */}
-                    <div className="flex flex-col gap-2.5 border-b border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50">
+                    <div className="flex flex-col gap-2.5 border-b border-border bg-muted/60 p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
                           {[
@@ -1045,7 +1045,7 @@ export default function RecheckingDutyDrawer({
                               className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
                                 studentFilter === id
                                   ? 'bg-indigo-600 text-white shadow-sm'
-                                  : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'
+                                  : 'bg-card text-muted-foreground ring-1 ring-slate-200 hover:bg-slate-100 dark:ring-slate-700'
                               }`}
                             >
                               {label}
@@ -1060,7 +1060,7 @@ export default function RecheckingDutyDrawer({
                             value={studentQuery}
                             onChange={e => setStudentQuery(e.target.value)}
                             placeholder="Search student…"
-                            className="w-full rounded-lg border border-slate-200 bg-white py-1 pl-8 pr-2 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+                            className="w-full rounded-lg border border-border bg-card py-1 pl-8 pr-2 text-xs outline-none focus:border-indigo-500"
                           />
                         </div>
                       </div>
@@ -1088,7 +1088,7 @@ export default function RecheckingDutyDrawer({
                     {/* Table */}
                     <div className="max-h-[420px] overflow-auto">
                       <table className="data-table data-table-compact">
-                        <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-100 text-[11px] font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+                        <thead className="sticky top-0 z-10 border-b border-border bg-muted/60 text-[11px] font-bold text-slate-700 dark:text-slate-200">
                           <tr>
                             <th className="w-40 px-2.5 py-2 text-center">Status</th>
                             <th className="w-10 px-2 py-2 text-center">Sr.#</th>
@@ -1102,7 +1102,7 @@ export default function RecheckingDutyDrawer({
                             <th className="min-w-[130px] px-2.5 py-2">Remarks</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        <tbody className="divide-y divide-border/70">
                           {filteredStudentRows.map(row => {
                             const status = resolveStudentEntryStatus(row);
                             const isChecked = status === 'checked';
@@ -1119,12 +1119,12 @@ export default function RecheckingDutyDrawer({
                                 key={row.student_key}
                                 className={
                                   isNotPresent
-                                    ? 'bg-orange-50/45 text-slate-500 dark:bg-orange-950/15 dark:text-slate-400'
+                                    ? 'bg-orange-50/45 text-muted-foreground dark:bg-orange-950/15'
                                     : isChecked
                                       ? hasIssue
                                         ? 'bg-amber-50/40 dark:bg-amber-950/10'
                                         : 'bg-emerald-50/35 dark:bg-emerald-950/10'
-                                      : 'hover:bg-slate-50/70 dark:hover:bg-slate-900/40'
+                                      : 'hover:bg-muted/60'
                                 }
                               >
                                 <td className="px-2 py-1.5">
@@ -1142,7 +1142,7 @@ export default function RecheckingDutyDrawer({
                                       className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold transition ${
                                         isClean
                                           ? 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700'
-                                          : 'border border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50 dark:border-emerald-900 dark:bg-slate-900 dark:text-emerald-300 dark:hover:bg-emerald-950/40'
+                                          : 'border border-emerald-200 bg-card text-emerald-700 hover:bg-emerald-50 dark:border-emerald-900 dark:text-emerald-300 dark:hover:bg-emerald-950/40'
                                       }`}
                                     >
                                       <Check className="h-3 w-3" />
@@ -1161,7 +1161,7 @@ export default function RecheckingDutyDrawer({
                                       className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-bold transition ${
                                         isNotPresent
                                           ? 'bg-orange-600 text-white shadow-sm hover:bg-orange-700'
-                                          : 'border border-slate-200 bg-white text-slate-600 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-orange-950/30'
+                                          : 'border border-border bg-card text-muted-foreground hover:border-orange-300 hover:bg-orange-50 hover:text-orange-800 dark:hover:bg-orange-950/30'
                                       }`}
                                     >
                                       <UserX className="h-3 w-3" />
@@ -1177,8 +1177,8 @@ export default function RecheckingDutyDrawer({
                                     <span
                                       className={`font-semibold ${
                                         isNotPresent
-                                          ? 'text-slate-500 line-through decoration-slate-300 dark:text-slate-400'
-                                          : 'text-slate-800 dark:text-slate-100'
+                                          ? 'text-muted-foreground line-through decoration-slate-300'
+                                          : 'text-foreground'
                                       }`}
                                     >
                                       {row.student_name}
@@ -1215,8 +1215,8 @@ export default function RecheckingDutyDrawer({
                                         }
                                         className={`h-7 w-14 rounded border px-1.5 text-center text-xs font-bold outline-none focus:border-indigo-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 dark:disabled:bg-slate-900/60 ${
                                           val > 0 && !isNotPresent
-                                            ? 'border-amber-300 bg-white text-amber-900 dark:border-amber-700 dark:bg-slate-900 dark:text-amber-200'
-                                            : 'border-slate-200 bg-white/80 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+                                            ? 'border-amber-300 bg-card text-amber-900 dark:border-amber-700 dark:text-amber-200'
+                                            : 'border-border bg-card/90 text-slate-700 dark:text-slate-200'
                                         }`}
                                       />
                                     </td>
@@ -1233,7 +1233,7 @@ export default function RecheckingDutyDrawer({
                                     onChange={e =>
                                       setStudentRemarks(row.student_key, e.target.value)
                                     }
-                                    className="h-7 w-full min-w-[110px] rounded border border-slate-200 bg-white px-2 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+                                    className="h-7 w-full min-w-[110px] rounded border border-border bg-card px-2 text-xs outline-none focus:border-indigo-500"
                                   />
                                 </td>
                               </tr>
@@ -1243,7 +1243,7 @@ export default function RecheckingDutyDrawer({
                             <tr>
                               <td
                                 colSpan={8}
-                                className="px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400"
+                                className="px-4 py-6 text-center text-xs text-muted-foreground"
                               >
                                 {studentRows.length === 0
                                   ? 'No active students found in this class. Add a student below to begin.'
@@ -1252,7 +1252,7 @@ export default function RecheckingDutyDrawer({
                             </tr>
                           )}
                         </tbody>
-                        <tfoot className="sticky bottom-0 border-t-2 border-slate-300 bg-slate-100 text-xs font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                        <tfoot className="sticky bottom-0 border-t-2 border-border bg-muted/60 text-xs font-bold text-foreground">
                           <tr>
                             <td colSpan={3} className="px-3 py-2">
                               Total ({rowSummary.checkedCount} checked
@@ -1273,7 +1273,7 @@ export default function RecheckingDutyDrawer({
                             <td className="px-1.5 py-2 text-center">
                               {rowSummary.wrong_answer_count}
                             </td>
-                            <td className="px-2.5 py-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                            <td className="px-2.5 py-2 text-[11px] font-medium text-muted-foreground">
                               {rowSummary.cleanCount} clean
                             </td>
                           </tr>
@@ -1282,7 +1282,7 @@ export default function RecheckingDutyDrawer({
                     </div>
 
                     {/* Add Unlisted Student Strip */}
-                    <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 bg-slate-50/50 px-3 py-2 dark:border-slate-800 dark:bg-slate-900/30">
+                    <div className="flex flex-wrap items-center gap-2 border-t border-border bg-muted/60 px-3 py-2">
                       <input
                         type="text"
                         value={extraName}
@@ -1294,13 +1294,13 @@ export default function RecheckingDutyDrawer({
                           }
                         }}
                         placeholder="Add unlisted student name (optional)…"
-                        className="min-w-[180px] flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+                        className="min-w-[180px] flex-1 rounded-lg border border-border bg-card px-2.5 py-1 text-xs outline-none focus:border-indigo-500"
                       />
                       <button
                         type="button"
                         onClick={addExtraStudent}
                         disabled={!extraName.trim()}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                        className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:text-slate-200"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         Add student
@@ -1316,7 +1316,7 @@ export default function RecheckingDutyDrawer({
                           ? 'border-rose-400 bg-rose-50/70 ring-2 ring-rose-100 dark:border-rose-700 dark:bg-rose-950/30 dark:ring-rose-950/60'
                           : routineNeedsWeek
                             ? 'border-amber-200 bg-amber-50/40 dark:border-amber-900/60 dark:bg-amber-950/20'
-                            : 'border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900/40'
+                            : 'border-border bg-muted/60'
                       }`}
                     >
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -1324,7 +1324,7 @@ export default function RecheckingDutyDrawer({
                           <div className="flex flex-wrap items-center gap-1.5">
                             <label
                               htmlFor="drawer-syllabus-week"
-                              className="text-xs font-bold text-slate-800 dark:text-slate-200"
+                              className="text-xs font-bold text-foreground"
                             >
                               Syllabus rechecked through week
                             </label>
@@ -1338,7 +1338,7 @@ export default function RecheckingDutyDrawer({
                               </span>
                             ) : null}
                           </div>
-                          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                          <p className="mt-0.5 text-[11px] text-muted-foreground">
                             Optional for partial updates; required when marking complete or
                             returning.
                           </p>
@@ -1360,7 +1360,7 @@ export default function RecheckingDutyDrawer({
                           className={`w-full rounded-lg border bg-white px-3 py-2 text-sm font-bold outline-none sm:w-28 dark:bg-slate-900 ${
                             formError?.field === 'syllabus_week'
                               ? 'border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 dark:border-rose-600'
-                              : 'border-slate-200 focus:border-indigo-500 dark:border-slate-700'
+                              : 'border-border focus:border-indigo-500'
                           }`}
                         />
                       </div>
@@ -1374,7 +1374,7 @@ export default function RecheckingDutyDrawer({
                   )}
 
                   {/* Remarks / Corrective Actions */}
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  <label className="block text-xs font-bold text-muted-foreground">
                     Remarks / Corrective Actions (prints on report form)
                     <textarea
                       rows={3}
@@ -1390,7 +1390,7 @@ export default function RecheckingDutyDrawer({
                   </label>
 
                   {/* Action Panel */}
-                  <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-900/60">
+                  <div className="space-y-3 rounded-2xl border border-border bg-muted/60 p-4">
                     {savedNotice && (
                       <div
                         role="status"
@@ -1469,7 +1469,7 @@ export default function RecheckingDutyDrawer({
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleFinalize('returned')}
-                        className="flex items-center justify-center gap-1.5 rounded-xl border border-rose-300 bg-white px-4 py-2.5 text-sm font-bold text-rose-700 transition hover:bg-rose-50 disabled:opacity-50 dark:border-rose-800 dark:bg-slate-950 dark:text-rose-300 dark:hover:bg-rose-950/40"
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-rose-300 bg-card px-4 py-2.5 text-sm font-bold text-rose-700 transition hover:bg-rose-50 disabled:opacity-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/40"
                       >
                         <RotateCcw className="h-4 w-4" />
                         Return to checker
@@ -1481,13 +1481,13 @@ export default function RecheckingDutyDrawer({
 
               {/* CASE 3: Waiting on someone else */}
               {(action.kind === 'waiting_handover' || action.kind === 'waiting_recheck') && (
-                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 text-sm dark:border-slate-800 dark:bg-slate-900/50">
-                  <p className="font-bold text-slate-800 dark:text-slate-100">
+                <div className="rounded-2xl border border-border bg-muted/60 p-5 text-sm">
+                  <p className="font-bold text-foreground">
                     {action.kind === 'waiting_handover'
                       ? `Waiting for ${checkerName} to hand over this bundle`
                       : `Currently with ${recheckerName} for rechecking`}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     {action.kind === 'waiting_handover'
                       ? 'You will be notified as soon as checking is marked complete and handed over.'
                       : progress.loggedItems > 0 || progress.studentsNotPresent > 0
@@ -1543,12 +1543,12 @@ export default function RecheckingDutyDrawer({
                       ].map(([label, val]) => (
                         <div
                           key={label}
-                          className="rounded-xl bg-white/90 p-2.5 text-center shadow-sm dark:bg-slate-900/80"
+                          className="rounded-xl bg-card/90 p-2.5 text-center shadow-sm"
                         >
-                          <p className="text-lg font-extrabold text-slate-900 dark:text-white">
+                          <p className="text-lg font-extrabold text-foreground">
                             {val}
                           </p>
-                          <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                          <p className="text-[10px] font-semibold text-muted-foreground">
                             {label}
                           </p>
                         </div>
@@ -1556,8 +1556,8 @@ export default function RecheckingDutyDrawer({
                     </div>
 
                     {latestReview?.notes_to_teacher && (
-                      <div className="mt-3 rounded-xl bg-white/80 p-3 text-xs text-slate-700 dark:bg-slate-900/70 dark:text-slate-200">
-                        <p className="font-bold text-slate-500 dark:text-slate-400">
+                      <div className="mt-3 rounded-xl bg-card/90 p-3 text-xs text-slate-700 dark:text-slate-200">
+                        <p className="font-bold text-muted-foreground">
                           Remarks / Corrective Actions
                         </p>
                         <p className="mt-1 whitespace-pre-wrap">{latestReview.notes_to_teacher}</p>
@@ -1566,10 +1566,10 @@ export default function RecheckingDutyDrawer({
                   </div>
 
                   {savedRoundEntries.length > 0 && (
-                    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+                    <div className="overflow-hidden rounded-2xl border border-border bg-card">
                       <div className="max-h-80 overflow-auto">
                         <table className="data-table data-table-compact">
-                          <thead className="sticky top-0 border-b border-slate-200 bg-slate-100 text-[11px] font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+                          <thead className="sticky top-0 border-b border-border bg-muted/60 text-[11px] font-bold text-slate-700 dark:text-slate-200">
                             <tr>
                               <th className="w-10 px-2.5 py-2 text-center">Sr.#</th>
                               <th className="px-2.5 py-2">Students&apos; Name</th>
@@ -1580,7 +1580,7 @@ export default function RecheckingDutyDrawer({
                               <th className="px-2.5 py-2">Remarks</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                          <tbody className="divide-y divide-border/70">
                             {savedRoundEntries.map((row, idx) => {
                               const isNotPresent = resolveStudentEntryStatus(row) === 'not_present';
                               return (
@@ -1588,7 +1588,7 @@ export default function RecheckingDutyDrawer({
                                   key={row.id || row.student_key}
                                   className={
                                     isNotPresent
-                                      ? 'bg-orange-50/40 text-slate-500 dark:bg-orange-950/15 dark:text-slate-400'
+                                      ? 'bg-orange-50/40 text-muted-foreground dark:bg-orange-950/15'
                                       : ''
                                   }
                                 >
@@ -1610,7 +1610,7 @@ export default function RecheckingDutyDrawer({
                                   <td className="px-2 py-1.5 text-center">
                                     {isNotPresent ? '' : row.wrong_answer_count || ''}
                                   </td>
-                                  <td className="px-2.5 py-1.5 text-slate-600 dark:text-slate-300">
+                                  <td className="px-2.5 py-1.5 text-muted-foreground">
                                     {isNotPresent ? (
                                       <span className="inline-flex flex-wrap items-center gap-1">
                                         <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-orange-800 dark:bg-orange-950 dark:text-orange-200">
@@ -1626,7 +1626,7 @@ export default function RecheckingDutyDrawer({
                               );
                             })}
                           </tbody>
-                          <tfoot className="border-t-2 border-slate-300 bg-slate-50 font-bold dark:border-slate-700 dark:bg-slate-900">
+                          <tfoot className="border-t-2 border-border bg-muted/60 font-bold">
                             <tr>
                               <td colSpan={2} className="px-2.5 py-2">
                                 Total ({completedFormTotals.students} checked
@@ -1661,16 +1661,16 @@ export default function RecheckingDutyDrawer({
 
           {/* Daily Timeline */}
           {(drawerTab === 'timeline' || (drawerTab === 'action' && allDutyLogs.length > 0)) && (
-            <section className="space-y-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+            <section className="space-y-3 border-t border-border pt-4">
               <div className="flex items-center justify-between">
-                <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   <History className="h-3.5 w-3.5" />
                   Daily work log ({allDutyLogs.length})
                 </h3>
               </div>
 
               {allDutyLogs.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                <p className="rounded-xl border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
                   No progress entries recorded for this duty yet.
                 </p>
               ) : (
@@ -1697,11 +1697,11 @@ export default function RecheckingDutyDrawer({
                     return (
                       <li
                         key={log.id}
-                        className="rounded-xl border border-slate-200 bg-white p-3.5 text-xs shadow-sm dark:border-slate-800 dark:bg-slate-900/60"
+                        className="rounded-xl border border-border bg-card p-3.5 text-xs shadow-sm"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-bold text-slate-800 dark:text-slate-100">
+                            <span className="font-bold text-foreground">
                               {formatDayHeading(log.worked_on, today)}
                             </span>
                             <span
@@ -1710,7 +1710,7 @@ export default function RecheckingDutyDrawer({
                               {meta.label}
                             </span>
                             {duty.checking_round > 1 && (
-                              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                              <span className="rounded bg-muted/60 px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
                                 Round {log.review_round}
                               </span>
                             )}
@@ -1744,7 +1744,7 @@ export default function RecheckingDutyDrawer({
                         </div>
 
                         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                          <span className="font-semibold text-slate-600 dark:text-slate-300">
+                          <span className="font-semibold text-muted-foreground">
                             {staff.get(String(log.actor_id)) || 'Staff'}
                           </span>
                           <span className="text-slate-300 dark:text-slate-700">·</span>
@@ -1775,7 +1775,7 @@ export default function RecheckingDutyDrawer({
                               return (
                                 <span
                                   key={f.key}
-                                  className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                  className="rounded bg-muted/60 px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground"
                                 >
                                   {f.shortLabel}: <b>{n}</b>
                                 </span>
@@ -1785,7 +1785,7 @@ export default function RecheckingDutyDrawer({
                         )}
 
                         {log.notes && (
-                          <p className="mt-2 whitespace-pre-wrap rounded-lg bg-slate-50 px-2.5 py-1.5 text-slate-600 dark:bg-slate-950/60 dark:text-slate-300">
+                          <p className="mt-2 whitespace-pre-wrap rounded-lg bg-muted/60 px-2.5 py-1.5 text-muted-foreground">
                             {log.notes}
                           </p>
                         )}

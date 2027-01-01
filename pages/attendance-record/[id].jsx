@@ -588,7 +588,7 @@ export default function AttendanceRecordPage() {
       <div className="w-full">
         <div className="flex items-center gap-2 mb-4">
           <CalendarIcon className="w-4 h-4 text-blue-500" />
-          <span className="text-sm font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400">
+          <span className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
             Select Date
           </span>
         </div>
@@ -601,7 +601,7 @@ export default function AttendanceRecordPage() {
               setSelectedDate(new Date(getYear(selectedDate), parseInt(value), 1))
             }
           >
-            <SelectTrigger className="w-full bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10">
+            <SelectTrigger className="w-full bg-muted/60 border-border">
               <SelectValue placeholder="Month" />
             </SelectTrigger>
             <SelectContent>
@@ -619,7 +619,7 @@ export default function AttendanceRecordPage() {
               setSelectedDate(new Date(parseInt(value), getMonth(selectedDate), 1))
             }
           >
-            <SelectTrigger className="w-1/3 bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10">
+            <SelectTrigger className="w-1/3 bg-muted/60 border-border">
               <SelectValue placeholder="Year" />
             </SelectTrigger>
             <SelectContent>
@@ -661,7 +661,7 @@ export default function AttendanceRecordPage() {
                   ${
                     isSelected
                       ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30 font-bold'
-                      : 'hover:bg-gray-100 dark:hover:bg-white/10 text-gray-700 dark:text-slate-300'
+                      : 'hover:bg-muted/60 text-muted-foreground'
                   }
                   ${isToday && !isSelected ? 'text-blue-600 font-bold border border-blue-200 dark:border-blue-800' : ''}
                 `}
@@ -677,7 +677,7 @@ export default function AttendanceRecordPage() {
 
   if (isLoading && !classData) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-[#0b1220]">
+      <div className="min-h-screen flex items-center justify-center text-foreground">
         <div className="flex flex-col items-center">
           <Loader />
           <p className="text-gray-500 text-sm">Loading Attendance Register...</p>
@@ -730,7 +730,7 @@ export default function AttendanceRecordPage() {
             <GlassCard className="p-5">{renderCalendar()}</GlassCard>
 
             <GlassCard className="p-5 space-y-4">
-              <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+              <h3 className="font-semibold text-foreground flex items-center gap-2">
                 <Users className="w-4 h-4 text-purple-500" /> Summary
               </h3>
               <div className="grid grid-cols-4 gap-2 text-center">
@@ -752,11 +752,11 @@ export default function AttendanceRecordPage() {
                   </div>
                   <div className="text-xs text-blue-700 dark:text-blue-300">Leave</div>
                 </div>
-                <div className="p-3 rounded-lg bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
-                  <div className="text-2xl font-bold text-gray-600 dark:text-gray-400">
+                <div className="p-3 rounded-lg bg-muted/60 border border-border">
+                  <div className="text-2xl font-bold text-muted-foreground">
                     {unmarkedCount}
                   </div>
-                  <div className="text-xs text-gray-500 dark:text-gray-400">Unmarked</div>
+                  <div className="text-xs text-muted-foreground">Unmarked</div>
                 </div>
               </div>
             </GlassCard>
@@ -765,7 +765,7 @@ export default function AttendanceRecordPage() {
           {/* Right: Student List */}
           <div className="lg:col-span-2 space-y-6">
             <GlassCard className="min-h-[500px] flex flex-col">
-              <div className="p-4 border-b border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/5 flex justify-between items-center">
+              <div className="p-4 border-b border-border bg-muted/60 flex justify-between items-center">
                 <div>
                   <span className="font-semibold text-sm uppercase tracking-wider text-gray-500">
                     Student List ({students.length})
@@ -781,15 +781,15 @@ export default function AttendanceRecordPage() {
                 )}
               </div>
 
-              <div className="border-b border-gray-100 p-3 dark:border-white/5">
+              <div className="border-b border-border p-3">
                 <input
                   value={studentSearch}
                   onChange={e => setStudentSearch(e.target.value)}
                   placeholder="Search student or father name"
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm"
                 />
               </div>
-              <div className="divide-y divide-gray-100 dark:divide-white/5">
+              <div className="divide-y divide-border/70">
                 {attendanceData
                   .filter(record =>
                     `${record.student.name} ${record.student.fathername} ${record.studentid}`
@@ -820,10 +820,10 @@ export default function AttendanceRecordPage() {
                         `}
                       >
                         <div className="flex min-w-0 flex-col gap-0.5">
-                          <span className="font-semibold text-gray-900 dark:text-slate-100 text-base md:text-lg">
+                          <span className="font-semibold text-foreground text-base md:text-lg">
                             {record.student.name}
                           </span>
-                          <span className="text-xs md:text-sm text-gray-500 dark:text-slate-400 flex items-center gap-1">
+                          <span className="text-xs md:text-sm text-muted-foreground flex items-center gap-1">
                             <span className="opacity-70">Father:</span>{' '}
                             {record.student.fathername || '-'}
                           </span>
@@ -857,7 +857,7 @@ export default function AttendanceRecordPage() {
                                 }
                                 title="Edit leave"
                                 aria-label={`Edit leave for ${record.student.name}`}
-                                className="inline-flex items-center gap-1 rounded border border-blue-200 bg-white/80 px-1.5 py-0.5 text-[11px] font-semibold text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:bg-slate-900 dark:text-blue-300"
+                                className="inline-flex items-center gap-1 rounded border border-blue-200 bg-card/90 px-1.5 py-0.5 text-[11px] font-semibold text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:text-blue-300"
                               >
                                 <Pencil className="h-3 w-3" /> Edit
                               </button>
@@ -876,7 +876,7 @@ export default function AttendanceRecordPage() {
                                 }
                                 title="Delete leave"
                                 aria-label={`Delete leave for ${record.student.name}`}
-                                className="inline-flex items-center gap-1 rounded border border-red-200 bg-white/80 px-1.5 py-0.5 text-[11px] font-semibold text-red-700 hover:bg-red-50 dark:border-red-900 dark:bg-slate-900 dark:text-red-300"
+                                className="inline-flex items-center gap-1 rounded border border-red-200 bg-card/90 px-1.5 py-0.5 text-[11px] font-semibold text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300"
                               >
                                 <Trash2 className="h-3 w-3" /> Delete
                               </button>
@@ -910,7 +910,7 @@ export default function AttendanceRecordPage() {
                                 }
                                 title="Edit short leave"
                                 aria-label={`Edit short leave for ${record.student.name}`}
-                                className="inline-flex items-center gap-1 rounded border border-amber-200 bg-white/80 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800 hover:bg-amber-50 dark:border-amber-800 dark:bg-slate-900 dark:text-amber-300"
+                                className="inline-flex items-center gap-1 rounded border border-amber-200 bg-card/90 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300"
                               >
                                 <Pencil className="h-3 w-3" /> Edit
                               </button>
@@ -929,7 +929,7 @@ export default function AttendanceRecordPage() {
                                 }
                                 title="Delete short leave"
                                 aria-label={`Delete short leave for ${record.student.name}`}
-                                className="inline-flex items-center gap-1 rounded border border-red-200 bg-white/80 px-1.5 py-0.5 text-[11px] font-semibold text-red-700 hover:bg-red-50 dark:border-red-900 dark:bg-slate-900 dark:text-red-300"
+                                className="inline-flex items-center gap-1 rounded border border-red-200 bg-card/90 px-1.5 py-0.5 text-[11px] font-semibold text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300"
                               >
                                 <Trash2 className="h-3 w-3" /> Delete
                               </button>
@@ -948,7 +948,7 @@ export default function AttendanceRecordPage() {
                                   ? 'bg-red-100 text-red-700 border border-red-200 hover:bg-red-200 dark:bg-red-500/20 dark:text-red-300 dark:border-red-500/30'
                                   : record.status === 'Leave'
                                     ? 'bg-blue-100 text-blue-700 border border-blue-200 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/30 cursor-default'
-                                    : 'bg-gray-100 text-gray-500 border border-gray-200 hover:bg-gray-200 dark:bg-white/10 dark:text-slate-400 dark:border-white/10'
+                                    : 'bg-muted/60 text-muted-foreground border border-border hover:bg-gray-200'
                             }
                           `}
                         >
@@ -1030,7 +1030,7 @@ export default function AttendanceRecordPage() {
           if (!isSubmitting) setReviewOpen(open);
         }}
       >
-        <DialogContent className="top-[calc(50%+42px)] z-[110] flex max-h-[min(30rem,calc(100dvh-110px))] w-[calc(100%-2rem)] max-w-md flex-col gap-3 overflow-hidden rounded-2xl border-slate-200 bg-white p-4 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:p-5">
+        <DialogContent className="top-[calc(50%+42px)] z-[110] flex max-h-[min(30rem,calc(100dvh-110px))] w-[calc(100%-2rem)] max-w-md flex-col gap-3 overflow-hidden rounded-2xl border-border bg-card p-4 text-foreground shadow-2xl sm:p-5">
           <DialogHeader className="shrink-0 pr-6 text-left">
             <DialogTitle className="text-lg">Review absences</DialogTitle>
             <DialogDescription>
@@ -1038,9 +1038,9 @@ export default function AttendanceRecordPage() {
               absent
             </DialogDescription>
           </DialogHeader>
-          <div className="min-h-0 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 dark:border-slate-700">
+          <div className="min-h-0 overflow-y-auto overscroll-contain rounded-xl border border-border">
             {absentCount ? (
-              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+              <ul className="divide-y divide-border/70">
                 {attendanceData
                   .filter(record => record.status === 'Absent')
                   .map(record => (
@@ -1050,7 +1050,7 @@ export default function AttendanceRecordPage() {
                     >
                       <div>
                         <p className="font-semibold">{record.student.name || 'Unnamed student'}</p>
-                        <p className="mt-0.5 text-slate-500 dark:text-slate-400">
+                        <p className="mt-0.5 text-muted-foreground">
                           Father: {record.student.fathername || 'Not recorded'}
                         </p>
                       </div>
@@ -1064,7 +1064,7 @@ export default function AttendanceRecordPage() {
               </p>
             )}
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-muted-foreground">
             {sendAbsenteeMessages
               ? 'Absence notices will be synced for absent students with a mobile number.'
               : 'Parent notifications are turned off; any unsent absence notices for this day will be cleared.'}
@@ -1095,7 +1095,7 @@ export default function AttendanceRecordPage() {
           if (!open && !leaveBusy) setEditLeaveDialog(null);
         }}
       >
-        <DialogContent className="z-[110] max-w-md rounded-2xl border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+        <DialogContent className="z-[110] max-w-md rounded-2xl border-border bg-card text-foreground">
           <DialogHeader>
             <DialogTitle>
               {editLeaveDialog?.kind === 'leave'
@@ -1228,7 +1228,7 @@ export default function AttendanceRecordPage() {
           if (!open && !leaveBusy) setDeleteLeaveDialog(null);
         }}
       >
-        <DialogContent className="z-[110] max-w-md rounded-2xl border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+        <DialogContent className="z-[110] max-w-md rounded-2xl border-border bg-card text-foreground">
           <DialogHeader>
             <DialogTitle>
               {deleteLeaveDialog?.kind === 'leave' ? 'Delete leave?' : 'Delete short leave record?'}

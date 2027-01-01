@@ -491,7 +491,7 @@ export default function AttendanceReportPage() {
                   <School className="w-3 h-3" /> Class
                 </label>
                 <Select value={selectedClassId} onValueChange={setSelectedClassId}>
-                  <SelectTrigger className="bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10">
+                  <SelectTrigger className="bg-muted/60 border-border">
                     <SelectValue placeholder="Select Class" />
                   </SelectTrigger>
                   <SelectContent side="bottom" position="popper" sideOffset={4} avoidCollisions={false} className="z-[9999]">
@@ -510,7 +510,7 @@ export default function AttendanceReportPage() {
                   type="date" 
                   value={startDate} 
                   onChange={(e) => setStartDate(e.target.value)} 
-                  className="bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10"
+                  className="bg-muted/60 border-border"
                 />
               </div>
 
@@ -522,7 +522,7 @@ export default function AttendanceReportPage() {
                   type="date" 
                   value={endDate} 
                   onChange={(e) => setEndDate(e.target.value)} 
-                  className="bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10"
+                  className="bg-muted/60 border-border"
                 />
               </div>
 
@@ -543,13 +543,13 @@ export default function AttendanceReportPage() {
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
             
             {/* Action Bar */}
-            <div className="flex flex-col sm:flex-row justify-between items-center gap-4 print:hidden bg-white/5 dark:bg-white/[0.02] p-4 rounded-xl border border-gray-200 dark:border-white/5">
+            <div className="flex flex-col sm:flex-row justify-between items-center gap-4 print:hidden bg-white/5 dark:bg-white/[0.02] p-4 rounded-xl border border-border">
                <div className="relative w-full sm:w-64">
                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                  <input 
                    type="text" 
                    placeholder="Filter students..." 
-                   className="w-full pl-9 pr-4 py-2 text-sm rounded-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                   className="w-full pl-9 pr-4 py-2 text-sm rounded-full bg-white dark:bg-white/5 border border-border focus:ring-2 focus:ring-blue-500 outline-none transition-all"
                    value={searchQuery}
                    onChange={(e) => setSearchQuery(e.target.value)}
                  />
@@ -608,7 +608,7 @@ export default function AttendanceReportPage() {
                   <Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500 dark:text-slate-400">Total Students</p>
+                  <p className="text-sm text-muted-foreground">Total Students</p>
                   <p className="text-2xl font-bold">{filteredData.length}</p>
                 </div>
               </GlassCard>
@@ -618,8 +618,8 @@ export default function AttendanceReportPage() {
                   <Percent className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500 dark:text-slate-400">Avg. Attendance</p>
-                  <p className={`text-2xl font-bold ${overallPercentage < 75 ? 'text-rose-500 dark:text-rose-400' : 'text-gray-900 dark:text-white'}`}>
+                  <p className="text-sm text-muted-foreground">Avg. Attendance</p>
+                  <p className={`text-2xl font-bold ${overallPercentage < 75 ? 'text-rose-500 dark:text-rose-400' : 'text-foreground'}`}>
                     {overallPercentage.toFixed(1)}%
                   </p>
                 </div>
@@ -630,7 +630,7 @@ export default function AttendanceReportPage() {
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500 dark:text-slate-400">Total Presents</p>
+                  <p className="text-sm text-muted-foreground">Total Presents</p>
                   <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{reportData.reduce((acc, curr) => acc + curr.present, 0)}</p>
                 </div>
               </GlassCard>
@@ -654,10 +654,10 @@ export default function AttendanceReportPage() {
                     {filteredData.map((student, idx) => (
                       <tr key={student.studentid}>
                         <td className="px-6 py-4 text-gray-400 text-xs">{idx + 1}</td>
-                        <td className="px-6 py-4 font-medium text-gray-900 dark:text-slate-200 print:text-black">
+                        <td className="px-6 py-4 font-medium text-foreground print:text-black">
                           {student.name}
                         </td>
-                        <td className="px-6 py-4 text-gray-500 dark:text-slate-400 print:text-black">
+                        <td className="px-6 py-4 text-muted-foreground print:text-black">
                           {student.fathername}
                         </td>
                         <td className="px-6 py-4 text-center">
@@ -688,8 +688,8 @@ export default function AttendanceReportPage() {
                 <GlassCard key={student.studentid} className="p-4 flex flex-col gap-3">
                   <div className="flex justify-between items-start">
                     <div>
-                      <h3 className="font-semibold text-lg text-gray-900 dark:text-white">{student.name}</h3>
-                      <p className="text-sm text-gray-500 dark:text-slate-400">{student.fathername}</p>
+                      <h3 className="font-semibold text-lg text-foreground">{student.name}</h3>
+                      <p className="text-sm text-muted-foreground">{student.fathername}</p>
                     </div>
                     <span className={`px-2 py-1 rounded-md text-xs font-bold border ${getPercentageColor(student.percentage)}`}>
                       {student.percentageStr}%

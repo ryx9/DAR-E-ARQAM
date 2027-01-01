@@ -232,20 +232,20 @@ export default function SalaryPayments({ period }) {
             <h2 className="text-lg font-bold">
               Finalised payroll · {formatPayrollMonth(selected.period.slice(0, 7))}
             </h2>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm text-muted-foreground">
               {items.length} employees · Finalised payroll ledger
             </p>
           </div>
         </header>
-        <dl className="grid grid-cols-2 divide-x divide-slate-200 border-t border-slate-200 bg-slate-50 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-800/50">
+        <dl className="grid grid-cols-2 divide-x divide-border/70 border-t border-border bg-muted/60">
           <div className="min-w-0 p-4 sm:p-5">
-            <dt className="text-sm text-slate-500 dark:text-slate-400">Settled</dt>
+            <dt className="text-sm text-muted-foreground">Settled</dt>
             <dd className="mt-1 break-words text-lg font-bold tabular-nums text-emerald-700 dark:text-emerald-300 sm:text-xl">
               Rs {money(settledTotal)}
             </dd>
           </div>
           <div className="min-w-0 p-4 sm:p-5">
-            <dt className="text-sm text-slate-500 dark:text-slate-400">Outstanding</dt>
+            <dt className="text-sm text-muted-foreground">Outstanding</dt>
             <dd className="mt-1 break-words text-lg font-bold tabular-nums sm:text-xl">
               Rs {money(dueTotal)}
             </dd>
@@ -258,12 +258,12 @@ export default function SalaryPayments({ period }) {
       >
         <div>
           <h2 className="font-bold">Teacher portal access</h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-muted-foreground">
             {selected.visible_to_employees
               ? `Open now${selected.employee_access_opened_at ? ` · published ${new Date(selected.employee_access_opened_at).toLocaleString()}` : ''}`
               : 'Closed · teachers cannot see this salary period or its figures.'}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-muted-foreground">
             Drafts and pre-approvals are never visible in the teacher portal.
           </p>
         </div>
@@ -333,7 +333,7 @@ export default function SalaryPayments({ period }) {
         <header className="flex flex-wrap items-end justify-between gap-3 p-4 sm:p-5">
           <div>
             <h2 className="font-bold">Employee balances</h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-muted-foreground">
               Select employees for a batch or open an individual payment.
             </p>
           </div>
@@ -481,11 +481,11 @@ export default function SalaryPayments({ period }) {
         <form
           id="batch-payment"
           onSubmit={saveBatch}
-          className="flex flex-wrap items-end gap-3 border-t bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50 sm:p-5"
+          className="flex flex-wrap items-end gap-3 border-t bg-muted/60 p-4 dark:border-slate-800 sm:p-5"
         >
           <div className="w-full">
             <h3 className="font-semibold">Record batch payment</h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-muted-foreground">
               {batchDue.length} employees with a balance · Rs {money(batchTotal)} to record
             </p>
           </div>
@@ -546,7 +546,7 @@ export default function SalaryPayments({ period }) {
           <header className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold">{detail.employee_name}</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-muted-foreground">
                 Outstanding Rs {money(outstanding(detail))}
               </p>
             </div>

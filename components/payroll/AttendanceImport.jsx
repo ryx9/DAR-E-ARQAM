@@ -215,7 +215,7 @@ export default function PayrollImport({ period, profiles }) {
               disabled={busy}
             />
             {filename && (
-              <span className="break-words text-xs text-slate-500 dark:text-slate-400">
+              <span className="break-words text-xs text-muted-foreground">
                 {filename}
               </span>
             )}
@@ -241,7 +241,7 @@ export default function PayrollImport({ period, profiles }) {
       {rows.length > 0 && (
         <>
           <dl
-            className={panel + ' grid grid-cols-3 divide-x divide-slate-200 dark:divide-slate-800'}
+            className={panel + ' grid grid-cols-3 divide-x divide-border/70'}
           >
             {[
               ['Rows in file', rows.length],
@@ -249,7 +249,7 @@ export default function PayrollImport({ period, profiles }) {
               ['IDs to match', unmapped],
             ].map(([label, total]) => (
               <div key={label} className="p-3 sm:p-4">
-                <dt className="text-xs text-slate-500 dark:text-slate-400">{label}</dt>
+                <dt className="text-xs text-muted-foreground">{label}</dt>
                 <dd className="mt-1 text-xl font-bold tabular-nums">{total}</dd>
               </div>
             ))}
@@ -268,14 +268,14 @@ export default function PayrollImport({ period, profiles }) {
                   {unmapped ? `${unmapped} to match` : 'All matched'}
                 </span>
               </div>
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="divide-y divide-border/70">
                 {ids.map(id => (
                   <label
                     key={id}
                     className="flex flex-wrap items-center justify-between gap-3 py-3"
                   >
                     <span className="flex items-center gap-3">
-                      <span className="rounded-xl bg-slate-100 p-2 text-slate-500 dark:bg-slate-800">
+                      <span className="rounded-xl bg-muted/60 p-2 text-slate-500">
                         <UsersRound size={17} />
                       </span>
                       <span>
@@ -323,7 +323,7 @@ export default function PayrollImport({ period, profiles }) {
                     {rows.length > 100 ? ' · showing first 100' : ''}.
                   </p>
                 </div>
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <span className="rounded-full bg-muted/60 px-3 py-1 text-xs font-bold text-muted-foreground">
                   {formatPayrollMonth(period)}
                 </span>
               </div>
@@ -334,9 +334,9 @@ export default function PayrollImport({ period, profiles }) {
                   ))}
                 </ul>
               )}
-              <div className="overflow-auto rounded-xl border border-slate-100 dark:border-slate-800">
+              <div className="overflow-auto rounded-xl border border-border">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-800">
+                  <thead className="bg-muted/60 text-xs uppercase tracking-wide text-slate-500">
                     {' '}
                     <tr>
                       {['Name', 'Emp No.', 'Date', 'Check-ins', 'Check-outs'].map(column => (
@@ -348,7 +348,7 @@ export default function PayrollImport({ period, profiles }) {
                   </thead>
                   <tbody>
                     {rows.slice(0, 100).map((row, i) => (
-                      <tr className="border-t border-slate-100 dark:border-slate-800" key={i}>
+                      <tr className="border-t border-border" key={i}>
                         {['Name', 'Emp No.', 'Date'].map(column => (
                           <td className="whitespace-nowrap px-4 py-3" key={column}>
                             {displayCell(row, column)}
@@ -397,7 +397,7 @@ export default function PayrollImport({ period, profiles }) {
       )}
       <section className={card}>
         <div className="flex items-center gap-3">
-          <span className="rounded-xl bg-slate-100 p-2.5 text-slate-500 dark:bg-slate-800">
+          <span className="rounded-xl bg-muted/60 p-2.5 text-slate-500">
             <History size={19} />
           </span>
           <div>
@@ -423,7 +423,7 @@ export default function PayrollImport({ period, profiles }) {
               </thead>
               <tbody>
                 {history.map(item => (
-                  <tr className="border-t border-slate-100 dark:border-slate-800" key={item.id}>
+                  <tr className="border-t border-border" key={item.id}>
                     <td className="py-3">{new Date(item.imported_at).toLocaleString()}</td>
                     <td>{item.period.slice(0, 7)}</td>
                     <td>{item.filename}</td>

@@ -457,13 +457,13 @@ export default function GenerateInvoicesContent() {
               <div className="lg:col-span-1">
                 <Label className="text-xs text-gray-500 font-semibold uppercase mb-1">Class</Label>
                 <select
-                  className="w-full h-9 rounded-md border border-gray-300 dark:border-gray-700 px-3 text-sm focus:outline-none focus:ring-2 bg-white dark:bg-white/5 text-black dark:text-white focus:ring-blue-500/50 shadow-sm transition-colors cursor-pointer"
+                  className="w-full h-9 rounded-md border border-border px-3 text-sm focus:outline-none focus:ring-2 bg-white dark:bg-white/5 text-black dark:text-white focus:ring-blue-500/50 shadow-sm transition-colors cursor-pointer"
                   value={selectedClassId}
                   onChange={handleClassChange}
                 >
-                  <option value="" className="bg-white dark:bg-[#111827] text-gray-900 dark:text-gray-200">-- Select --</option>
+                  <option value="" className="bg-card text-foreground">-- Select --</option>
                   {classes.map(c => (
-                    <option key={c.id} value={c.id} className="bg-white dark:bg-[#111827] text-gray-900 dark:text-gray-200">
+                    <option key={c.id} value={c.id} className="bg-card text-foreground">
                       {c.name}
                     </option>
                   ))}

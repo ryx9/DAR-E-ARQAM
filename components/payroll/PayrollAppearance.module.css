@@ -13,38 +13,42 @@
   @apply px-4 py-3 align-middle;
 }
 .workspace table tbody tr {
-  border-bottom: 1px solid hsl(var(--border) / 0.7);
-  @apply transition-colors hover:bg-muted/40;
+  border-bottom: 1px solid hsl(var(--border) / 0.65);
+  transition: background-color 140ms ease;
+}
+.workspace table tbody tr:hover {
+  background: hsl(var(--brand) / 0.045);
 }
 .workspace table tbody tr:last-child {
   border-bottom: 0;
 }
 .workspace table tfoot {
-  background: hsl(var(--muted) / 0.6);
+  background: hsl(var(--muted) / 0.65);
   border-top: 1px solid hsl(var(--border));
-  @apply font-medium;
+  @apply font-semibold;
 }
 .workspace input[type='checkbox'] {
-  @apply h-4 w-4 shrink-0 align-middle accent-indigo-600;
+  @apply h-4 w-4 shrink-0 align-middle;
+  accent-color: hsl(var(--brand));
 }
 .workspace summary {
-  @apply cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500;
+  @apply cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
 }
 .workspace [role='alert'] {
-  @apply rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800;
-}
-:global(.dark) .workspace [role='alert'] {
-  border-color: rgb(127 29 29 / 0.6);
-  background-color: rgb(69 10 10 / 0.55);
-  color: rgb(254 202 202);
+  border-radius: var(--radius);
+  border: 1px solid hsl(var(--destructive) / 0.3);
+  background: hsl(var(--destructive) / 0.1);
+  color: hsl(var(--destructive));
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
 }
 .workspace [role='status'] {
-  @apply rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-sm text-indigo-900;
-}
-:global(.dark) .workspace [role='status'] {
-  border-color: rgb(49 46 129 / 0.6);
-  background-color: rgb(30 27 75 / 0.55);
-  color: rgb(224 231 255);
+  border-radius: var(--radius);
+  border: 1px solid hsl(var(--brand) / 0.25);
+  background: hsl(var(--brand) / 0.09);
+  color: hsl(var(--foreground));
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
 }
 @media print {
   .workspace table th,

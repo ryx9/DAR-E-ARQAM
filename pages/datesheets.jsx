@@ -14,6 +14,10 @@ import {
 } from 'lucide-react';
 import { supabase } from '../utils/supabaseClient';
 import { accessMigrationPending } from '../utils/adminDataAccess';
+import { PAGE_SHELL, SURFACE_FIELD, SURFACE_PANEL } from '../components/PageHeader';
+import { Alert, AlertDescription } from '../components/ui/alert';
+import { Badge } from '../components/ui/badge';
+import { Button } from '../components/ui/button';
 
 const fmt = value =>
   new Date(`${value}T00:00:00`).toLocaleDateString('en-GB', {
@@ -120,75 +124,79 @@ export default function Datesheets() {
       <Head>
         <title>Datesheets | DAR-E-ARQAM</title>
       </Head>
-      <main className="min-h-screen overflow-hidden px-4 py-8 text-foreground sm:py-12">
-        <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_12%_0%,rgba(199,210,254,.72),transparent_30%),radial-gradient(circle_at_88%_8%,rgba(204,251,241,.62),transparent_25%),linear-gradient(180deg,#fbfcff,#f4f6ff_55%,#eef2ff)] dark:hidden" />
+      <main className={`${PAGE_SHELL} overflow-hidden px-4 py-8 font-sans sm:py-12`}>
         <div className="relative mx-auto max-w-5xl">
           <header className="mb-7 text-center sm:mb-10">
-            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-[1.35rem] bg-indigo-600 text-white shadow-xl shadow-indigo-500/25">
+            <div
+              className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl text-brand-foreground shadow-[0_12px_26px_-10px_hsl(var(--brand)/0.7)] ring-1 ring-inset ring-white/25"
+              style={{
+                backgroundImage:
+                  'linear-gradient(145deg, hsl(var(--brand)), hsl(var(--brand-deep)))',
+              }}
+            >
               <CalendarDays className="h-8 w-8" />
             </div>
-            <p className="text-xs font-bold uppercase tracking-[.28em] text-indigo-600 dark:text-indigo-400">
+            <p className="text-xs font-bold uppercase tracking-[.26em] text-brand">
               DAR-E-ARQAM School
             </p>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">Exam datesheets</h1>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
+              Exam datesheets
+            </h1>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">
               Your child’s verified examination timetable, available as soon as the school publishes
               it.
             </p>
           </header>
-          <section className="overflow-hidden rounded-[2rem] border border-border/80 bg-card/95 shadow-xl shadow-indigo-950/10 backdrop-blur dark:shadow-black/40">
-            <div className="bg-gradient-to-r from-indigo-50 via-white to-teal-50 p-5 sm:p-7 dark:from-indigo-950/40 dark:via-slate-900/60 dark:to-teal-950/30">
-              <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[.16em] text-indigo-700 dark:text-indigo-300">
+          <section className={`${SURFACE_PANEL} overflow-hidden`}>
+            <div className="border-b border-border/75 bg-muted/35 p-5 sm:p-7">
+              <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[.16em] text-brand">
                 <ShieldCheck className="h-4 w-4" /> Secure student lookup
               </div>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <div className="relative flex-1">
-                  <Search className="absolute left-4 top-3.5 h-5 w-5 text-muted-foreground" />
+                  <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                   <input
                     value={das}
                     onChange={e => setDas(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && search()}
                     placeholder="Enter student DAS number"
-                    className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-sm font-medium text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20"
+                    className={`${SURFACE_FIELD} h-12 pl-11 pr-4 font-medium`}
                   />
                 </div>
-                <button
-                  onClick={search}
-                  disabled={loading}
-                  className="inline-flex h-12 items-center justify-center rounded-xl bg-indigo-600 px-6 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:-translate-y-0.5 hover:bg-indigo-700 disabled:translate-y-0 disabled:opacity-60"
-                >
+                <Button onClick={search} disabled={loading} size="lg" className="h-12 px-6">
                   {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'View timetable'}
-                </button>
+                </Button>
               </div>
               {error && (
-                <p className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-950/50 dark:text-rose-200">
-                  {error}
-                </p>
+                <Alert variant="destructive" className="mt-4">
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
               )}
             </div>
             {student && (
               <div className="p-5 sm:p-7">
-                <div className="relative overflow-hidden rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-white to-indigo-50 p-5 shadow-sm sm:p-6 dark:border-indigo-500/25 dark:from-slate-900/80 dark:to-indigo-950/40">
-                  <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-indigo-200/60 blur-2xl dark:bg-indigo-500/20" />
+                <div className="relative overflow-hidden rounded-2xl border border-brand/25 bg-brand/[0.06] p-5 sm:p-6">
                   <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-4">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-lg font-bold text-white shadow-lg shadow-indigo-500/25">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand text-lg font-bold text-brand-foreground shadow-sm">
                         {student.name?.slice(0, 1)?.toUpperCase()}
                       </div>
                       <div>
-                        <p className="text-xs font-semibold uppercase tracking-[.18em] text-indigo-600 dark:text-indigo-400">
+                        <p className="text-xs font-semibold uppercase tracking-[.18em] text-brand">
                           Verified student
                         </p>
-                        <h2 className="mt-1 text-xl font-semibold text-foreground">{student.name}</h2>
+                        <h2 className="mt-1 text-xl font-semibold text-foreground">
+                          {student.name}
+                        </h2>
                         <p className="mt-1 text-sm text-muted-foreground">
                           {student.classes?.name || 'Class'}{' '}
                           <span className="mx-1.5 opacity-60">•</span> DAS {student.studentid}
                         </p>
                       </div>
                     </div>
-                    <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                    <Badge variant="success" className="w-fit px-3 py-1">
                       <CheckCircle2 className="h-3.5 w-3.5" /> Active record
-                    </span>
+                    </Badge>
                   </div>
                 </div>
                 {batches.length ? (
@@ -196,22 +204,28 @@ export default function Datesheets() {
                     {batches.map(batch => (
                       <article
                         key={batch.id}
-                        className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
+                        className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-surface"
                       >
-                        <div className="border-b border-indigo-100 bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 px-5 py-5 text-white sm:px-6">
+                        <div
+                          className="border-b border-white/10 px-5 py-5 text-brand-foreground sm:px-6"
+                          style={{
+                            backgroundImage:
+                              'linear-gradient(135deg, hsl(var(--brand)) 0%, hsl(var(--brand-deep)) 100%)',
+                          }}
+                        >
                           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                             <div>
-                              <p className="text-xs font-bold uppercase tracking-[.18em] text-indigo-200">
+                              <p className="text-xs font-bold uppercase tracking-[.18em] text-white/80">
                                 Published examination
                               </p>
                               <h3 className="mt-1 text-xl font-semibold">{batch.title}</h3>
                             </div>
-                            <div className="rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-sm">
+                            <div className="rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-sm backdrop-blur-sm">
                               <div className="flex items-center gap-1.5 font-semibold">
                                 <CalendarRange className="h-4 w-4" /> {fmt(batch.exam_start_date)} –{' '}
                                 {fmt(batch.exam_end_date)}
                               </div>
-                              <p className="mt-0.5 text-xs text-indigo-100">
+                              <p className="mt-0.5 text-xs text-white/80">
                                 {batch.tests.length} paper{batch.tests.length === 1 ? '' : 's'}{' '}
                                 scheduled
                               </p>
@@ -220,33 +234,22 @@ export default function Datesheets() {
                         </div>
                         {batch.tests.length ? (
                           <div className="overflow-x-auto">
-                            <table className="w-full table-fixed text-xs">
-                              <thead className="bg-muted/60 text-[10px] font-bold uppercase tracking-[.12em] text-muted-foreground">
+                            <table className="data-table table-fixed text-xs">
+                              <thead>
                                 <tr>
-                                  <th className="w-10 px-3 py-3 text-left sm:w-14 sm:px-6">#</th>
-                                  <th className="px-2.5 py-3 text-left sm:px-3">Subject / paper</th>
-                                  <th className="w-28 px-2.5 py-3 text-right sm:w-32 sm:px-3">
-                                    Date
-                                  </th>
-                                  <th className="hidden w-32 px-5 py-3 text-right sm:table-cell sm:px-6">
-                                    Day
-                                  </th>
+                                  <th className="w-10 sm:w-14">#</th>
+                                  <th>Subject / paper</th>
+                                  <th className="w-28 text-right sm:w-32">Date</th>
+                                  <th className="hidden w-32 text-right sm:table-cell">Day</th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-border/70">
+                              <tbody>
                                 {batch.tests.map((test, index) => (
-                                  <tr
-                                    key={test.id}
-                                    className={
-                                      index % 2 === 0
-                                        ? 'bg-card hover:bg-indigo-50/50 dark:hover:bg-indigo-500/10'
-                                        : 'bg-muted/30 hover:bg-indigo-50/50 dark:hover:bg-indigo-500/10'
-                                    }
-                                  >
-                                    <td className="px-3 py-3.5 font-bold tabular-nums text-indigo-600 dark:text-indigo-400 sm:px-6">
+                                  <tr key={test.id}>
+                                    <td className="font-bold tabular-nums text-brand">
                                       {String(index + 1).padStart(2, '0')}
                                     </td>
-                                    <td className="px-2.5 py-3.5 sm:px-3">
+                                    <td>
                                       <p className="font-semibold text-foreground">
                                         {test.test_name || test.subject}
                                       </p>
@@ -256,13 +259,13 @@ export default function Datesheets() {
                                         </p>
                                       )}
                                     </td>
-                                    <td className="px-2.5 py-3.5 text-right font-semibold text-foreground sm:px-3">
+                                    <td className="text-right font-semibold text-foreground">
                                       <p>{fmt(test.date)}</p>
-                                      <p className="mt-0.5 text-[10px] font-medium text-indigo-600 dark:text-indigo-400 sm:hidden">
+                                      <p className="mt-0.5 text-[10px] font-medium text-brand sm:hidden">
                                         {day(test.date)}
                                       </p>
                                     </td>
-                                    <td className="hidden px-5 py-3.5 text-right font-medium text-indigo-600 dark:text-indigo-400 sm:table-cell sm:px-6">
+                                    <td className="hidden text-right font-medium text-brand sm:table-cell">
                                       {day(test.date)}
                                     </td>
                                   </tr>
@@ -271,7 +274,7 @@ export default function Datesheets() {
                             </table>
                           </div>
                         ) : (
-                          <div className="p-7 text-center text-sm text-slate-500">
+                          <div className="p-7 text-center text-sm text-muted-foreground">
                             The timetable is being finalised. Please check again shortly.
                           </div>
                         )}

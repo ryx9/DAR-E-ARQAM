@@ -50,9 +50,9 @@ export function PayrollMonthPicker({ month, onChange }) {
     <div
       role="group"
       aria-label="Payroll month"
-      className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm dark:border-slate-700 dark:bg-slate-900"
+      className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-border bg-card p-1.5 shadow-sm"
     >
-      <span className="hidden items-center gap-1.5 pl-2 pr-1 text-xs font-semibold text-slate-500 dark:text-slate-400 sm:inline-flex">
+      <span className="hidden items-center gap-1.5 pl-2 pr-1 text-xs font-semibold text-muted-foreground sm:inline-flex">
         <CalendarDays size={15} aria-hidden="true" />
         Period
       </span>
@@ -61,7 +61,7 @@ export function PayrollMonthPicker({ month, onChange }) {
         aria-label="Previous month"
         title="Previous month"
         onClick={() => onChange(shiftPayrollPeriod(month, -1))}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-muted/60 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:hover:text-white"
       >
         <ChevronLeft size={16} />
       </button>
@@ -94,7 +94,7 @@ export function PayrollMonthPicker({ month, onChange }) {
         aria-label="Next month"
         title="Next month"
         onClick={() => onChange(shiftPayrollPeriod(month, 1))}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-muted/60 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:hover:text-white"
       >
         <ChevronRight size={16} />
       </button>
@@ -185,10 +185,10 @@ export default function PayrollModule({ section, children, needsProfiles = false
             ))}
           </select>
         </label>
-        <div className="hidden divide-y divide-slate-100 dark:divide-slate-800 lg:block">
+        <div className="hidden divide-y divide-border/70 lg:block">
           {['Payroll', 'Setup'].map(group => (
             <div key={group} className="flex items-center gap-3 py-1.5">
-              <span className="w-14 shrink-0 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <span className="w-14 shrink-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {group}
               </span>
               <ul className="flex flex-wrap gap-1">
@@ -201,7 +201,7 @@ export default function PayrollModule({ section, children, needsProfiles = false
                         <Link
                           href={payrollUrl(id, month)}
                           aria-current={current ? 'page' : undefined}
-                          className={`inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold transition focus-visible:outline-indigo-500 ${current ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'}`}
+                          className={`inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold transition focus-visible:outline-indigo-500 ${current ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : 'text-muted-foreground hover:bg-muted/60'}`}
                         >
                           <Icon size={16} aria-hidden="true" />
                           {label}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { Clock, Loader2, ShieldAlert } from 'lucide-react';
-import Navbar from '../../components/Navbar';
+import { AuthShell } from '../../components/auth/AuthShell';
 import { Button } from '../../components/ui/button';
 import { supabase } from '../../utils/supabaseClient';
 import { loadSchoolAccess } from '../../utils/adminDataAccess';
@@ -110,62 +110,57 @@ export default function AuthCallbackPage() {
   }, [router.isReady, router.query.code, router.query.error, router.query.error_description]);
 
   return (
-    <div className="min-h-screen text-foreground">
-      <Navbar />
-      <main className="mx-auto flex min-h-[calc(100vh-5.5rem)] max-w-md items-center justify-center px-4">
-        <div className="w-full rounded-2xl border border-border/80 bg-card p-6 text-center shadow-lg sm:p-8">
-          {state.status === 'loading' && (
-            <div className="flex flex-col items-center gap-3 py-6">
-              <Loader2 className="h-8 w-8 animate-spin text-[hsl(var(--brand))]" />
-              <h1 className="text-lg font-bold">Verifying your account…</h1>
-              <p className="text-sm text-muted-foreground">Please wait a moment.</p>
-            </div>
-          )}
-
-          {state.status === 'pending' && (
-            <div className="flex flex-col items-center gap-4">
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
-                <Clock className="h-6 w-6" />
-              </span>
-              <h1 className="text-xl font-bold">Awaiting Superadmin Approval</h1>
-              <p className="text-sm text-muted-foreground">{state.message}</p>
-              <Link href="/login" className="w-full">
-                <Button className="w-full">Back to Login</Button>
-              </Link>
-            </div>
-          )}
-
-          {state.status === 'blocked' && (
-            <div className="flex flex-col items-center gap-4">
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300">
-                <ShieldAlert className="h-6 w-6" />
-              </span>
-              <h1 className="text-xl font-bold">Account Blocked</h1>
-              <p className="text-sm text-muted-foreground">{state.message}</p>
-              <Link href="/login" className="w-full">
-                <Button variant="outline" className="w-full">
-                  Back to Login
-                </Button>
-              </Link>
-            </div>
-          )}
-
-          {state.status === 'error' && (
-            <div className="flex flex-col items-center gap-4">
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300">
-                <ShieldAlert className="h-6 w-6" />
-              </span>
-              <h1 className="text-xl font-bold">Verification Issue</h1>
-              <p className="text-sm text-muted-foreground">{state.message}</p>
-              <Link href="/login" className="w-full">
-                <Button variant="outline" className="w-full">
-                  Return to Login
-                </Button>
-              </Link>
-            </div>
-          )}
+    <AuthShell headTitle="Account Verification | DAR-E-ARQAM" cardClassName="text-center">
+      {state.status === 'loading' && (
+        <div className="flex flex-col items-center gap-3 py-6" role="status" aria-live="polite">
+          <Loader2 className="h-8 w-8 animate-spin text-brand" />
+          <h1 className="text-lg font-bold tracking-tight text-foreground">
+            Verifying your account…
+          </h1>
+          <p className="text-sm text-muted-foreground">Please wait a moment.</p>
         </div>
-      </main>
-    </div>
+      )}
+
+      {state.status === 'pending' && (
+        <div className="flex flex-col items-center gap-4">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-warning/15 text-warning ring-1 ring-inset ring-warning/25">
+            <Clock className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <h1 className="text-xl font-bold tracking-tight text-foreground">
+            Awaiting Superadmin Approval
+          </h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">{state.message}</p>
+          <Button asChild size="lg" className="mt-1 w-full">
+            <Link href="/login">Back to Login</Link>
+          </Button>
+        </div>
+      )}
+
+      {state.status === 'blocked' && (
+        <div className="flex flex-col items-center gap-4">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/12 text-destructive ring-1 ring-inset ring-destructive/25">
+            <ShieldAlert className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <h1 className="text-xl font-bold tracking-tight text-foreground">Account Blocked</h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">{state.message}</p>
+          <Button asChild variant="outline" size="lg" className="mt-1 w-full">
+            <Link href="/login">Back to Login</Link>
+          </Button>
+        </div>
+      )}
+
+      {state.status === 'error' && (
+        <div className="flex flex-col items-center gap-4">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/12 text-destructive ring-1 ring-inset ring-destructive/25">
+            <ShieldAlert className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <h1 className="text-xl font-bold tracking-tight text-foreground">Verification Issue</h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">{state.message}</p>
+          <Button asChild variant="outline" size="lg" className="mt-1 w-full">
+            <Link href="/login">Return to Login</Link>
+          </Button>
+        </div>
+      )}
+    </AuthShell>
   );
 }

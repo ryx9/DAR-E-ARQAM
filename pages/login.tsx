@@ -2,13 +2,26 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { supabase } from '../utils/supabaseClient';
 import { loadSchoolAccess } from '../utils/adminDataAccess';
+import { AuthShell } from '../components/auth/AuthShell';
+import { Alert, AlertDescription } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
-import Navbar from '../components/Navbar';
-import { PAGE_SHELL, SURFACE_PANEL } from '../components/PageHeader';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Loader2, Mail, Lock, Eye, EyeOff, ArrowRight, User, Phone, Clock } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  Phone,
+  User,
+} from 'lucide-react';
 
 export default function AuthPage() {
   const router = useRouter();
@@ -25,6 +38,7 @@ export default function AuthPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
 
   // UI States
+  const [activeTab, setActiveTab] = useState('login');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -44,25 +58,24 @@ export default function AuthPage() {
     }
   }, [router.isReady, router.query.reason]);
 
-  // ---------------------------------------------------------------------------
-  // Handlers
-  // ---------------------------------------------------------------------------
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     setError(null);
     setSuccessMessage(null);
 
-    // 1. Authenticate the user
     const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
       email: loginEmail.trim(),
       password: loginPassword,
     });
 
     if (authError) {
-      if (authError.message?.toLowerCase().includes('banned')) {
+      const msg = authError.message?.toLowerCase() || '';
+      if (msg.includes('banned')) {
         setError('Your account has been blocked. Please contact the school administration.');
+      } else if (msg.includes('invalid login credentials')) {
+        setError('Invalid email or password.');
       } else {
         setError(authError.message);
       }
@@ -70,7 +83,6 @@ export default function AuthPage() {
       return;
     }
 
-    // 2. Check the user's profile and active/approval status via RPC (RLS-safe)
     if (authData?.user) {
       const { data: profileData, error: profileError } = await loadSchoolAccess(
         supabase,
@@ -86,7 +98,6 @@ export default function AuthPage() {
         return;
       }
 
-      // 3. Block unapproved (pending) or blocked employees
       if (profileData.is_active !== true) {
         await supabase.auth.signOut();
         localStorage.removeItem('UserRole');
@@ -101,7 +112,6 @@ export default function AuthPage() {
         return;
       }
 
-      // 4. Store role and perform hard reload so middleware reads fresh auth cookies
       const userRole = profileData.role || 'user';
       localStorage.setItem('UserRole', userRole);
       const destination = userRole === 'admin' || userRole === 'superadmin' ? '/admin' : '/';
@@ -113,6 +123,7 @@ export default function AuthPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     setError(null);
     setSuccessMessage(null);
@@ -156,8 +167,6 @@ export default function AuthPage() {
       return;
     }
 
-    // If Supabase issued a session immediately (e.g. email confirmation disabled),
-    // sign out right away so the account cannot be used before superadmin approval.
     if (data.session) {
       await supabase.auth.signOut();
       localStorage.removeItem('UserRole');
@@ -180,242 +189,282 @@ export default function AuthPage() {
   };
 
   const fadeIn = {
-    hidden: { opacity: 0, y: 10 },
+    hidden: { opacity: 0, y: 8 },
     visible: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: -10 },
+    exit: { opacity: 0, y: -8 },
   };
 
   return (
-    <div className={PAGE_SHELL}>
-      <Navbar />
+    <AuthShell
+      headTitle={activeTab === 'register' ? 'Request Account | DAR-E-ARQAM' : 'Sign In | DAR-E-ARQAM'}
+      title={activeTab === 'register' ? 'Create Account' : 'Welcome Back'}
+      subtitle={
+        activeTab === 'register'
+          ? 'Request staff access to the Dar-e-Arqam school portal.'
+          : 'Enter your credentials to access the portal.'
+      }
+      footer={`© ${new Date().getFullYear()} Dar-e-Arqam School System`}
+    >
+      <Tabs
+        value={activeTab}
+        className="w-full"
+        onValueChange={value => {
+          setActiveTab(value);
+          setError(null);
+          setSuccessMessage(null);
+        }}
+      >
+        <TabsList className="mb-6 grid w-full grid-cols-2">
+          <TabsTrigger value="login">Login</TabsTrigger>
+          <TabsTrigger value="register">Register</TabsTrigger>
+        </TabsList>
 
-      <div className="flex items-center justify-center min-h-[calc(100vh-5.5rem)] p-4">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.4 }}
-          className={`${SURFACE_PANEL} w-full max-w-md p-6 md:p-8`}
-        >
-          <div className="text-center mb-8">
-            <h1 className="text-2xl font-bold tracking-tight mb-2">Welcome Back</h1>
-            <p className="text-sm text-gray-500 dark:text-slate-400">
-              Enter your credentials to access the portal.
-            </p>
-          </div>
+        {error && (
+          <Alert variant="destructive" className="mb-5">
+            <AlertCircle aria-hidden="true" />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
 
-          <Tabs
-            defaultValue="login"
-            className="w-full"
-            onValueChange={() => {
-              setError(null);
-              setSuccessMessage(null);
-            }}
-          >
-            <TabsList className="grid w-full grid-cols-2 mb-6 bg-gray-100 dark:bg-white/10 p-1 rounded-lg">
-              <TabsTrigger
-                value="login"
-                className="data-[state=active]:bg-white data-[state=active]:text-blue-600 dark:data-[state=active]:bg-blue-600 dark:data-[state=active]:text-white transition-all rounded-md"
-              >
-                Login
-              </TabsTrigger>
-              <TabsTrigger
-                value="register"
-                className="data-[state=active]:bg-white data-[state=active]:text-blue-600 dark:data-[state=active]:bg-blue-600 dark:data-[state=active]:text-white transition-all rounded-md"
-              >
-                Register
-              </TabsTrigger>
-            </TabsList>
+        {successMessage && (
+          <Alert variant="success" className="mb-5">
+            <CheckCircle2 aria-hidden="true" />
+            <AlertDescription>{successMessage}</AlertDescription>
+          </Alert>
+        )}
 
-            <AnimatePresence mode="wait">
-              <TabsContent value="login" key="login-tab">
-                <motion.form
-                  key="login-form"
-                  onSubmit={handleLogin}
-                  className="space-y-4"
-                  initial="hidden"
-                  animate="visible"
-                  exit="exit"
-                  variants={fadeIn}
-                  transition={{ duration: 0.3 }}
-                >
-                  <div className="relative group">
-                    <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-                    <Input
-                      type="email"
-                      placeholder="Email Address"
-                      value={loginEmail}
-                      onChange={e => setLoginEmail(e.target.value)}
-                      required
-                      className="pl-10 bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 focus:border-blue-500 dark:focus:border-blue-400 text-gray-900 dark:text-white placeholder:text-gray-400"
-                    />
-                  </div>
-
-                  <div className="relative group">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-                    <Input
-                      type={showPassword ? 'text' : 'password'}
-                      placeholder="Password"
-                      value={loginPassword}
-                      onChange={e => setLoginPassword(e.target.value)}
-                      required
-                      className="pl-10 pr-10 bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 focus:border-blue-500 dark:focus:border-blue-400 text-gray-900 dark:text-white placeholder:text-gray-400"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-
-                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                    <Button
-                      type="submit"
-                      className="w-full h-11 bg-blue-600 hover:bg-blue-500 text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all font-medium flex items-center justify-center gap-2"
-                      disabled={loading}
-                    >
-                      {loading ? (
-                        <Loader2 className="animate-spin" size={18} />
-                      ) : (
-                        <>
-                          Login <ArrowRight size={16} />
-                        </>
-                      )}
-                    </Button>
-                  </motion.div>
-                </motion.form>
-              </TabsContent>
-
-              <TabsContent value="register" key="register-tab">
-                <motion.form
-                  key="register-form"
-                  onSubmit={handleRegister}
-                  className="space-y-4"
-                  initial="hidden"
-                  animate="visible"
-                  exit="exit"
-                  variants={fadeIn}
-                  transition={{ duration: 0.3 }}
-                >
-                  <div className="relative group">
-                    <User className="absolute left-3 top-3 h-4 w-4 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-                    <Input
-                      type="text"
-                      placeholder="Full Name"
-                      value={registerName}
-                      onChange={e => setRegisterName(e.target.value)}
-                      required
-                      className="pl-10 bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 focus:border-blue-500 dark:focus:border-blue-400 text-gray-900 dark:text-white placeholder:text-gray-400"
-                    />
-                  </div>
-
-                  <div className="relative group">
-                    <Phone className="absolute left-3 top-3 h-4 w-4 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-                    <Input
-                      type="tel"
-                      placeholder="Mobile Number (optional)"
-                      value={registerMobile}
-                      onChange={e => setRegisterMobile(e.target.value)}
-                      className="pl-10 bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 focus:border-blue-500 dark:focus:border-blue-400 text-gray-900 dark:text-white placeholder:text-gray-400"
-                    />
-                  </div>
-
-                  <div className="relative group">
-                    <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-                    <Input
-                      type="email"
-                      placeholder="Email Address"
-                      value={registerEmail}
-                      onChange={e => setRegisterEmail(e.target.value)}
-                      required
-                      className="pl-10 bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 focus:border-blue-500 dark:focus:border-blue-400 text-gray-900 dark:text-white placeholder:text-gray-400"
-                    />
-                  </div>
-
-                  <div className="relative group">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-                    <Input
-                      type={showPassword ? 'text' : 'password'}
-                      placeholder="Create Password (min. 8 characters)"
-                      value={registerPassword}
-                      onChange={e => setRegisterPassword(e.target.value)}
-                      minLength={8}
-                      required
-                      className="pl-10 pr-10 bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 focus:border-blue-500 dark:focus:border-blue-400 text-gray-900 dark:text-white placeholder:text-gray-400"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-
-                  <div className="relative group">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-                    <Input
-                      type={showPassword ? 'text' : 'password'}
-                      placeholder="Confirm Password"
-                      value={confirmPassword}
-                      onChange={e => setConfirmPassword(e.target.value)}
-                      minLength={8}
-                      required
-                      className="pl-10 bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 focus:border-blue-500 dark:focus:border-blue-400 text-gray-900 dark:text-white placeholder:text-gray-400"
-                    />
-                  </div>
-
-                  <p className="flex items-start gap-2 rounded-lg border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/20 dark:bg-amber-950/30 dark:text-amber-200">
-                    <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                    <span>
-                      New accounts require approval by a superadmin before you can sign in.
-                    </span>
-                  </p>
-
-                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                    <Button
-                      type="submit"
-                      className="w-full h-11 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl shadow-lg shadow-indigo-500/20 transition-all font-medium flex items-center justify-center gap-2"
-                      disabled={loading}
-                    >
-                      {loading ? (
-                        <Loader2 className="animate-spin" size={18} />
-                      ) : (
-                        <>
-                          Request Account <ArrowRight size={16} />
-                        </>
-                      )}
-                    </Button>
-                  </motion.div>
-                </motion.form>
-              </TabsContent>
-            </AnimatePresence>
-          </Tabs>
-
-          {successMessage && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              role="status"
-              className="mt-6 p-3 rounded-lg text-sm text-center bg-green-100 text-green-800 dark:bg-green-500/20 dark:text-green-200"
+        <AnimatePresence mode="wait">
+          <TabsContent value="login" key="login-tab" className="mt-0">
+            <motion.form
+              key="login-form"
+              onSubmit={handleLogin}
+              className="space-y-4"
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              variants={fadeIn}
+              transition={{ duration: 0.2 }}
             >
-              {successMessage}
-            </motion.div>
-          )}
+              <div className="space-y-1.5">
+                <Label htmlFor="login-email">Email Address</Label>
+                <div className="group relative">
+                  <Mail
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-brand"
+                  />
+                  <Input
+                    id="login-email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="name@school.edu"
+                    value={loginEmail}
+                    onChange={e => setLoginEmail(e.target.value)}
+                    required
+                    disabled={loading}
+                    className="pl-10"
+                  />
+                </div>
+              </div>
 
-          {error && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              role="alert"
-              className="mt-6 p-3 rounded-lg text-sm text-center bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-200"
+              <div className="space-y-1.5">
+                <Label htmlFor="login-password">Password</Label>
+                <div className="group relative">
+                  <Lock
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-brand"
+                  />
+                  <Input
+                    id="login-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                    value={loginPassword}
+                    onChange={e => setLoginPassword(e.target.value)}
+                    required
+                    disabled={loading}
+                    className="pl-10 pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(prev => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <Button type="submit" size="lg" className="w-full" disabled={loading}>
+                {loading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Signing in…
+                  </>
+                ) : (
+                  <>
+                    Login
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
+              </Button>
+            </motion.form>
+          </TabsContent>
+
+          <TabsContent value="register" key="register-tab" className="mt-0">
+            <motion.form
+              key="register-form"
+              onSubmit={handleRegister}
+              className="space-y-4"
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              variants={fadeIn}
+              transition={{ duration: 0.2 }}
             >
-              {error}
-            </motion.div>
-          )}
-        </motion.div>
-      </div>
-    </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="register-name">Full Name</Label>
+                <div className="group relative">
+                  <User
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-brand"
+                  />
+                  <Input
+                    id="register-name"
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Full Name"
+                    value={registerName}
+                    onChange={e => setRegisterName(e.target.value)}
+                    required
+                    disabled={loading}
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="register-mobile">
+                  Mobile Number <span className="font-normal text-muted-foreground">(optional)</span>
+                </Label>
+                <div className="group relative">
+                  <Phone
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-brand"
+                  />
+                  <Input
+                    id="register-mobile"
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder="03XX-XXXXXXX"
+                    value={registerMobile}
+                    onChange={e => setRegisterMobile(e.target.value)}
+                    disabled={loading}
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="register-email">Email Address</Label>
+                <div className="group relative">
+                  <Mail
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-brand"
+                  />
+                  <Input
+                    id="register-email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="name@school.edu"
+                    value={registerEmail}
+                    onChange={e => setRegisterEmail(e.target.value)}
+                    required
+                    disabled={loading}
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="register-password">Password</Label>
+                  <span className="text-[11px] text-muted-foreground">Min. 8 characters</span>
+                </div>
+                <div className="group relative">
+                  <Lock
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-brand"
+                  />
+                  <Input
+                    id="register-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    placeholder="Create a strong password"
+                    value={registerPassword}
+                    onChange={e => setRegisterPassword(e.target.value)}
+                    minLength={8}
+                    required
+                    disabled={loading}
+                    className="pl-10 pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(prev => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="register-confirm">Confirm Password</Label>
+                <div className="group relative">
+                  <Lock
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-brand"
+                  />
+                  <Input
+                    id="register-confirm"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    placeholder="Re-enter your password"
+                    value={confirmPassword}
+                    onChange={e => setConfirmPassword(e.target.value)}
+                    minLength={8}
+                    required
+                    disabled={loading}
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+
+              <Alert variant="warning" className="py-2.5 text-xs">
+                <Clock aria-hidden="true" />
+                <AlertDescription className="text-xs">
+                  New accounts require approval by a superadmin before you can sign in.
+                </AlertDescription>
+              </Alert>
+
+              <Button type="submit" size="lg" className="w-full" disabled={loading}>
+                {loading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Submitting request…
+                  </>
+                ) : (
+                  <>
+                    Request Account
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
+              </Button>
+            </motion.form>
+          </TabsContent>
+        </AnimatePresence>
+      </Tabs>
+    </AuthShell>
   );
 }

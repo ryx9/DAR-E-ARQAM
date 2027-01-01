@@ -227,7 +227,7 @@ export default function NewPTM() {
               </label>
             </section>
             <section className={panel + ' min-w-0 overflow-hidden'}>
-              <div className="space-y-3 border-b border-slate-200 p-4 dark:border-slate-800 md:p-5">
+              <div className="space-y-3 border-b border-border p-4 md:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-lg font-bold">Invite parents</h2>
                   <span
@@ -302,10 +302,10 @@ export default function NewPTM() {
                     : 'There are no active students in this class.'}
                 </Empty>
               ) : (
-                <ul className="max-h-[28rem] divide-y divide-slate-100 overflow-auto dark:divide-slate-800">
+                <ul className="max-h-[28rem] divide-y divide-border/70 overflow-auto">
                   {visible.map(s => (
                     <li key={s.studentid}>
-                      <label className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800">
+                      <label className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-muted/60">
                         <input
                           type="checkbox"
                           className="h-4 w-4 shrink-0 accent-indigo-600"

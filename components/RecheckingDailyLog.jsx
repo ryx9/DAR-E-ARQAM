@@ -152,14 +152,14 @@ export default function RecheckingDailyLog({
   return (
     <div className="space-y-5">
       {/* Header & Filters Card */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950 sm:p-5">
+      <section className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-[.16em] text-indigo-600 dark:text-indigo-400">
               Daily activity tracker
             </p>
             <h2 className="mt-1 text-xl font-bold">Work done each day</h2>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm text-muted-foreground">
               Track partial progress updates, completions, and exact item counts logged by
               recheckers day by day.
             </p>
@@ -167,7 +167,7 @@ export default function RecheckingDailyLog({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 self-start rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            className="inline-flex items-center gap-1.5 self-start rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:text-slate-200"
           >
             <Printer className="h-3.5 w-3.5" />
             Print log
@@ -187,14 +187,14 @@ export default function RecheckingDailyLog({
               className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                 !exactDate && range === id
                   ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                  : 'bg-muted/60 text-muted-foreground hover:bg-slate-200 dark:hover:bg-slate-800'
               }`}
             >
               {label}
             </button>
           ))}
 
-          <div className="flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2.5 py-1">
             <Calendar className="h-3.5 w-3.5 text-slate-400" />
             <input
               type="date"
@@ -223,7 +223,7 @@ export default function RecheckingDailyLog({
               aria-label="Filter by rechecker"
               value={actorFilter}
               onChange={e => setActorFilter(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+              className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium outline-none focus:border-indigo-500"
             >
               <option value="">All recheckers</option>
               {actorOptions.map(a => (
@@ -237,7 +237,7 @@ export default function RecheckingDailyLog({
             aria-label="Filter by class"
             value={classFilter}
             onChange={e => setClassFilter(e.target.value)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+            className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium outline-none focus:border-indigo-500"
           >
             <option value="">All classes</option>
             {classOptions.map(c => (
@@ -246,7 +246,7 @@ export default function RecheckingDailyLog({
               </option>
             ))}
           </select>
-          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="inline-flex rounded-lg border border-border bg-muted/60 p-0.5">
             {[
               ['all', 'All types'],
               ['exam', 'Exam'],
@@ -258,8 +258,8 @@ export default function RecheckingDailyLog({
                 onClick={() => setTypeFilter(id)}
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                   typeFilter === id
-                    ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
+                    ? 'bg-card text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-slate-800'
                 }`}
               >
                 {label}
@@ -283,12 +283,12 @@ export default function RecheckingDailyLog({
         </div>
 
         {/* 14-Day Daily Activity Chart */}
-        <div className="mt-5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+        <div className="mt-5 rounded-xl border border-border bg-muted/60 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
               Last 14 days — items rechecked per day
             </span>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] text-muted-foreground">
               Click any day bar to inspect that day
             </span>
           </div>
@@ -337,7 +337,7 @@ export default function RecheckingDailyLog({
                     className={`mt-1.5 text-[10px] font-semibold ${
                       isToday
                         ? 'text-indigo-700 dark:text-indigo-300'
-                        : 'text-slate-500 dark:text-slate-400'
+                        : 'text-muted-foreground'
                     }`}
                   >
                     {day.shortLabel.split(' ')[0]}
@@ -352,7 +352,7 @@ export default function RecheckingDailyLog({
 
       {/* Period Summary KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
             <span>Items rechecked</span>
             <TrendingUp className="h-4 w-4 text-indigo-600" />
@@ -361,7 +361,7 @@ export default function RecheckingDailyLog({
           <p className="mt-0.5 text-xs text-slate-500">Across selected period</p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
             <span>Updates logged</span>
             <ClipboardList className="h-4 w-4 text-blue-600" />
@@ -373,7 +373,7 @@ export default function RecheckingDailyLog({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
             <span>Active days</span>
             <Calendar className="h-4 w-4 text-emerald-600" />
@@ -382,7 +382,7 @@ export default function RecheckingDailyLog({
           <p className="mt-0.5 text-xs text-slate-500">Days with work recorded</p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
             <span>Active recheckers</span>
             <Users className="h-4 w-4 text-violet-600" />
@@ -397,14 +397,14 @@ export default function RecheckingDailyLog({
         {days.map(day => (
           <section
             key={day.date}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950"
+            className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
           >
             {/* Day Header */}
-            <div className="border-b border-slate-200 bg-slate-50/90 px-4 py-3.5 dark:border-slate-800 dark:bg-slate-900/70 sm:px-5">
+            <div className="border-b border-border bg-muted/60 px-4 py-3.5 sm:px-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                  <h3 className="text-base font-bold text-foreground">
                     {formatDayHeading(day.date, today)}
                   </h3>
                 </div>
@@ -412,7 +412,7 @@ export default function RecheckingDailyLog({
                   <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 font-bold text-white">
                     {day.totalItems} item{day.totalItems === 1 ? '' : 's'}
                   </span>
-                  <span className="rounded-full bg-slate-200/80 px-2.5 py-0.5 font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                  <span className="rounded-full bg-slate-200/80 px-2.5 py-0.5 font-semibold text-muted-foreground dark:bg-slate-800">
                     {day.totalEntries} update{day.totalEntries === 1 ? '' : 's'}
                   </span>
                   {day.completedEntries > 0 && (
@@ -442,7 +442,7 @@ export default function RecheckingDailyLog({
                       className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition ${
                         actorFilter === r.id
                           ? 'border-indigo-500 bg-indigo-50 font-bold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+                          : 'border-border bg-card text-slate-700 hover:border-indigo-300 dark:text-slate-200'
                       }`}
                     >
                       <span className="font-semibold">{r.name}</span>
@@ -460,7 +460,7 @@ export default function RecheckingDailyLog({
             </div>
 
             {/* Day Entries */}
-            <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+            <div className="divide-y divide-border/70">
               {day.entries.map(entry => {
                 const style = ENTRY_STYLE[entry.entry_type] || ENTRY_STYLE.progress;
                 const duty = entry.duty;
@@ -472,11 +472,11 @@ export default function RecheckingDailyLog({
                 return (
                   <div
                     key={entry.id}
-                    className="flex flex-col gap-3 p-4 transition hover:bg-slate-50/70 dark:hover:bg-slate-900/40 sm:flex-row sm:items-start sm:justify-between sm:px-5"
+                    className="flex flex-col gap-3 p-4 transition hover:bg-muted/60 sm:flex-row sm:items-start sm:justify-between sm:px-5"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                        <span className="text-sm font-bold text-foreground">
                           {entry.actorName}
                         </span>
                         <span
@@ -510,11 +510,11 @@ export default function RecheckingDailyLog({
                       </div>
 
                       {duty && (
-                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-                          <span className="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                          <span className="rounded bg-muted/60 px-1.5 py-0.5 font-semibold text-foreground">
                             {className}
                           </span>
-                          <span className="font-semibold text-slate-900 dark:text-slate-100">
+                          <span className="font-semibold text-foreground">
                             {duty.subject}
                           </span>
                           <span className="text-slate-400">·</span>
@@ -552,7 +552,7 @@ export default function RecheckingDailyLog({
                                 return (
                                   <span
                                     key={f.key}
-                                    className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                    className="rounded bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
                                   >
                                     {f.shortLabel}: <b>{count}</b>
                                   </span>
@@ -566,7 +566,7 @@ export default function RecheckingDailyLog({
                               return (
                                 <span
                                   key={f.key}
-                                  className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                  className="rounded bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
                                 >
                                   {f.shortLabel}: <b>{count}</b>
                                 </span>
@@ -577,7 +577,7 @@ export default function RecheckingDailyLog({
                       )}
 
                       {entry.notes && (
-                        <p className="mt-2 whitespace-pre-wrap rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:bg-slate-900 dark:text-slate-300">
+                        <p className="mt-2 whitespace-pre-wrap rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
                           {entry.notes}
                         </p>
                       )}
@@ -586,14 +586,14 @@ export default function RecheckingDailyLog({
                     {duty && (
                       <div className="flex shrink-0 items-center gap-2 sm:flex-col sm:items-end">
                         {dutyProgress && duty.total_items > 0 && (
-                          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                          <span className="rounded-md bg-muted/60 px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
                             Total: {dutyProgress.loggedItems}/{duty.total_items}
                           </span>
                         )}
                         <button
                           type="button"
                           onClick={() => onSelectDuty(duty.id)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                          className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 dark:text-slate-200"
                         >
                           Open duty
                           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -608,12 +608,12 @@ export default function RecheckingDailyLog({
         ))}
 
         {!days.length && (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-14 text-center dark:border-slate-800 dark:bg-slate-950">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card px-6 py-14 text-center">
             <CheckCircle2 className="h-9 w-9 text-slate-400" />
             <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
               No daily rechecking work recorded for this filter
             </p>
-            <p className="mt-1 max-w-md text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 max-w-md text-xs text-muted-foreground">
               Whenever a rechecker saves partial progress or completes a bundle, every day&apos;s
               work automatically appears here.
             </p>

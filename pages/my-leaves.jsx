@@ -245,7 +245,7 @@ export default function MyLeavesPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen bg-muted/60">
         <Navbar />
         <div className="flex min-h-[60vh] items-center justify-center">
           <Loader />
@@ -299,7 +299,7 @@ export default function MyLeavesPage() {
             return (
               <div key={card.label} className={panel}>
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                     {card.label}
                   </span>
                   <Icon className={`h-4 w-4 ${card.tone}`} />
@@ -313,10 +313,10 @@ export default function MyLeavesPage() {
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
           {/* Requests History */}
           <section className={`${panel} order-2 xl:order-1`}>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
               <div>
                 <h2 className="font-bold">Leave History</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-muted-foreground">
                   {visibleRequests.length} request{visibleRequests.length === 1 ? '' : 's'}
                 </p>
               </div>
@@ -328,8 +328,8 @@ export default function MyLeavesPage() {
                     onClick={() => setStatusFilter(st)}
                     className={`rounded-full px-3 py-1 text-xs font-semibold capitalize transition ${
                       statusFilter === st
-                        ? 'bg-[#282650] text-white dark:bg-indigo-600'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                        ? 'bg-brand text-brand-foreground'
+                        : 'bg-muted/60 text-muted-foreground hover:bg-slate-200'
                     }`}
                   >
                     {st}
@@ -354,7 +354,7 @@ export default function MyLeavesPage() {
                       className={`rounded-xl border p-4 transition ${
                         editingId === item.id
                           ? 'border-indigo-500 bg-indigo-50/40 dark:bg-indigo-950/30'
-                          : 'border-slate-200 dark:border-slate-800'
+                          : 'border-border'
                       }`}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -367,7 +367,7 @@ export default function MyLeavesPage() {
                               {meta.label}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          <p className="mt-1 text-xs text-muted-foreground">
                             {formatLeaveDateRange(item.start_date, item.end_date)} ·{' '}
                             <strong className="text-slate-700 dark:text-slate-200">
                               {formatLeaveDays(item.total_days)}
@@ -385,7 +385,7 @@ export default function MyLeavesPage() {
                                 type="button"
                                 onClick={() => startEdit(item)}
                                 title="Edit request"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-700 dark:text-slate-300"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-indigo-50 hover:text-indigo-700"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
                               </button>
@@ -395,7 +395,7 @@ export default function MyLeavesPage() {
                                 type="button"
                                 onClick={() => setConfirmAction({ mode: 'cancel', item })}
                                 title="Cancel request"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-amber-50 hover:text-amber-700 dark:border-slate-700 dark:text-slate-300"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-amber-50 hover:text-amber-700"
                               >
                                 <XCircle className="h-3.5 w-3.5" />
                               </button>
@@ -405,7 +405,7 @@ export default function MyLeavesPage() {
                                 type="button"
                                 onClick={() => setConfirmAction({ mode: 'delete', item })}
                                 title="Delete request"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:text-slate-300"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-rose-50 hover:text-rose-700"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
@@ -414,16 +414,16 @@ export default function MyLeavesPage() {
                         )}
                       </div>
 
-                      <p className="mt-2 text-sm text-slate-800 dark:text-slate-100">
+                      <p className="mt-2 text-sm text-foreground">
                         {item.reason}
                       </p>
                       {item.notes && (
-                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        <p className="mt-1 text-xs text-muted-foreground">
                           Notes: {item.notes}
                         </p>
                       )}
                       {(item.reviewed_at || item.review_notes) && (
-                        <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800/50">
+                        <div className="mt-3 rounded-lg border border-border bg-muted/60 px-3 py-2 text-xs">
                           <span className="font-semibold text-slate-700 dark:text-slate-200">
                             Super Admin review
                             {item.reviewed_by && reviewerNames[item.reviewed_by]
@@ -432,7 +432,7 @@ export default function MyLeavesPage() {
                             {item.reviewed_at ? ` · ${formatLeaveDate(item.reviewed_at)}` : ''}
                           </span>
                           {item.review_notes && (
-                            <p className="mt-0.5 text-slate-600 dark:text-slate-300">
+                            <p className="mt-0.5 text-muted-foreground">
                               {item.review_notes}
                             </p>
                           )}
@@ -447,7 +447,7 @@ export default function MyLeavesPage() {
 
           {/* Apply / Edit Form */}
           <aside className={`${panel} order-1 xl:order-2`}>
-            <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+            <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
               <h2 className="font-bold">
                 {editingId ? 'Edit Pending Request' : 'Apply for Leave'}
               </h2>
@@ -555,7 +555,7 @@ export default function MyLeavesPage() {
               <Button
                 type="submit"
                 disabled={saving}
-                className="w-full bg-[#282650] text-white hover:bg-indigo-900 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                className="w-full bg-brand text-brand-foreground hover:bg-brand/90"
               >
                 <Send className="mr-2 h-4 w-4" />
                 {saving ? 'Submitting…' : editingId ? 'Update Request' : 'Submit for Approval'}
@@ -569,7 +569,7 @@ export default function MyLeavesPage() {
         open={Boolean(confirmAction)}
         onOpenChange={open => !open && !busyAction && setConfirmAction(null)}
       >
-        <DialogContent className="z-[110] max-w-md rounded-2xl border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+        <DialogContent className="z-[110] max-w-md rounded-2xl border-border bg-card text-foreground">
           <DialogHeader>
             <DialogTitle>
               {confirmAction?.mode === 'cancel' ? 'Cancel leave request?' : 'Delete leave request?'}

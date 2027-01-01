@@ -4,6 +4,7 @@ import { useRouter } from 'next/router';
 import { supabase } from '../utils/supabaseClient';
 import Navbar from '../components/Navbar';
 import PageHeader, { PAGE_CONTAINER, PAGE_SHELL } from '../components/PageHeader';
+import { SurfaceCard } from '../components/SurfaceCard';
 import SchoolTools from '../components/SchoolTools';
 import { useSchoolSession } from '../utils/schoolSession';
 import { getClassAccess } from '../utils/classAccess';
@@ -267,9 +268,9 @@ const DashboardHome = () => {
         </div>
 
         <section aria-label="School tools" className="space-y-4">
-          <div className="flex items-center gap-2.5 border-b border-slate-200/80 pb-3 dark:border-white/10">
-            <LayoutGrid className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-            <h2 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
+            <LayoutGrid className="h-5 w-5 text-brand" />
+            <h2 className="text-xl font-extrabold tracking-tight text-foreground">
               School Tools
             </h2>
           </div>
@@ -279,23 +280,22 @@ const DashboardHome = () => {
         {/* 4. Academic Classes */}
         <div>
           {/* Section Header */}
-          <div className="flex flex-col md:flex-row justify-between items-end gap-4 md:gap-6 mb-6 border-b border-gray-200 dark:border-gray-800 pb-4">
+          <div className="mb-6 flex flex-col items-end justify-between gap-4 border-b border-border/70 pb-4 md:flex-row md:gap-6">
             <div className="space-y-1">
-              <h2 className="text-base md:text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                <Layers className="w-5 h-5 text-blue-500" />
+              <h2 className="flex items-center gap-2 text-base font-bold text-foreground md:text-lg">
+                <Layers className="h-5 w-5 text-brand" />
                 Academic Classes
               </h2>
             </div>
 
-            {/* Optional: You can also wrap the Create Dialog around {canEditOrDelete && (...)} if you want to block creation entirely */}
             {canEditOrDelete && (
               <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button className="rounded-full px-4 h-8 md:px-5 md:h-9 bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/20 transition-all hover:scale-105 font-bold text-xs">
-                    <Plus className="w-3.5 h-3.5 mr-1.5" /> Add Class
+                  <Button size="sm" className="rounded-full px-4">
+                    <Plus className="h-3.5 w-3.5" /> Add Class
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white rounded-[2rem]">
+                <DialogContent>
                   <DialogHeader>
                     <DialogTitle>New Class</DialogTitle>
                   </DialogHeader>
@@ -304,18 +304,13 @@ const DashboardHome = () => {
                       placeholder="Class Name (e.g., Grade 10A)"
                       value={newClassName}
                       onChange={e => setNewClassName(e.target.value)}
-                      className="rounded-xl h-12 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800"
                     />
                     <Input
                       placeholder="Description"
                       value={newClassDescription}
                       onChange={e => setNewClassDescription(e.target.value)}
-                      className="rounded-xl h-12 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800"
                     />
-                    <Button
-                      className="w-full rounded-xl h-12 bg-blue-600 hover:bg-blue-700 text-white"
-                      onClick={createClass}
-                    >
+                    <Button size="lg" className="w-full" onClick={createClass}>
                       Create Class
                     </Button>
                   </div>
@@ -326,7 +321,7 @@ const DashboardHome = () => {
 
           <motion.div
             layout
-            className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5"
+            className="grid grid-cols-2 gap-3 md:grid-cols-2 md:gap-5 lg:grid-cols-3"
           >
             <AnimatePresence mode="popLayout">
               {classes.map((cls, index) => (
@@ -337,51 +332,49 @@ const DashboardHome = () => {
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: 0.3, delay: index * 0.05 }}
                 >
-                  <div
+                  <SurfaceCard
+                    variant="interactive"
                     onClick={() => router.push(`/class/${cls.id}`)}
-                    className="group relative flex flex-col justify-between p-4 md:p-6 rounded-2xl md:rounded-[2rem] h-full cursor-pointer
-                        bg-white dark:bg-transparent dark:bg-gradient-to-br dark:from-white/[0.08] dark:to-transparent backdrop-blur-2xl
-                        border border-slate-100 dark:border-white/10
-                        shadow-md shadow-slate-200/40 dark:shadow-black/50
-                        hover:scale-[1.02] hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/10
-                        transition-all duration-300 ease-out overflow-hidden min-h-[140px]"
+                    className="group relative flex h-full min-h-[148px] cursor-pointer flex-col justify-between p-4 md:p-5"
                   >
-                    {/* Card Content */}
-                    <div className="z-10 relative flex flex-col h-full">
-                      <div className="flex justify-between items-start mb-2">
-                        <h3 className="text-sm md:text-xl font-extrabold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors line-clamp-1">
+                    <div className="relative z-10 flex h-full flex-col">
+                      <div className="mb-2 flex items-start justify-between gap-2">
+                        <h3 className="line-clamp-1 text-sm font-bold text-foreground transition-colors group-hover:text-brand md:text-lg">
                           {cls.name}
                         </h3>
                         <div
-                          className={`w-1.5 h-1.5 md:w-2 md:h-2 rounded-full mt-1.5 md:mt-2 shrink-0 ${cls.attendanceMarkedToday ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.5)]'}`}
+                          className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                            cls.attendanceMarkedToday
+                              ? 'bg-success shadow-[0_0_10px_hsl(var(--success)/0.55)]'
+                              : 'bg-destructive shadow-[0_0_10px_hsl(var(--destructive)/0.55)]'
+                          }`}
                         />
                       </div>
 
-                      <p className="text-[10px] md:text-sm text-slate-500 dark:text-slate-400 font-medium mb-4 line-clamp-2 md:line-clamp-2">
+                      <p className="mb-4 line-clamp-2 text-xs font-medium text-muted-foreground md:text-sm">
                         {cls.description || 'No description.'}
                       </p>
 
                       <div className="mt-auto">
-                        <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-4 text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-wide mb-3 md:mb-6">
-                          <span className="flex items-center gap-1">
-                            <Users size={12} className="text-blue-500" /> {cls.studentCount}{' '}
+                        <div className="mb-3 flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground md:mb-4 md:flex-row md:items-center md:gap-4 md:text-xs">
+                          <span className="flex items-center gap-1 tabular-nums">
+                            <Users size={13} className="text-brand" /> {cls.studentCount}{' '}
                             <span className="hidden md:inline">Students</span>
                           </span>
-                          <span className="flex items-center gap-1">
-                            <Calendar size={12} className="text-purple-500" /> {cls.totalClassDays}{' '}
+                          <span className="flex items-center gap-1 tabular-nums">
+                            <Calendar size={13} className="text-violet-500" /> {cls.totalClassDays}{' '}
                             <span className="hidden md:inline">Days</span>
                           </span>
                         </div>
 
-                        <div className="flex items-center justify-between border-t border-slate-100 dark:border-white/10 pt-3 md:pt-4">
+                        <div className="flex items-center justify-between border-t border-border/70 pt-3">
                           <div className="flex gap-1" onClick={e => e.stopPropagation()}>
-                            {/* NEW: Hide Edit and Delete buttons if not an admin */}
                             {canEditOrDelete && (
                               <>
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="h-6 w-6 md:h-8 md:w-8 rounded-full hover:bg-blue-100 dark:hover:bg-blue-500/20 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400"
+                                  className="h-7 w-7 rounded-full text-muted-foreground hover:bg-brand/10 hover:text-brand md:h-8 md:w-8"
                                   onClick={() => {
                                     setEditingClass(cls);
                                     setNewClassName(cls.name);
@@ -389,32 +382,29 @@ const DashboardHome = () => {
                                     setIsEditDialogOpen(true);
                                   }}
                                 >
-                                  <Edit size={12} className="md:w-[14px] md:h-[14px]" />
+                                  <Edit size={13} />
                                 </Button>
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="h-6 w-6 md:h-8 md:w-8 rounded-full hover:bg-rose-100 dark:hover:bg-rose-500/20 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
+                                  className="h-7 w-7 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive md:h-8 md:w-8"
                                   onClick={() => {
                                     setDeleteClassId(cls.id);
                                     setIsDeleteDialogOpen(true);
                                   }}
                                 >
-                                  <Trash2 size={12} className="md:w-[14px] md:h-[14px]" />
+                                  <Trash2 size={13} />
                                 </Button>
                               </>
                             )}
                           </div>
-                          <div className="w-6 h-6 md:w-8 md:h-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 group-hover:bg-blue-600 group-hover:text-white transition-all">
-                            <ArrowRight size={12} className="md:w-[14px] md:h-[14px]" />
+                          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted text-muted-foreground transition-all group-hover:bg-brand group-hover:text-brand-foreground md:h-8 md:w-8">
+                            <ArrowRight size={13} />
                           </div>
                         </div>
                       </div>
                     </div>
-
-                    {/* Glossy Overlay */}
-                    <div className="absolute inset-0 rounded-2xl md:rounded-[2rem] bg-gradient-to-t from-transparent via-transparent to-white/40 dark:to-white/5 pointer-events-none z-0"></div>
-                  </div>
+                  </SurfaceCard>
                 </motion.div>
               ))}
             </AnimatePresence>
@@ -422,7 +412,7 @@ const DashboardHome = () => {
         </div>
 
         {/* Footer */}
-        <footer className="mt-10 md:mt-20 text-center text-gray-400 dark:text-gray-600 text-[10px] md:text-xs py-6 border-t border-gray-200 dark:border-gray-800/50">
+        <footer className="mt-10 border-t border-border/70 py-6 text-center text-xs text-muted-foreground md:mt-16">
           <p>&copy; {new Date().getFullYear()} Dar-e-Arqam School System. All rights reserved.</p>
         </footer>
       </main>
@@ -431,25 +421,17 @@ const DashboardHome = () => {
 
       {/* Edit Modal */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white rounded-[2rem]">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>Edit Class</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
-            <Input
-              value={newClassName}
-              onChange={e => setNewClassName(e.target.value)}
-              className="rounded-xl h-12 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800"
-            />
+            <Input value={newClassName} onChange={e => setNewClassName(e.target.value)} />
             <Input
               value={newClassDescription}
               onChange={e => setNewClassDescription(e.target.value)}
-              className="rounded-xl h-12 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800"
             />
-            <Button
-              className="w-full rounded-xl h-12 bg-blue-600 hover:bg-blue-700 text-white"
-              onClick={updateClass}
-            >
+            <Button size="lg" className="w-full" onClick={updateClass}>
               Update Class
             </Button>
           </div>
@@ -458,26 +440,18 @@ const DashboardHome = () => {
 
       {/* Delete Modal */}
       <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <DialogContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white rounded-[2rem]">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>Delete Class</DialogTitle>
           </DialogHeader>
-          <p className="text-slate-500 dark:text-slate-400 text-sm">
+          <p className="text-sm text-muted-foreground">
             Are you sure? This action is permanent.
           </p>
           <DialogFooter className="mt-4 gap-2">
-            <Button
-              variant="ghost"
-              onClick={() => setIsDeleteDialogOpen(false)}
-              className="rounded-xl"
-            >
+            <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)}>
               Cancel
             </Button>
-            <Button
-              variant="destructive"
-              onClick={deleteClass}
-              className="rounded-xl bg-rose-600 hover:bg-rose-700 text-white"
-            >
+            <Button variant="destructive" onClick={deleteClass}>
               Delete
             </Button>
           </DialogFooter>

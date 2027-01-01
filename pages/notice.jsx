@@ -388,7 +388,7 @@ export default function ComposeNotice() {
               aria-labelledby="notice-recipients-title"
               className={panel + ' min-w-0 scroll-mt-24 overflow-hidden'}
             >
-              <div className="space-y-3 border-b border-slate-200 p-4 dark:border-slate-800 sm:p-5">
+              <div className="space-y-3 border-b border-border p-4 sm:p-5">
                 <div className="flex flex-wrap justify-between gap-2">
                   <h2
                     id="notice-recipients-title"
@@ -405,7 +405,7 @@ export default function ComposeNotice() {
                   </span>
                 </div>
                 {!studentId && (
-                  <details className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+                  <details className="rounded-xl border border-border p-3">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
                       <span className="min-w-0 break-words">
                         {selectedClasses.length === 1
@@ -503,12 +503,12 @@ export default function ComposeNotice() {
               </div>
               <ul
                 aria-label="Students"
-                className="max-h-72 lg:max-h-[34rem] divide-y divide-slate-100 overflow-auto dark:divide-slate-800"
+                className="max-h-72 lg:max-h-[34rem] divide-y divide-border/70 overflow-auto"
               >
                 {visible.map(s => (
                   <li key={s.studentid}>
                     <label
-                      className={`flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800 ${selection.has(s.studentid) ? 'bg-indigo-50/60 dark:bg-indigo-950/40' : ''}`}
+                      className={`flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-muted/60 ${selection.has(s.studentid) ? 'bg-indigo-50/60 dark:bg-indigo-950/40' : ''}`}
                     >
                       <input
                         type="checkbox"
@@ -564,7 +564,7 @@ export default function ComposeNotice() {
                 aria-labelledby="notice-message-title"
                 className={panel + ' scroll-mt-24 overflow-hidden'}
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800 sm:px-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
                   <h2
                     id="notice-message-title"
                     className="flex items-center gap-2 text-lg font-bold"
@@ -647,7 +647,7 @@ export default function ComposeNotice() {
                     </select>
                   </label>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/60">
+                <div className="rounded-xl border border-border bg-muted/60 px-4 py-3">
                   {previewText ? (
                     <p className="max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm leading-relaxed [overflow-wrap:anywhere]">
                       {previewText}
@@ -682,7 +682,7 @@ export default function ComposeNotice() {
                     ].map(([value, name]) => (
                       <label
                         key={value}
-                        className={`flex cursor-pointer items-center gap-2 rounded-xl border p-3 text-sm font-semibold ${delivery === value ? 'border-indigo-400 bg-indigo-50 text-indigo-800 dark:border-indigo-700 dark:bg-indigo-950 dark:text-indigo-200' : 'border-slate-200 dark:border-slate-700'}`}
+                        className={`flex cursor-pointer items-center gap-2 rounded-xl border p-3 text-sm font-semibold ${delivery === value ? 'border-indigo-400 bg-indigo-50 text-indigo-800 dark:border-indigo-700 dark:bg-indigo-950 dark:text-indigo-200' : 'border-border'}`}
                       >
                         <input
                           type="radio"
@@ -713,7 +713,7 @@ export default function ComposeNotice() {
                     </label>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/50 sm:px-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/60 px-4 py-3 sm:px-5">
                   <div>
                     <p className="text-sm font-semibold">
                       {selected.length} {selected.length === 1 ? 'recipient' : 'recipients'} ·{' '}
@@ -746,14 +746,14 @@ export default function ComposeNotice() {
           <DialogDescription>
             Check the recipients, delivery time and message before adding it to the queue.
           </DialogDescription>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-800">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-xl border border-border p-3 text-sm">
             <dt className={muted}>Recipients</dt>
             <dd className="font-semibold">{selected.length}</dd>
             <dt className={muted}>Delivery</dt>
             <dd className="font-semibold">{deliveryLabel}</dd>
           </dl>
           {preview && (
-            <div className="space-y-2 rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
+            <div className="space-y-2 rounded-xl bg-muted/60 p-3">
               <p className={muted}>Preview for {preview.name}</p>
               <p className="max-h-48 overflow-auto whitespace-pre-wrap break-words text-sm [overflow-wrap:anywhere]">
                 {previewText}

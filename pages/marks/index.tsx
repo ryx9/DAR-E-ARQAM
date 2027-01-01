@@ -428,14 +428,14 @@ export default function MarksDashboard() {
         <div className={`${SURFACE_PANEL} p-5`}>
           <div className="flex flex-col md:flex-row gap-4 items-end md:items-center">
             <div className="w-full md:w-auto flex-1 space-y-1.5">
-              <label className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Datesheet
               </label>
               <Select
                 value={selectedDatesheet}
                 onValueChange={value => chooseDatesheet(value === 'all' ? '' : value)}
               >
-                <SelectTrigger className="w-full bg-gray-50 dark:bg-white/10 border-gray-200 dark:border-white/10">
+                <SelectTrigger className="w-full bg-muted/60 border-border">
                   <SelectValue placeholder="Standalone tests" />
                 </SelectTrigger>
                 <SelectContent>
@@ -450,14 +450,14 @@ export default function MarksDashboard() {
             </div>
 
             <div className="w-full md:w-auto flex-1 space-y-1.5">
-              <label className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Select Class
               </label>
               <Select
                 value={selectedClass || 'all'}
                 onValueChange={v => setSelectedClass(v === 'all' ? '' : v)}
               >
-                <SelectTrigger className="w-full bg-gray-50 dark:bg-white/10 border-gray-200 dark:border-white/10">
+                <SelectTrigger className="w-full bg-muted/60 border-border">
                   <SelectValue placeholder="Choose a class..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -474,11 +474,11 @@ export default function MarksDashboard() {
             </div>
 
             <div className="w-full md:w-auto flex-1 space-y-1.5">
-              <label className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Test Type
               </label>
               <Select onValueChange={v => setSelectedType(v === 'all' ? '' : v)}>
-                <SelectTrigger className="w-full bg-gray-50 dark:bg-white/10 border-gray-200 dark:border-white/10">
+                <SelectTrigger className="w-full bg-muted/60 border-border">
                   <SelectValue placeholder="Filter by type (Optional)" />
                 </SelectTrigger>
                 <SelectContent>
@@ -495,7 +495,7 @@ export default function MarksDashboard() {
             <Button
               onClick={applyFilters}
               disabled={!selectedClass || loading}
-              className="w-full md:w-auto rounded-full bg-gray-900 text-white hover:bg-black dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white transition-all"
+              className="w-full rounded-full md:w-auto"
             >
               {loading ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -512,7 +512,7 @@ export default function MarksDashboard() {
             <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="font-semibold">Add a paper to {activeDatesheet.title}</h2>
-                <p className="text-sm text-gray-600 dark:text-slate-300">
+                <p className="text-sm text-muted-foreground">
                   This adds one test for the selected class and keeps it inside this datesheet.
                 </p>
               </div>
@@ -526,7 +526,7 @@ export default function MarksDashboard() {
                 onChange={event =>
                   setNewTest(current => ({ ...current, subject: event.target.value }))
                 }
-                className="h-10 rounded-md border border-gray-200 bg-white px-3 text-sm dark:border-white/10 dark:bg-white/10"
+                className="h-10 rounded-md border border-border bg-white px-3 text-sm dark:bg-white/10"
               >
                 <option value="">Select class subject</option>
                 {subjectOptions.map(s => (
@@ -547,7 +547,7 @@ export default function MarksDashboard() {
                   setNewTest(current => ({ ...current, test_name: event.target.value }))
                 }
                 placeholder="Paper name (optional)"
-                className="h-10 rounded-md border border-gray-200 bg-white px-3 text-sm dark:border-white/10 dark:bg-white/10"
+                className="h-10 rounded-md border border-border bg-white px-3 text-sm dark:bg-white/10"
               />
               <input
                 type="date"
@@ -555,7 +555,7 @@ export default function MarksDashboard() {
                 onChange={event =>
                   setNewTest(current => ({ ...current, date: event.target.value }))
                 }
-                className="h-10 rounded-md border border-gray-200 bg-white px-3 text-sm dark:border-white/10 dark:bg-white/10"
+                className="h-10 rounded-md border border-border bg-white px-3 text-sm dark:bg-white/10"
               />
               <div className="flex gap-2">
                 <select
@@ -563,7 +563,7 @@ export default function MarksDashboard() {
                   onChange={event =>
                     setNewTest(current => ({ ...current, test_type: event.target.value }))
                   }
-                  className="min-w-0 flex-1 rounded-md border border-gray-200 bg-white px-3 text-sm dark:border-white/10 dark:bg-white/10"
+                  className="min-w-0 flex-1 rounded-md border border-border bg-white px-3 text-sm dark:bg-white/10"
                 >
                   {['Midterm-1', 'Midterm-2', 'Terminal-1', 'Terminal-2', 'Monthly'].map(type => (
                     <option key={type}>{type}</option>
@@ -582,12 +582,12 @@ export default function MarksDashboard() {
         )}
 
         {/* Tests List / Table */}
-        <div className="rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.04] backdrop-blur-xl shadow-sm dark:shadow-xl overflow-hidden">
-          <div className="p-4 border-b border-gray-200 dark:border-white/10 flex items-center justify-between">
+        <div className="rounded-xl border border-border bg-white dark:bg-white/[0.04] backdrop-blur-xl shadow-sm dark:shadow-xl overflow-hidden">
+          <div className="p-4 border-b border-border flex items-center justify-between">
             <h2 className="font-semibold text-lg flex items-center gap-2">
               <BookOpen className="h-5 w-5 text-blue-500" /> Active Tests
             </h2>
-            <span className="text-xs text-gray-500 bg-gray-100 dark:bg-white/10 px-2 py-1 rounded-full">
+            <span className="text-xs text-gray-500 bg-muted/60 px-2 py-1 rounded-full">
               Total: {totalCount}
             </span>
           </div>
@@ -633,7 +633,7 @@ export default function MarksDashboard() {
                                   onChange={e =>
                                     setEditForm({ ...editForm, test_name: e.target.value })
                                   }
-                                  className="w-full text-sm border border-gray-300 dark:border-slate-600 rounded px-2 py-1 bg-white dark:bg-slate-800"
+                                  className="w-full text-sm border border-gray-300 dark:border-slate-600 rounded px-2 py-1 bg-card"
                                   placeholder="Test Name"
                                 />
                                 <select
@@ -641,7 +641,7 @@ export default function MarksDashboard() {
                                   onChange={e =>
                                     setEditForm({ ...editForm, subject: e.target.value })
                                   }
-                                  className="w-full text-xs border border-gray-300 dark:border-slate-600 rounded px-2 py-1 bg-white dark:bg-slate-800 text-gray-500"
+                                  className="w-full text-xs border border-gray-300 dark:border-slate-600 rounded px-2 py-1 bg-card text-gray-500"
                                 >
                                   <option value="">Choose assigned subject</option>
                                   {subjectOptions.map(s => (
@@ -653,13 +653,13 @@ export default function MarksDashboard() {
                               </div>
                             ) : (
                               <>
-                                <div className="font-semibold text-gray-900 dark:text-slate-200">
+                                <div className="font-semibold text-foreground">
                                   {t.test_name}
                                 </div>
                                 <div className="text-xs font-normal text-gray-500 mt-0.5">
                                   {t.subject}
                                 </div>
-                                <span className="md:hidden mt-2 inline-block bg-gray-100 dark:bg-white/10 text-[10px] px-2 py-0.5 rounded-full">
+                                <span className="md:hidden mt-2 inline-block bg-muted/60 text-[10px] px-2 py-0.5 rounded-full">
                                   {t.test_type}
                                 </span>
                               </>
@@ -674,7 +674,7 @@ export default function MarksDashboard() {
                                 onChange={e =>
                                   setEditForm({ ...editForm, test_type: e.target.value })
                                 }
-                                className="border border-gray-300 dark:border-slate-600 rounded px-2 py-1 bg-white dark:bg-slate-800 text-sm"
+                                className="border border-gray-300 dark:border-slate-600 rounded px-2 py-1 bg-card text-sm"
                               >
                                 <option value="Midterm-1">Midterm-1</option>
                                 <option value="Midterm-2">Midterm-2</option>
@@ -683,7 +683,7 @@ export default function MarksDashboard() {
                                 <option value="Monthly">Monthly</option>
                               </select>
                             ) : (
-                              <span className="bg-gray-100 dark:bg-white/10 text-xs px-2.5 py-1 rounded-full border border-gray-200 dark:border-white/10 font-medium">
+                              <span className="bg-muted/60 text-xs px-2.5 py-1 rounded-full border border-border font-medium">
                                 {t.test_type}
                               </span>
                             )}
@@ -696,11 +696,11 @@ export default function MarksDashboard() {
                                 type="text"
                                 value={editForm.date || ''}
                                 onChange={e => setEditForm({ ...editForm, date: e.target.value })}
-                                className="w-28 text-sm border border-gray-300 dark:border-slate-600 rounded px-2 py-1 bg-white dark:bg-slate-800"
+                                className="w-28 text-sm border border-gray-300 dark:border-slate-600 rounded px-2 py-1 bg-card"
                                 placeholder="YYYY-MM-DD"
                               />
                             ) : (
-                              <div className="flex items-center gap-2 text-gray-600 dark:text-slate-400">
+                              <div className="flex items-center gap-2 text-muted-foreground">
                                 <CalendarIcon className="w-4 h-4 text-gray-400" />
                                 {formatDate(t.date)}
                               </div>
@@ -732,7 +732,7 @@ export default function MarksDashboard() {
                                   size="icon"
                                   variant="ghost"
                                   onClick={() => setEditingId(null)}
-                                  className="h-8 w-8 text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10"
+                                  className="h-8 w-8 text-gray-500 hover:bg-muted/60"
                                 >
                                   <X className="w-4 h-4" />
                                 </Button>
@@ -775,7 +775,7 @@ export default function MarksDashboard() {
 
                 {/* Pagination Controls */}
                 {totalPages > 1 && (
-                  <div className="p-4 border-t border-gray-200 dark:border-white/10 flex items-center justify-between bg-gray-50 dark:bg-white/5 mt-auto">
+                  <div className="p-4 border-t border-border flex items-center justify-between bg-muted/60 mt-auto">
                     <p className="text-sm text-gray-500">
                       Showing page <span className="font-medium">{currentPage + 1}</span> of{' '}
                       <span className="font-medium">{totalPages}</span>

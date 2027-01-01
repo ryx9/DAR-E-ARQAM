@@ -15,9 +15,9 @@ export default function AdminAcademicReportsRedirect() {
       <Head>
         <title>Academic Reports | DAR-E-ARQAM</title>
       </Head>
-      <div className="min-h-screen bg-background text-foreground">
+      <div className="min-h-screen font-sans text-foreground">
         <Navbar />
-        <main className="mx-auto max-w-3xl px-4 pb-12 pt-28 text-sm text-muted-foreground">
+        <main className="mx-auto max-w-3xl px-4 pb-12 pt-16 text-sm text-muted-foreground">
           Opening Academic Reports…
         </main>
       </div>

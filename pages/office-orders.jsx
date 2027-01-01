@@ -296,7 +296,7 @@ export default function OfficeOrders() {
 
         {isSuperadmin && (
           <section className={card}>
-            <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50/70 p-4 dark:border-white/10 dark:bg-white/[.04]">
+            <div className="flex items-center justify-between border-b border-border bg-gray-50/70 p-4 dark:bg-white/[.04]">
               <div className="flex items-center gap-2 font-semibold">
                 <Plus className="h-4 w-4 text-purple-600" />
                 {editingId ? 'Edit office order' : 'Create office order'}
@@ -362,7 +362,7 @@ export default function OfficeOrders() {
                   {teachers.map(teacher => (
                     <label
                       key={teacher.id}
-                      className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm transition-colors ${selectedRecipients.has(String(teacher.id)) ? 'border-purple-600 bg-purple-600 text-white' : 'border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/5'}`}
+                      className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm transition-colors ${selectedRecipients.has(String(teacher.id)) ? 'border-purple-600 bg-purple-600 text-white' : 'border-border bg-muted/60'}`}
                     >
                       <input
                         className="sr-only"
@@ -412,7 +412,7 @@ export default function OfficeOrders() {
 
         <section className="grid gap-6 lg:grid-cols-[330px_minmax(0,1fr)]">
           <aside className={`${card} h-fit overflow-hidden`}>
-            <div className="border-b border-gray-200 p-4 dark:border-white/10">
+            <div className="border-b border-border p-4">
               <div className="flex items-center gap-2 font-semibold">
                 <FileText className="h-4 w-4 text-purple-600" />
                 Available orders
@@ -426,7 +426,7 @@ export default function OfficeOrders() {
                 <Loader2 className="h-5 w-5 animate-spin text-purple-600" />
               </div>
             ) : (
-              <div className="divide-y divide-gray-100 dark:divide-white/10">
+              <div className="divide-y divide-border/70">
                 {orders.length ? (
                   orders.map(order => (
                     <button
@@ -453,7 +453,7 @@ export default function OfficeOrders() {
           <article className={`${card} min-w-0 overflow-hidden`}>
             {activeOrder ? (
               <>
-                <div className="flex flex-col justify-between gap-4 border-b border-gray-200 bg-gray-50/70 p-5 sm:flex-row sm:items-start dark:border-white/10 dark:bg-white/[.04]">
+                <div className="flex flex-col justify-between gap-4 border-b border-border bg-gray-50/70 p-5 sm:flex-row sm:items-start dark:bg-white/[.04]">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300">
                       {activeOrder.order_number} · {formatDate(activeOrder.issued_on)}

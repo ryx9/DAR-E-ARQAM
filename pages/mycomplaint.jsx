@@ -231,13 +231,13 @@ export default function MyComplaints() {
         <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs md:text-sm font-medium text-gray-600 dark:text-gray-400">
+              <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground">
                 Total Inbox
               </CardTitle>
               <Inbox className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">
+              <div className="text-2xl font-bold text-foreground">
                 {stats.total}
               </div>
             </CardContent>
@@ -245,13 +245,13 @@ export default function MyComplaints() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs md:text-sm font-medium text-gray-600 dark:text-gray-400">
+              <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground">
                 Assigned To Me
               </CardTitle>
               <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">
+              <div className="text-2xl font-bold text-foreground">
                 {stats.assignedToMe}
               </div>
             </CardContent>
@@ -259,13 +259,13 @@ export default function MyComplaints() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs md:text-sm font-medium text-gray-600 dark:text-gray-400">
+              <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground">
                 Reports Against Me
               </CardTitle>
               <ShieldAlert className="h-4 w-4 text-amber-600 dark:text-amber-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">
+              <div className="text-2xl font-bold text-foreground">
                 {stats.againstMe}
               </div>
             </CardContent>
@@ -273,13 +273,13 @@ export default function MyComplaints() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs md:text-sm font-medium text-gray-600 dark:text-gray-400">
+              <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground">
                 Pending Action
               </CardTitle>
               <AlertTriangle className="h-4 w-4 text-purple-600 dark:text-purple-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">
+              <div className="text-2xl font-bold text-foreground">
                 {stats.needsAction}
               </div>
             </CardContent>
@@ -289,7 +289,7 @@ export default function MyComplaints() {
         {/* COMPLAINTS GRID */}
         <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-gray-800 dark:text-white">
+            <h2 className="text-xl font-semibold text-foreground">
               Complaint Inbox
             </h2>
             <Badge variant="outline" className="text-gray-500">
@@ -299,8 +299,8 @@ export default function MyComplaints() {
           </div>
 
           {complaints.length === 0 ? (
-            <div className="text-center py-12 bg-white dark:bg-white/5 rounded-xl border border-dashed border-gray-300 dark:border-white/10">
-              <p className="text-gray-500 dark:text-gray-400">
+            <div className="text-center py-12 bg-white dark:bg-white/5 rounded-xl border border-dashed border-border">
+              <p className="text-muted-foreground">
                 No complaints found.
               </p>
             </div>
@@ -311,7 +311,7 @@ export default function MyComplaints() {
                 return (
                   <Card
                     key={c.id}
-                    className="flex flex-col bg-white dark:bg-white/5 backdrop-blur-xl border border-gray-200 dark:border-white/10 hover:shadow-md transition-all duration-200 group"
+                    className="flex flex-col bg-white dark:bg-white/5 backdrop-blur-xl border border-border hover:shadow-md transition-all duration-200 group"
                   >
                     {/* Card Header: Status & Title */}
                     <CardHeader className="p-5 pb-3 space-y-3">
@@ -324,41 +324,41 @@ export default function MyComplaints() {
                         >
                           {c.status}
                         </Badge>
-                        <div className="flex items-center text-xs text-gray-400 dark:text-gray-500">
+                        <div className="flex items-center text-xs text-muted-foreground">
                           <Calendar className="w-3 h-3 mr-1" />
                           {formatDate(c.created_at)}
                         </div>
                       </div>
-                      <CardTitle className="text-base font-bold leading-tight text-gray-900 dark:text-white line-clamp-1">
+                      <CardTitle className="text-base font-bold leading-tight text-foreground line-clamp-1">
                         {c.title}
                       </CardTitle>
                     </CardHeader>
 
                     {/* Card Content: Details */}
                     <CardContent className="p-5 pt-0 flex-grow">
-                      <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mb-4 h-[40px]">
+                      <p className="text-sm text-muted-foreground line-clamp-2 mb-4 h-[40px]">
                         {c.complaint_text}
                       </p>
 
-                      <div className="flex flex-col gap-2 pt-4 border-t border-gray-100 dark:border-white/5">
+                      <div className="flex flex-col gap-2 pt-4 border-t border-border">
                         {/* Student Detail */}
                         <div className="flex items-center text-sm font-medium text-gray-700 dark:text-white">
                           <User className="w-4 h-4 mr-2 text-gray-400" />
-                          <span className="text-gray-500 dark:text-gray-400 mr-1 font-normal">Student:</span> 
+                          <span className="text-muted-foreground mr-1 font-normal">Student:</span> 
                           {c.students?.name ?? "Unknown Student"}
                         </div>
                         
                         {/* Against User Detail */}
                         <div className="flex items-center text-sm font-medium text-gray-700 dark:text-white">
                           <ShieldAlert className="w-4 h-4 mr-2 text-amber-500" />
-                          <span className="text-gray-500 dark:text-gray-400 mr-1 font-normal">Against:</span> 
+                          <span className="text-muted-foreground mr-1 font-normal">Against:</span> 
                           {c.against_user ? staffName(c.against_user) : "N/A"}
                         </div>
                       </div>
                     </CardContent>
 
                     {/* Card Footer: Role & Action */}
-                    <CardFooter className="p-4 bg-gray-50/50 dark:bg-white/10 border-t border-gray-100 dark:border-white/5 flex items-center justify-between">
+                    <CardFooter className="p-4 bg-muted/60 border-t border-border flex items-center justify-between">
                       {isAssignedToMe ? (
                         <div className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-semibold uppercase tracking-wide">
                           <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
@@ -378,7 +378,7 @@ export default function MyComplaints() {
                         className={
                           isAssignedToMe
                             ? "bg-blue-600 hover:bg-blue-700 text-white shadow-sm h-8"
-                            : "bg-white dark:bg-white/10 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-white/10 hover:bg-gray-100 h-8"
+                            : "bg-white dark:bg-white/10 text-gray-700 dark:text-gray-200 border border-border hover:bg-gray-100 h-8"
                         }
                       >
                         {isAssignedToMe ? (
@@ -404,7 +404,7 @@ export default function MyComplaints() {
               <Button
                 variant="outline"
                 onClick={handleLoadMore}
-                className="bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-600 dark:text-white hover:bg-gray-50 dark:hover:bg-white/10 min-w-[150px]"
+                className="bg-white dark:bg-white/5 border-border text-gray-600 dark:text-white hover:bg-muted/60 min-w-[150px]"
               >
                 <ChevronDown className="mr-2 h-4 w-4" />
                 Show More
@@ -418,14 +418,14 @@ export default function MyComplaints() {
           open={!!editingComplaint}
           onOpenChange={() => setEditingComplaint(null)}
         >
-          <DialogContent className="bg-white dark:bg-[#0f172a] border border-gray-200 dark:border-white/10 text-gray-900 dark:text-gray-100 sm:max-w-[500px] p-0 overflow-hidden gap-0 shadow-2xl">
-            <DialogHeader className="p-6 border-b border-gray-100 dark:border-white/5">
-              <DialogTitle className="text-lg font-semibold text-gray-900 dark:text-white">
+          <DialogContent className="bg-card border border-border text-card-foreground sm:max-w-[500px] p-0 overflow-hidden gap-0 shadow-2xl">
+            <DialogHeader className="p-6 border-b border-border">
+              <DialogTitle className="text-lg font-semibold text-foreground">
                 {editingComplaint?.assigned_to?.id === user?.id
                   ? "Update Complaint"
                   : "View Complaint Status"}
               </DialogTitle>
-              <DialogDescription className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              <DialogDescription className="text-xs text-muted-foreground mt-1">
                 Update status and add resolution notes below.
               </DialogDescription>
             </DialogHeader>
@@ -436,7 +436,7 @@ export default function MyComplaints() {
                 <div className="space-y-1.5">
                   <Label
                     htmlFor="status"
-                    className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400"
+                    className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
                   >
                     Status
                   </Label>
@@ -447,12 +447,12 @@ export default function MyComplaints() {
                   >
                     <SelectTrigger
                       id="status"
-                      className="w-full bg-white dark:bg-slate-900 border-gray-200 dark:border-white/10 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500/50"
+                      className="w-full bg-card border-border text-foreground focus:ring-2 focus:ring-blue-500/50"
                     >
                       <SelectValue placeholder="Set status" />
                     </SelectTrigger>
 
-                    <SelectContent className="bg-white dark:bg-[#0f172a] border-gray-200 dark:border-white/10 text-gray-900 dark:text-white z-[9999]">
+                    <SelectContent className="bg-white dark:bg-[#0f172a] border-border text-foreground z-[9999]">
                       {complaintStatuses.map((s) => (
                         <SelectItem
                           key={s}
@@ -469,7 +469,7 @@ export default function MyComplaints() {
                 <div className="space-y-1.5">
                   <Label
                     htmlFor="notes"
-                    className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400"
+                    className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
                   >
                     Resolution Notes
                   </Label>
@@ -479,18 +479,18 @@ export default function MyComplaints() {
                     value={resolutionNotes}
                     onChange={(e) => setResolutionNotes(e.target.value)}
                     rows={4}
-                    className="flex min-h-[100px] w-full rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex min-h-[100px] w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-gray-400 dark:placeholder:text-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 disabled:cursor-not-allowed disabled:opacity-50"
                     readOnly={editingComplaint?.assigned_to?.id !== user?.id}
                   />
                 </div>
               </div>
             </div>
 
-            <DialogFooter className="p-6 bg-gray-50 dark:bg-white/5 border-t border-gray-100 dark:border-white/5 flex justify-end gap-3">
+            <DialogFooter className="p-6 bg-muted/60 border-t border-border flex justify-end gap-3">
               <DialogClose asChild>
                 <Button
                   variant="ghost"
-                  className="text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/10"
+                  className="text-muted-foreground hover:bg-muted/60"
                 >
                   Cancel
                 </Button>

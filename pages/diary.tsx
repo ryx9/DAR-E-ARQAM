@@ -407,7 +407,7 @@ export default function DiaryPage() {
           {/* LEFT COLUMN: Input Form */}
           <div className="lg:col-span-4 space-y-6">
             <div className={glassCardClass}>
-              <div className="p-4 border-b border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/10">
+              <div className="p-4 border-b border-border bg-muted/60">
                 <h3 className="font-semibold text-sm flex items-center gap-2">
                   <Send className="h-4 w-4 text-blue-500" /> Compose Entry
                 </h3>
@@ -479,7 +479,7 @@ export default function DiaryPage() {
                       onChange={(e) => setDiary(e.target.value)}
                       disabled={!classId || isFormatting || submitting}
                       placeholder={!classId ? "⚠️ Select a class above to enable typing..." : "English: Read page 5\nUrdu: اردو کا کام"}
-                      className={`${inputClass} min-h-[160px] resize-y font-mono text-sm leading-relaxed ${!classId ? 'opacity-50 cursor-not-allowed bg-gray-100 dark:bg-gray-900' : ''}`}
+                      className={`${inputClass} min-h-[160px] resize-y font-mono text-sm leading-relaxed ${!classId ? 'opacity-50 cursor-not-allowed bg-muted/60' : ''}`}
                     />
                     {!classId && (
                       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -508,9 +508,9 @@ export default function DiaryPage() {
           {/* RIGHT COLUMN: Status Grid */}
           <div className="lg:col-span-8">
             <div className={`${glassCardClass} h-full flex flex-col`}>
-              <div className="p-4 border-b border-gray-200 dark:border-white/10 flex justify-between items-center">
+              <div className="p-4 border-b border-border flex justify-between items-center">
                 <h3 className="font-semibold text-sm">Today's Status</h3>
-                <span className="text-xs text-gray-500 dark:text-slate-400">
+                <span className="text-xs text-muted-foreground">
                   {diaries.length} / {classes.length} Sent
                 </span>
               </div>
@@ -519,7 +519,7 @@ export default function DiaryPage() {
                 {loading ? (
                   <div className="flex flex-col items-center justify-center py-20">
                     <Loader2 className="h-8 w-8 animate-spin text-blue-600 dark:text-blue-400" />
-                    <p className="text-gray-500 dark:text-slate-400 mt-2 text-sm">Loading status...</p>
+                    <p className="text-muted-foreground mt-2 text-sm">Loading status...</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -535,13 +535,13 @@ export default function DiaryPage() {
                                  relative p-4 rounded-lg border transition-all duration-200
                                  ${entry
                               ? 'bg-green-50/50 dark:bg-green-900/10 border-green-200 dark:border-green-800 cursor-pointer hover:border-green-300 dark:hover:border-green-700'
-                              : 'bg-gray-50/50 dark:bg-white/5 border-gray-200 dark:border-white/10 opacity-80'
+                              : 'bg-muted/60 border-border opacity-80'
                             }
                                `}
                         >
                           <div className="flex justify-between items-start">
                             <div>
-                              <h4 className="font-medium text-sm text-gray-900 dark:text-slate-100 flex items-center gap-2">
+                              <h4 className="font-medium text-sm text-foreground flex items-center gap-2">
                                 {c.name}
                                 {entry && <span className="text-[10px] bg-green-200 dark:bg-green-900 text-green-800 dark:text-green-200 px-1.5 py-0.5 rounded-full">Sent</span>}
                               </h4>
@@ -554,7 +554,7 @@ export default function DiaryPage() {
                           </div>
 
                           {entry && (
-                            <div className={`mt-3 pt-3 border-t border-green-200 dark:border-green-800/30 text-sm text-gray-600 dark:text-slate-300 font-mono whitespace-pre-wrap ${!isExpanded && 'line-clamp-2'}`}>
+                            <div className={`mt-3 pt-3 border-t border-green-200 dark:border-green-800/30 text-sm text-muted-foreground font-mono whitespace-pre-wrap ${!isExpanded && 'line-clamp-2'}`}>
                               {entry.diary}
                             </div>
                           )}

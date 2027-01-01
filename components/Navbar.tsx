@@ -37,7 +37,7 @@ const ROLE_LABELS: Record<string, string> = {
 
 // Shared styles
 const BRAND_BUTTON =
-  'bg-[hsl(var(--brand))] text-white dark:text-[hsl(var(--brand-deep))] shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_16px_-8px_hsl(var(--brand)/0.7)]';
+  'bg-brand text-brand-foreground shadow-[inset_0_1px_1px_rgba(255,255,255,0.35),0_8px_16px_-8px_hsl(var(--brand)/0.65)]';
 
 const focusNavbarSearch = () => {
   window.setTimeout(() => {
@@ -317,8 +317,8 @@ const Navbar = () => {
                   <User size={22} strokeWidth={1.6} />
                 </div>
                 <span
-                  className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-[hsl(var(--card))] transition-colors duration-500 ${
-                    isLoggedIn ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-600'
+                  className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-card transition-colors duration-500 ${
+                    isLoggedIn ? 'bg-success' : 'bg-muted-foreground/40'
                   }`}
                 />
               </div>
@@ -337,7 +337,7 @@ const Navbar = () => {
               (isLoggedIn ? (
                 <button
                   onClick={handleSignOut}
-                  className="jelly-soft inline-flex shrink-0 items-center gap-2 rounded-full border border-red-200 px-4 py-2 text-[13px] font-semibold text-red-600 hover:bg-red-600 hover:text-white dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-600 dark:hover:text-white"
+                  className="jelly-soft inline-flex shrink-0 items-center gap-2 rounded-full border border-destructive/30 bg-destructive/10 px-4 py-2 text-[13px] font-semibold text-destructive hover:bg-destructive hover:text-destructive-foreground"
                 >
                   Log out
                   <Power size={15} />
@@ -353,9 +353,9 @@ const Navbar = () => {
           </div>
 
           <section aria-label="School tools" className="space-y-4">
-            <div className="flex items-center gap-2.5 border-b border-slate-200/80 pb-3 dark:border-white/10">
-              <LayoutGrid className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-              <h2 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            <div className="flex items-center gap-2.5 border-b border-border/75 pb-3">
+              <LayoutGrid className="h-5 w-5 text-brand" />
+              <h2 className="text-xl font-extrabold tracking-tight text-foreground">
                 School Tools
               </h2>
             </div>

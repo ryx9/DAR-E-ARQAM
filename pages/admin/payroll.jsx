@@ -85,13 +85,13 @@ function Months({ period }) {
             <h2 className="mt-1 text-xl font-bold">{formatPayrollMonth(period)}</h2>
             {current?.stages.has('payments') ? (
               <p
-                className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${current.access ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}`}
+                className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${current.access ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-slate-200 text-muted-foreground dark:bg-slate-800'}`}
               >
                 Staff portal: {current.access ? 'Open' : 'Closed'}
               </p>
             ) : (
               months && (
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {next
                     ? 'Payroll in progress for this period.'
                     : 'Choose any month and start by importing attendance or preparing drafts.'}
@@ -121,17 +121,17 @@ function Months({ period }) {
         </header>
         <ul className="grid gap-px bg-slate-200 dark:bg-slate-800 sm:grid-cols-2 xl:grid-cols-5">
           {stages.map(([route, title, description, Icon]) => (
-            <li key={route} className="bg-white dark:bg-slate-900">
+            <li key={route} className="bg-card">
               <Link
                 href={payrollUrl(route, period)}
-                className="flex h-full gap-3 p-4 transition hover:bg-slate-50 focus-visible:outline-indigo-500 dark:hover:bg-slate-800/70 xl:flex-col"
+                className="flex h-full gap-3 p-4 transition hover:bg-muted/60 focus-visible:outline-indigo-500 xl:flex-col"
               >
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
                   <Icon size={18} />
                 </span>
                 <span>
                   <strong className="block text-sm">{title}</strong>
-                  <span className="mt-1 block text-sm text-slate-500 dark:text-slate-400">
+                  <span className="mt-1 block text-sm text-muted-foreground">
                     {description}
                   </span>
                 </span>
@@ -142,13 +142,13 @@ function Months({ period }) {
       </section>
       {error && <p role="alert">{error}</p>}
       <section className={panel + ' overflow-hidden'}>
-        <h2 className="border-b border-slate-200 px-4 py-3 font-bold dark:border-slate-800 sm:px-5">
+        <h2 className="border-b border-border px-4 py-3 font-bold sm:px-5">
           Other months
         </h2>
         {!months && !error ? (
           <p className="p-4 text-sm text-slate-500">Loading payroll records…</p>
         ) : previous.length ? (
-          <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+          <ul className="divide-y divide-border/70">
             {previous.map(([month, state]) => (
               <li
                 key={month}
@@ -156,7 +156,7 @@ function Months({ period }) {
               >
                 <Link
                   href={payrollUrl('', month)}
-                  className="font-bold text-slate-900 hover:text-indigo-600 hover:underline dark:text-slate-100 dark:hover:text-indigo-300"
+                  className="font-bold text-foreground hover:text-indigo-600 hover:underline dark:hover:text-indigo-300"
                 >
                   {formatPayrollMonth(month)}
                 </Link>
@@ -170,7 +170,7 @@ function Months({ period }) {
                     ))}
                   {state.stages.has('payments') && (
                     <span
-                      className={`inline-flex items-center rounded-xl px-3 py-2 text-sm font-semibold ${state.access ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}
+                      className={`inline-flex items-center rounded-xl px-3 py-2 text-sm font-semibold ${state.access ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-muted/60 text-muted-foreground'}`}
                     >
                       Staff: {state.access ? 'Open' : 'Closed'}
                     </span>

@@ -135,7 +135,7 @@ export default function PTMList() {
         </section>
       ) : (
         <section className={panel}>
-          <div className="grid gap-3 border-b border-slate-200 p-4 dark:border-slate-800 sm:grid-cols-[1fr_2fr_1fr]">
+          <div className="grid gap-3 border-b border-border p-4 sm:grid-cols-[1fr_2fr_1fr]">
             <label className="grid gap-1.5 text-sm font-semibold">
               Class
               <select
@@ -199,18 +199,18 @@ export default function PTMList() {
           ) : !filtered.length ? (
             <Empty>No meetings match your filters.</Empty>
           ) : (
-            <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+            <ul className="divide-y divide-border/70">
               {filtered.map(m => (
                 <li key={m.id}>
                   <Link
                     href={`/ptm/${m.id}`}
-                    className="flex items-center justify-between gap-4 p-4 transition hover:bg-slate-50 focus-visible:outline-indigo-500 dark:hover:bg-slate-800/60 md:p-5"
+                    className="flex items-center justify-between gap-4 p-4 transition hover:bg-muted/60 focus-visible:outline-indigo-500 md:p-5"
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="font-bold">{m.title}</h2>
                         <span
-                          className={`rounded-full px-2 py-0.5 text-xs font-semibold ${Date.parse(m.starts_at) >= now ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}
+                          className={`rounded-full px-2 py-0.5 text-xs font-semibold ${Date.parse(m.starts_at) >= now ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'bg-muted/60 text-muted-foreground'}`}
                         >
                           {Date.parse(m.starts_at) >= now ? 'Upcoming' : 'Past'}
                         </span>

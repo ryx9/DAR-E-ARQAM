@@ -241,16 +241,16 @@ export default function SchoolTools({ exclude = [], onNavigate }: SchoolToolsPro
             }}
             className={`jelly-soft flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
               selectedCategory === 'all' && !searchQuery
-                ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25 dark:bg-blue-600 dark:text-white'
-                : 'panel-glass text-muted-foreground hover:bg-white/80 hover:text-foreground dark:hover:bg-white/10'
+                ? 'bg-brand text-brand-foreground shadow-md shadow-brand/25'
+                : 'panel-glass text-muted-foreground hover:bg-card/90 hover:text-foreground'
             }`}
           >
             <span>All Tools</span>
             <span
-              className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
                 selectedCategory === 'all' && !searchQuery
-                  ? 'bg-white/25 text-white'
-                  : 'bg-black/5 dark:bg-white/10'
+                  ? 'bg-white/25 text-brand-foreground'
+                  : 'bg-muted text-muted-foreground'
               }`}
             >
               {totalCount}
@@ -271,8 +271,8 @@ export default function SchoolTools({ exclude = [], onNavigate }: SchoolToolsPro
                 }}
                 className={`jelly-soft flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
                   isSelected
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25 dark:bg-blue-600 dark:text-white'
-                    : 'panel-glass text-muted-foreground hover:bg-white/80 hover:text-foreground dark:hover:bg-white/10'
+                    ? 'bg-brand text-brand-foreground shadow-md shadow-brand/25'
+                    : 'panel-glass text-muted-foreground hover:bg-card/90 hover:text-foreground'
                 }`}
               >
                 <Icon size={13} className="shrink-0" />
@@ -297,7 +297,7 @@ export default function SchoolTools({ exclude = [], onNavigate }: SchoolToolsPro
             onChange={e => setSearchQuery(e.target.value)}
             onKeyDown={handleSearchKeyDown}
             placeholder="Search tools..."
-            className="panel-glass h-9 w-full rounded-full pl-8.5 pr-8 text-xs font-medium text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+            className="panel-glass h-9 w-full rounded-full pl-9 pr-8 text-xs font-medium text-foreground placeholder:text-muted-foreground/75 focus:outline-none focus:ring-2 focus:ring-brand/35"
           />
           {searchQuery && (
             <button
@@ -328,7 +328,7 @@ export default function SchoolTools({ exclude = [], onNavigate }: SchoolToolsPro
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
+            className="font-semibold text-brand hover:underline"
           >
             Clear search
           </button>
@@ -349,7 +349,7 @@ export default function SchoolTools({ exclude = [], onNavigate }: SchoolToolsPro
               setSearchQuery('');
               setSelectedCategory('all');
             }}
-            className="mt-4 rounded-full bg-blue-600 px-4 py-1.5 text-xs font-bold text-white shadow-md shadow-blue-500/20 hover:bg-blue-700"
+            className="mt-4 rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-brand-foreground shadow-md shadow-brand/25 hover:bg-brand/90"
           >
             View all tools
           </button>
@@ -423,7 +423,7 @@ function SectionPanel({
       className="panel-glass rounded-2xl p-4 sm:p-5"
     >
       {/* ── Header ── */}
-      <div className="relative z-10 mb-3.5 flex items-center justify-between border-b border-black/[0.06] pb-3.5 dark:border-white/[0.08]">
+      <div className="relative z-10 mb-3.5 flex items-center justify-between border-b border-border/70 pb-3.5">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--sh)_80%_94%)] text-[hsl(var(--sh)_50%_38%)] shadow-[inset_0_1px_1px_rgba(255,255,255,0.85)] ring-1 ring-[hsl(var(--sh)_60%_50%/0.2)] dark:bg-[hsl(var(--sh)_55%_50%/0.18)] dark:text-[hsl(var(--sh)_80%_72%)] dark:shadow-none dark:ring-white/10">
             <SIcon size={20} strokeWidth={1.8} aria-hidden="true" />
@@ -433,7 +433,7 @@ function SectionPanel({
               <h3 className="text-[15px] font-bold leading-tight text-foreground">
                 {section.title}
               </h3>
-              <span className="inline-flex items-center rounded-full bg-black/[0.05] px-2 py-0.5 text-[10px] font-bold text-muted-foreground dark:bg-white/[0.08]">
+              <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold tabular-nums text-muted-foreground">
                 {section.links.length}
               </span>
             </div>
@@ -459,7 +459,7 @@ function SectionPanel({
             className="jelly-soft group flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 transition-all hover:bg-[hsl(var(--h)_85%_95%/0.7)] focus:bg-[hsl(var(--h)_85%_95%/0.7)] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--h)_60%_50%/0.4)] dark:hover:bg-[hsl(var(--h)_60%_50%/0.14)] dark:focus:bg-[hsl(var(--h)_60%_50%/0.14)]"
           >
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--h)_82%_95%)] text-[hsl(var(--h)_50%_40%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] transition-transform duration-200 group-hover:scale-105 group-hover:bg-[hsl(var(--h)_75%_90%)] dark:bg-[hsl(var(--h)_55%_50%/0.12)] dark:text-[hsl(var(--h)_80%_72%)] dark:shadow-none dark:group-hover:bg-[hsl(var(--h)_55%_50%/0.22)]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--h)_82%_95%)] text-[hsl(var(--h)_50%_40%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] transition-transform duration-200 group-hover:scale-105 group-hover:bg-[hsl(var(--h)_75%_90%)] dark:bg-[hsl(var(--h)_55%_50%/0.12)] dark:text-[hsl(var(--h)_80%_72%)] dark:shadow-none dark:group-hover:bg-[hsl(var(--h)_55%_50%/0.22)]">
                 <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
               </span>
               <span className="truncate text-[13px] font-semibold text-foreground group-hover:text-[hsl(var(--h)_60%_30%)] dark:group-hover:text-[hsl(var(--h)_85%_80%)]">

@@ -192,11 +192,11 @@ export default function ReportsPage() {
               <BgIcon className={`w-24 h-24 text-${themeColor}-500`} />
             </div>
             
-            <h2 className="text-xl font-bold flex items-center gap-2 mb-2 text-gray-800 dark:text-white relative z-10 transition-all">
+            <h2 className="text-xl font-bold flex items-center gap-2 mb-2 text-foreground relative z-10 transition-all">
               <FileText className={`w-6 h-6 text-${themeColor}-600 dark:text-${themeColor}-400`} /> 
               Generate {title}
             </h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-6 relative z-10">
+            <p className="text-sm text-muted-foreground mb-6 relative z-10">
               {description}
             </p>
 
@@ -204,7 +204,7 @@ export default function ReportsPage() {
               
               {/* Report Type Dropdown */}
               <div className="space-y-1.5">
-                <Label className="ml-1 text-gray-700 dark:text-gray-300">Report Type</Label>
+                <Label className="ml-1 text-muted-foreground">Report Type</Label>
                 <select 
                   className={`${glassInputClass} appearance-none cursor-pointer outline-none`}
                   value={reportType}
@@ -224,7 +224,7 @@ export default function ReportsPage() {
               {requiresDates && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
                   <div className="space-y-1.5">
-                    <Label className="ml-1 text-gray-700 dark:text-gray-300">Start Date</Label>
+                    <Label className="ml-1 text-muted-foreground">Start Date</Label>
                     <div className="relative">
                       <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
                       <Input 
@@ -238,7 +238,7 @@ export default function ReportsPage() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="ml-1 text-gray-700 dark:text-gray-300">End Date</Label>
+                    <Label className="ml-1 text-muted-foreground">End Date</Label>
                     <div className="relative">
                       <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
                       <Input 

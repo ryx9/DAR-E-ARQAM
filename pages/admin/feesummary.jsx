@@ -180,16 +180,16 @@ export default function FeeAnalyticsPage() {
                   { label: "Monthly Revenue",     value: `Rs. ${fmt(totalRev)}`, sub: `across ${withFee.length} students`,           icon: DollarSign,  accent: "#EF9F27" },
                   { label: "Fee Tiers",           value: feeSlabs.length,        sub: `${classStats.length} active classes`,         icon: BarChart3,   accent: "#7F77DD" },
                 ].map(c => (
-                  <div key={c.label} className="rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.04] p-4 flex flex-col gap-3">
+                  <div key={c.label} className="rounded-xl border border-border bg-white dark:bg-white/[0.04] p-4 flex flex-col gap-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-slate-500">{c.label}</span>
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{c.label}</span>
                       <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: c.accent + "18" }}>
                         <c.icon className="w-3.5 h-3.5" style={{ color: c.accent }} />
                       </div>
                     </div>
                     <div>
-                      <p className="text-2xl font-bold text-gray-900 dark:text-white leading-tight">{c.value}</p>
-                      <p className="text-[11px] text-gray-400 dark:text-slate-500 mt-0.5">{c.sub}</p>
+                      <p className="text-2xl font-bold text-foreground leading-tight">{c.value}</p>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">{c.sub}</p>
                     </div>
                     <div className="h-0.5 rounded-full w-10" style={{ background: c.accent }} />
                   </div>
@@ -197,13 +197,13 @@ export default function FeeAnalyticsPage() {
               </div>
 
               {/* ── Tabs ───────────────────────────────────────────── */}
-              <div className="flex gap-1 p-1 bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg w-fit">
+              <div className="flex gap-1 p-1 bg-muted/60 border border-border rounded-lg w-fit">
                 {[["slabs", "Fee Slabs"], ["classes", "By Class"]].map(([id, label]) => (
                   <button key={id} onClick={() => setActiveTab(id)}
                     className={`px-4 py-1.5 rounded-md text-sm font-semibold transition-all ${
                       activeTab === id
-                        ? "bg-white dark:bg-white/10 text-gray-900 dark:text-white shadow-sm"
-                        : "text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200"
+                        ? "bg-white dark:bg-white/10 text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-gray-700 dark:hover:text-slate-200"
                     }`}>
                     {label}
                   </button>
@@ -218,9 +218,9 @@ export default function FeeAnalyticsPage() {
                   <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
 
                     {/* Bar chart */}
-                    <div className="lg:col-span-3 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.04] p-5">
-                      <p className="text-sm font-bold text-gray-800 dark:text-slate-100">Students per fee slab</p>
-                      <p className="text-xs text-gray-400 dark:text-slate-500 mb-5">How many students pay each monthly amount</p>
+                    <div className="lg:col-span-3 rounded-xl border border-border bg-white dark:bg-white/[0.04] p-5">
+                      <p className="text-sm font-bold text-foreground">Students per fee slab</p>
+                      <p className="text-xs text-muted-foreground mb-5">How many students pay each monthly amount</p>
                       <div style={{ height: 250, position: "relative" }}>
                         <Bar data={barData} options={{
                           responsive: true, maintainAspectRatio: false,
@@ -237,9 +237,9 @@ export default function FeeAnalyticsPage() {
                     </div>
 
                     {/* Donut */}
-                    <div className="lg:col-span-2 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.04] p-5">
-                      <p className="text-sm font-bold text-gray-800 dark:text-slate-100">Share by slab</p>
-                      <p className="text-xs text-gray-400 dark:text-slate-500 mb-4">Proportion of students in each tier</p>
+                    <div className="lg:col-span-2 rounded-xl border border-border bg-white dark:bg-white/[0.04] p-5">
+                      <p className="text-sm font-bold text-foreground">Share by slab</p>
+                      <p className="text-xs text-muted-foreground mb-4">Proportion of students in each tier</p>
                       <div style={{ height: 190, position: "relative" }}>
                         <Doughnut data={donutData} options={{
                           responsive: true, maintainAspectRatio: false, cutout: "62%",
@@ -250,8 +250,8 @@ export default function FeeAnalyticsPage() {
                         }} />
                         {/* Centre label */}
                         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                          <span className="text-xl font-bold text-gray-900 dark:text-white">{withFee.length}</span>
-                          <span className="text-[10px] uppercase tracking-wider text-gray-400 dark:text-slate-500">students</span>
+                          <span className="text-xl font-bold text-foreground">{withFee.length}</span>
+                          <span className="text-[10px] uppercase tracking-wider text-muted-foreground">students</span>
                         </div>
                       </div>
                       <div className="mt-4 space-y-1.5">
@@ -259,9 +259,9 @@ export default function FeeAnalyticsPage() {
                           <div key={lbl} className="flex items-center justify-between text-xs">
                             <div className="flex items-center gap-1.5 min-w-0">
                               <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: PAL[i % PAL.length] }} />
-                              <span className="text-gray-600 dark:text-slate-400 truncate">{lbl}</span>
+                              <span className="text-muted-foreground truncate">{lbl}</span>
                             </div>
-                            <span className="text-gray-400 dark:text-slate-500 ml-2 shrink-0 font-medium">
+                            <span className="text-muted-foreground ml-2 shrink-0 font-medium">
                               {((donutData.datasets[0].data[i] / withFee.length) * 100).toFixed(0)}%
                             </span>
                           </div>
@@ -302,7 +302,7 @@ export default function FeeAnalyticsPage() {
                                     <ChevronRight className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${open ? "rotate-90" : ""}`} />
                                   </td>
                                   <td className="py-3 px-3">
-                                    <span className="font-bold text-gray-900 dark:text-white">Rs. {fmt(slab.fee)}</span>
+                                    <span className="font-bold text-foreground">Rs. {fmt(slab.fee)}</span>
                                     <span className="text-gray-400 text-xs ml-1">/mo</span>
                                   </td>
                                   <td className="py-3 px-3">
@@ -311,11 +311,11 @@ export default function FeeAnalyticsPage() {
                                       {slab.count}
                                     </span>
                                   </td>
-                                  <td className="py-3 px-3 text-gray-500 dark:text-slate-400">{pct.toFixed(1)}%</td>
-                                  <td className="py-3 px-3 font-medium text-gray-700 dark:text-slate-300">Rs. {fmt(slab.revenue)}</td>
+                                  <td className="py-3 px-3 text-muted-foreground">{pct.toFixed(1)}%</td>
+                                  <td className="py-3 px-3 font-medium text-muted-foreground">Rs. {fmt(slab.revenue)}</td>
                                   <td className="py-3 pr-5">
                                     <div className="flex items-center gap-2">
-                                      <div className="flex-1 bg-gray-100 dark:bg-white/10 rounded-full h-1.5 min-w-[60px]">
+                                      <div className="flex-1 bg-muted/60 rounded-full h-1.5 min-w-[60px]">
                                         <div className="h-1.5 rounded-full transition-all duration-500"
                                           style={{ width: `${barW}%`, background: PAL[i % PAL.length] }} />
                                       </div>
@@ -326,15 +326,15 @@ export default function FeeAnalyticsPage() {
                                 {open && (
                                   <tr key={`${slab.fee}-exp`}>
                                     <td colSpan={6} className="bg-gray-50/80 dark:bg-white/[0.015] px-6 pt-2 pb-4">
-                                      <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-slate-500 mb-2">
+                                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
                                         Students in this slab
                                       </p>
                                       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
                                         {slab.students.map(s => (
                                           <div key={s.studentid}
-                                            className="rounded-lg border border-gray-100 dark:border-white/5 bg-white dark:bg-white/5 px-3 py-2 text-xs">
-                                            <p className="font-semibold text-gray-800 dark:text-slate-200 truncate">{s.name || "—"}</p>
-                                            <p className="text-gray-400 dark:text-slate-500 truncate">{s.class_name}</p>
+                                            className="rounded-lg border border-border bg-white dark:bg-white/5 px-3 py-2 text-xs">
+                                            <p className="font-semibold text-foreground truncate">{s.name || "—"}</p>
+                                            <p className="text-muted-foreground truncate">{s.class_name}</p>
                                           </div>
                                         ))}
                                       </div>
@@ -346,7 +346,7 @@ export default function FeeAnalyticsPage() {
                           })}
                         </tbody>
                         <tfoot>
-                          <tr className="border-t-2 border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.03] font-bold text-gray-800 dark:text-slate-100 text-sm">
+                          <tr className="border-t-2 border-border bg-gray-50 dark:bg-white/[0.03] font-bold text-foreground text-sm">
                             <td className="py-3 pl-5" />
                             <td className="py-3 px-3">Total</td>
                             <td className="py-3 px-3">{withFee.length}</td>
@@ -366,12 +366,12 @@ export default function FeeAnalyticsPage() {
                 <div className="space-y-5">
 
                   {/* Grouped bar */}
-                  <div className="rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.04] p-5">
-                    <p className="text-sm font-bold text-gray-800 dark:text-slate-100">Class-wise comparison</p>
-                    <p className="text-xs text-gray-400 dark:text-slate-500 mb-3">Average fee and student count side by side</p>
+                  <div className="rounded-xl border border-border bg-white dark:bg-white/[0.04] p-5">
+                    <p className="text-sm font-bold text-foreground">Class-wise comparison</p>
+                    <p className="text-xs text-muted-foreground mb-3">Average fee and student count side by side</p>
                     <div className="flex gap-4 mb-4">
                       {[["#3B8BD4", "Avg Fee (Rs.) →"], ["#1D9E75", "← Student count"]].map(([col, lbl]) => (
-                        <div key={lbl} className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-slate-400">
+                        <div key={lbl} className="flex items-center gap-1.5 text-xs text-muted-foreground">
                           <span className="w-3 h-3 rounded-sm shrink-0" style={{ background: col }} />{lbl}
                         </div>
                       ))}
@@ -395,26 +395,26 @@ export default function FeeAnalyticsPage() {
                       const slabs = Object.entries(cls.slabs).sort(([a], [b]) => Number(a) - Number(b))
                       const maxC  = Math.max(...slabs.map(([, v]) => v))
                       return (
-                        <div key={cls.id} className="rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.04] overflow-hidden">
+                        <div key={cls.id} className="rounded-xl border border-border bg-white dark:bg-white/[0.04] overflow-hidden">
                           {/* Header */}
-                          <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100 dark:border-white/5">
+                          <div className="flex items-center justify-between px-5 py-3 border-b border-border">
                             <div className="flex items-center gap-2">
                               <div className="w-7 h-7 rounded-lg flex items-center justify-center"
                                 style={{ background: PAL[ci % PAL.length] + "20" }}>
                                 <GraduationCap className="w-3.5 h-3.5" style={{ color: PAL[ci % PAL.length] }} />
                               </div>
-                              <span className="font-bold text-gray-900 dark:text-white text-sm">{cls.name}</span>
+                              <span className="font-bold text-foreground text-sm">{cls.name}</span>
                             </div>
-                            <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-slate-400">
-                              <span><span className="font-bold text-gray-800 dark:text-slate-200">{cls.count}</span> students</span>
+                            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                              <span><span className="font-bold text-foreground">{cls.count}</span> students</span>
                               <span className="text-gray-200 dark:text-white/20">|</span>
-                              <span>Avg <span className="font-bold text-gray-800 dark:text-slate-200">Rs. {fmt(cls.avg)}</span></span>
+                              <span>Avg <span className="font-bold text-foreground">Rs. {fmt(cls.avg)}</span></span>
                             </div>
                           </div>
                           {/* Revenue */}
-                          <div className="px-5 py-2 flex items-center gap-2 bg-gray-50 dark:bg-white/[0.02] border-b border-gray-100 dark:border-white/5">
+                          <div className="px-5 py-2 flex items-center gap-2 bg-gray-50 dark:bg-white/[0.02] border-b border-border">
                             <DollarSign className="w-3 h-3 text-gray-400" />
-                            <span className="text-xs text-gray-400 dark:text-slate-500">Monthly revenue:</span>
+                            <span className="text-xs text-muted-foreground">Monthly revenue:</span>
                             <span className="text-xs font-bold text-gray-700 dark:text-slate-200">Rs. {fmt(cls.revenue)}</span>
                           </div>
                           {/* Slab mini-bars */}
@@ -424,12 +424,12 @@ export default function FeeAnalyticsPage() {
                               const color = PAL[(si >= 0 ? si : ci) % PAL.length]
                               return (
                                 <div key={fee} className="flex items-center gap-3 text-xs">
-                                  <span className="text-gray-500 dark:text-slate-400 w-20 shrink-0 font-medium">Rs. {fmt(Number(fee))}</span>
-                                  <div className="flex-1 bg-gray-100 dark:bg-white/10 rounded-full h-2">
+                                  <span className="text-muted-foreground w-20 shrink-0 font-medium">Rs. {fmt(Number(fee))}</span>
+                                  <div className="flex-1 bg-muted/60 rounded-full h-2">
                                     <div className="h-2 rounded-full transition-all"
                                       style={{ width: `${Math.round((cnt / maxC) * 100)}%`, background: color }} />
                                   </div>
-                                  <span className="text-gray-400 dark:text-slate-500 w-16 text-right shrink-0">
+                                  <span className="text-muted-foreground w-16 text-right shrink-0">
                                     {cnt} student{cnt !== 1 ? "s" : ""}
                                   </span>
                                 </div>

@@ -190,7 +190,7 @@ export default function RequestAdvancePage() {
                 </select>
               </label>
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                   Amount (Rs.)
                 </label>
                 <div className="relative group">
@@ -212,7 +212,7 @@ export default function RequestAdvancePage() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                   Reason
                 </label>
                 <textarea
@@ -247,20 +247,20 @@ export default function RequestAdvancePage() {
               <History className="h-5 w-5 text-purple-500" />
               Active Requests
             </h2>
-            <span className="text-xs text-gray-500 dark:text-slate-400 bg-gray-100 dark:bg-white/10 px-2 py-1 rounded-full">
+            <span className="text-xs text-muted-foreground bg-muted/60 px-2 py-1 rounded-full">
               {advances.length} requests
             </span>
           </div>
 
           {!advances || advances.length === 0 ? (
             <GlassCard className="p-12 flex flex-col items-center justify-center text-center">
-              <div className="bg-gray-100 dark:bg-white/10 p-4 rounded-full mb-3">
-                <Wallet className="h-8 w-8 text-gray-400 dark:text-slate-500" />
+              <div className="bg-muted/60 p-4 rounded-full mb-3">
+                <Wallet className="h-8 w-8 text-muted-foreground" />
               </div>
-              <h3 className="font-semibold text-gray-900 dark:text-slate-200">
+              <h3 className="font-semibold text-foreground">
                 No Active Advances
               </h3>
-              <p className="text-gray-500 dark:text-slate-400 max-w-xs mt-1 text-sm">
+              <p className="text-muted-foreground max-w-xs mt-1 text-sm">
                 You don't have any pending or active advance requests at the moment.
               </p>
             </GlassCard>
@@ -277,7 +277,7 @@ export default function RequestAdvancePage() {
                     <div>
                       {/* Card Header: Date & Badge */}
                       <div className="flex justify-between items-start mb-3">
-                        <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-slate-400">
+                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                           <Calendar className="w-3.5 h-3.5" />
                           {formatDate(adv.requested_at)}
                         </div>
@@ -286,10 +286,10 @@ export default function RequestAdvancePage() {
 
                       {/* Amount Display */}
                       <div className="mb-4">
-                        <span className="block text-xs uppercase tracking-wider text-gray-500 dark:text-slate-400">
+                        <span className="block text-xs uppercase tracking-wider text-muted-foreground">
                           {adv.request_kind || 'advance'} requested
                         </span>
-                        <span className="text-2xl font-bold text-gray-900 dark:text-white">
+                        <span className="text-2xl font-bold text-foreground">
                           Rs. {formatCurrency(adv.amount)}
                         </span>
                       </div>
@@ -300,11 +300,11 @@ export default function RequestAdvancePage() {
                           <span className="text-green-600 dark:text-green-400">
                             Paid: {formatCurrency(adv.total_paid_back)}
                           </span>
-                          <span className="text-gray-500 dark:text-slate-400">
+                          <span className="text-muted-foreground">
                             {percentage.toFixed(0)}%
                           </span>
                         </div>
-                        <div className="h-2 w-full bg-gray-100 dark:bg-white/10 rounded-full overflow-hidden">
+                        <div className="h-2 w-full bg-muted/60 rounded-full overflow-hidden">
                           <div
                             className="h-full bg-green-500 rounded-full transition-all duration-500 ease-out"
                             style={{ width: `${percentage}%` }}
@@ -317,8 +317,8 @@ export default function RequestAdvancePage() {
                     </div>
 
                     {/* Footer: Reason */}
-                    <div className="pt-3 border-t border-gray-100 dark:border-white/5">
-                      <p className="text-xs text-gray-500 dark:text-slate-400 line-clamp-2 italic">
+                    <div className="pt-3 border-t border-border">
+                      <p className="text-xs text-muted-foreground line-clamp-2 italic">
                         "{adv.reason || 'No reason provided'}"
                       </p>
                     </div>

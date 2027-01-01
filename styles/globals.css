@@ -21,42 +21,64 @@
   :root {
     color-scheme: light;
 
-    /* ---- shadcn tokens ---- */
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* ---- school identity (change these per school; HSL channels without hsl()) ---- */
+    --brand: 222 83% 51%;
+    --brand-foreground: 0 0% 100%;
+    --brand-deep: 224 62% 16%;
+
+    /* ---- semantic surface & ink tokens ---- */
+    --background: 222 33% 98%;
+    --foreground: 224 44% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 224 44% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
+    --popover-foreground: 224 44% 11%;
+    --primary: var(--brand);
+    --primary-foreground: var(--brand-foreground);
+    --secondary: 222 32% 95%;
+    --secondary-foreground: 224 38% 16%;
+    --muted: 222 28% 94%;
+    --muted-foreground: 220 15% 43%;
+    --accent: 222 45% 94%;
+    --accent-foreground: 224 44% 14%;
+    --border: 222 24% 88%;
+    --input: 222 22% 84%;
     --ring: var(--brand);
-    --radius: 0.5rem;
 
-    /* ---- school identity (change these per school) ---- */
-    --brand: 221 83% 53%;
-    --brand-deep: 222 62% 16%;
+    /* ---- semantic status tokens ---- */
+    --success: 158 64% 38%;
+    --success-foreground: 0 0% 100%;
+    --warning: 37 92% 45%;
+    --warning-foreground: 0 0% 100%;
+    --info: 217 85% 52%;
+    --info-foreground: 0 0% 100%;
+    --destructive: 0 74% 52%;
+    --destructive-foreground: 0 0% 100%;
 
-    /* ---- page surface: royal gradient (no dots) ---- */
-    --page-surface-color: #eceefc;
+    /* ---- radius & elevation scale ---- */
+    --radius: 0.75rem;
+    --card-shadow:
+      0 1px 2px hsl(var(--brand-deep) / 0.05),
+      0 10px 26px -14px hsl(var(--brand-deep) / 0.14),
+      inset 0 1px 0 hsl(0 0% 100% / 0.85);
+    --card-shadow-hover:
+      0 2px 6px hsl(var(--brand-deep) / 0.07),
+      0 18px 36px -14px hsl(var(--brand) / 0.2),
+      inset 0 1px 0 hsl(0 0% 100% / 0.9);
+    --surface-shadow-lg:
+      0 12px 32px -12px hsl(var(--brand-deep) / 0.2),
+      0 28px 64px -24px hsl(var(--brand-deep) / 0.28);
+
+    /* ---- page surface: royal atmospheric wash (uniform across all pages) ---- */
+    --page-surface-color: #eef1fb;
     --page-surface-image: radial-gradient(
-        ellipse 75% 55% at 0% 0%,
-        hsl(var(--brand) / 0.34),
-        transparent 70%
+        ellipse 72% 52% at 0% 0%,
+        hsl(var(--brand) / 0.26),
+        transparent 68%
       ),
-      radial-gradient(ellipse 65% 55% at 100% 0%, hsl(268 85% 62% / 0.26), transparent 70%),
-      radial-gradient(ellipse 80% 60% at 50% 112%, hsl(var(--brand-deep) / 0.16), transparent 70%),
-      linear-gradient(160deg, #e3e8fd 0%, #ebe8fb 48%, #f3f1fc 100%);
+      radial-gradient(ellipse 62% 50% at 100% 0%, hsl(262 82% 62% / 0.2), transparent 68%),
+      radial-gradient(ellipse 78% 55% at 50% 110%, hsl(var(--brand-deep) / 0.11), transparent 70%),
+      linear-gradient(165deg, #e7ecfc 0%, #eff0fb 50%, #f5f5fc 100%);
     --page-surface-size: 100% 100%;
     --page-surface-repeat: no-repeat;
 
@@ -67,57 +89,63 @@
     --spring-soft: cubic-bezier(0.34, 1.2, 0.64, 1);
     /* fine monochrome film grain, used inside the navbar glass */
     --navbar-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
-    --card-shadow: 0 1px 2px hsl(var(--brand-deep) / 0.06),
-      0 10px 28px -14px hsl(var(--brand-deep) / 0.16);
   }
 
   .dark {
     color-scheme: dark;
 
-    --background: 0 0% 0%;
-    --foreground: 0 0% 98%;
-    /* cards, popovers and borders are tinted navy so they sit naturally on the page surface */
-    --card: 222 36% 9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 222 36% 9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 222 28% 15%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 222 28% 15%;
-    --muted-foreground: 215 16% 66%;
-    --accent: 222 28% 15%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 222 26% 18%;
-    --input: 222 26% 18%;
+    --brand: 221 86% 58%;
+    --brand-foreground: 0 0% 100%;
+    --brand-deep: 224 62% 11%;
 
-    --brand: 217 91% 64%;
-    --brand-deep: 222 62% 12%;
+    /* harmonised midnight-navy surface steps so inputs, cards & popovers blend cleanly */
+    --background: 224 44% 7%;
+    --foreground: 215 28% 96%;
+    --card: 223 38% 11%;
+    --card-foreground: 215 28% 96%;
+    --popover: 223 38% 12%;
+    --popover-foreground: 215 28% 96%;
+    --primary: 221 83% 56%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 223 30% 16%;
+    --secondary-foreground: 215 28% 96%;
+    --muted: 223 30% 16%;
+    --muted-foreground: 218 18% 68%;
+    --accent: 223 32% 18%;
+    --accent-foreground: 215 28% 96%;
+    --border: 223 26% 20%;
+    --input: 223 26% 22%;
+    --ring: var(--brand);
 
-    --page-surface-color: #070b1f;
+    --success: 158 64% 46%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 54%;
+    --warning-foreground: 224 44% 10%;
+    --info: 217 91% 62%;
+    --info-foreground: 0 0% 100%;
+    --destructive: 0 72% 52%;
+    --destructive-foreground: 0 0% 100%;
+
+    --page-surface-color: #070b1e;
     --page-surface-image: radial-gradient(
-        ellipse 75% 55% at 0% 0%,
-        hsl(var(--brand) / 0.4),
-        transparent 70%
+        ellipse 72% 52% at 0% 0%,
+        hsl(var(--brand) / 0.32),
+        transparent 68%
       ),
-      radial-gradient(ellipse 65% 55% at 100% 0%, hsl(268 85% 60% / 0.32), transparent 70%),
-      radial-gradient(ellipse 80% 60% at 50% 115%, hsl(280 80% 45% / 0.24), transparent 70%),
-      linear-gradient(165deg, #0b1233 0%, #0a0f2a 50%, #070a1c 100%);
-    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
-  }
-
-  .dark .reports-theme {
-    --background: 222.2 84% 4.9%;
-    --card: 222.2 47.4% 11.2%;
-    --popover: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --muted: 217.2 32.6% 17.5%;
-    --accent: 217.2 32.6% 17.5%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
+      radial-gradient(ellipse 62% 50% at 100% 0%, hsl(265 82% 58% / 0.26), transparent 68%),
+      radial-gradient(ellipse 78% 55% at 50% 115%, hsl(276 74% 44% / 0.18), transparent 70%),
+      linear-gradient(165deg, #0b1230 0%, #090e26 52%, #070a1b 100%);
+    --card-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.42),
+      0 12px 32px -16px rgba(0, 0, 0, 0.62),
+      inset 0 1px 0 hsl(0 0% 100% / 0.05);
+    --card-shadow-hover:
+      0 4px 12px rgba(0, 0, 0, 0.48),
+      0 18px 40px -16px hsl(var(--brand) / 0.22),
+      inset 0 1px 0 hsl(0 0% 100% / 0.08);
+    --surface-shadow-lg:
+      0 16px 40px -12px rgba(0, 0, 0, 0.65),
+      0 28px 70px -20px rgba(0, 0, 0, 0.78);
   }
 }
 
@@ -220,7 +248,8 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   ::selection {
@@ -504,11 +533,12 @@
 
   /* ---- Optional card helper: tinted shadow instead of generic grey ---- */
   .surface-card {
-    background: hsl(var(--card));
+    background: hsl(var(--card) / 0.96);
     color: hsl(var(--card-foreground));
-    border: 1px solid hsl(var(--border));
+    border: 1px solid hsl(var(--border) / 0.85);
     border-radius: calc(var(--radius) + 4px);
     box-shadow: var(--card-shadow);
+    transition: border-color 180ms ease, box-shadow 200ms ease;
   }
 
   /* ---- Standard data table (matches components/ui/table.tsx) ---- */
@@ -517,11 +547,11 @@
     border-collapse: collapse;
     text-align: left;
     font-size: 0.875rem;
-    line-height: 1.25rem;
+    line-height: 1.3rem;
     font-variant-numeric: tabular-nums;
   }
   .data-table thead {
-    background: hsl(var(--muted) / 0.6);
+    background: hsl(var(--muted) / 0.65);
     border-bottom: 1px solid hsl(var(--border));
   }
   .data-table th {
@@ -529,9 +559,9 @@
     padding: 0 1rem;
     text-align: left;
     vertical-align: middle;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     color: hsl(var(--muted-foreground));
     white-space: nowrap;
@@ -539,21 +569,22 @@
   .data-table td {
     padding: 0.75rem 1rem;
     vertical-align: middle;
+    color: hsl(var(--foreground));
   }
   .data-table tbody tr {
-    border-bottom: 1px solid hsl(var(--border) / 0.7);
-    transition: background-color 150ms ease;
+    border-bottom: 1px solid hsl(var(--border) / 0.65);
+    transition: background-color 140ms ease;
   }
   .data-table tbody tr:last-child {
     border-bottom: 0;
   }
   .data-table tbody tr:hover {
-    background: hsl(var(--muted) / 0.4);
+    background: hsl(var(--brand) / 0.045);
   }
   .data-table tfoot {
     border-top: 1px solid hsl(var(--border));
-    background: hsl(var(--muted) / 0.6);
-    font-weight: 500;
+    background: hsl(var(--muted) / 0.65);
+    font-weight: 600;
   }
   .data-table.data-table-compact {
     font-size: 0.75rem;
@@ -806,7 +837,7 @@
 
 /* Notion-inspired activity editor and read-only activity details. */
 .activity-rich-editor:empty::before {
-  color: #94a3b8;
+  color: hsl(var(--muted-foreground));
   content: attr(data-placeholder);
   pointer-events: none;
 }
@@ -850,17 +881,17 @@
 }
 .activity-rich-editor blockquote,
 .activity-rich-content blockquote {
-  border-left: 3px solid #60a5fa;
-  color: #64748b;
+  border-left: 3px solid hsl(var(--brand));
+  color: hsl(var(--muted-foreground));
   font-style: italic;
   margin: 0.6rem 0;
   padding-left: 0.85rem;
 }
 .activity-rich-editor pre,
 .activity-rich-content pre {
-  background: #0f172a;
-  border-radius: 0.4rem;
-  color: #e2e8f0;
+  background: hsl(var(--brand-deep));
+  border-radius: calc(var(--radius) - 2px);
+  color: hsl(215 28% 95%);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.8rem;
   margin: 0.55rem 0;
@@ -871,13 +902,14 @@
 .activity-rich-editor hr,
 .activity-rich-content hr {
   border: 0;
-  border-top: 1px solid #cbd5e1;
+  border-top: 1px solid hsl(var(--border));
   margin: 0.8rem 0;
 }
 .activity-rich-editor a,
 .activity-rich-content a {
-  color: #2563eb;
+  color: hsl(var(--brand));
   text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .activity-rich-editor table,
 .activity-rich-content table {
@@ -889,7 +921,7 @@
 .activity-rich-editor td,
 .activity-rich-content th,
 .activity-rich-content td {
-  border: 1px solid #cbd5e1;
+  border: 1px solid hsl(var(--border));
   min-width: 5rem;
   padding: 0.45rem 0.6rem;
   text-align: left;
@@ -897,12 +929,8 @@
 }
 .activity-rich-editor th,
 .activity-rich-content th {
-  background: #e2e8f0;
+  background: hsl(var(--muted) / 0.75);
   font-weight: 700;
-}
-.dark .activity-rich-editor th,
-.dark .activity-rich-content th {
-  background: rgb(51 65 85 / 0.65);
 }
 .activity-task {
   align-items: center;
@@ -911,5 +939,5 @@
   margin: 0.3rem 0;
 }
 .activity-task input {
-  accent-color: #2563eb;
+  accent-color: hsl(var(--brand));
 }

@@ -159,7 +159,7 @@ export default function AdvanceManagement({ embedded = false }) {
     <div className="space-y-4">
       {loadError && <p role="alert">{loadError}</p>}
       <section className={panel} aria-label="Advance and loan requests">
-        <div className="flex flex-wrap items-end gap-4 border-b border-slate-200 p-4 dark:border-slate-800 md:p-5">
+        <div className="flex flex-wrap items-end gap-4 border-b border-border p-4 md:p-5">
           <label className="grid min-w-0 flex-1 gap-1.5 text-sm font-medium sm:max-w-xs">
             Employee
             <select
@@ -293,10 +293,10 @@ export default function AdvanceManagement({ embedded = false }) {
                       {open && (
                         <tr>
                           <td colSpan={7}>
-                            <div className="grid gap-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60 md:grid-cols-2">
+                            <div className="grid gap-4 rounded-xl bg-muted/60 p-4 md:grid-cols-2">
                               <div className="space-y-3">
                                 <h3 className="font-bold">Request details</h3>
-                                <p className="whitespace-pre-wrap text-sm text-slate-600 dark:text-slate-300">
+                                <p className="whitespace-pre-wrap text-sm text-muted-foreground">
                                   {adv.reason}
                                 </p>
                                 {adv.approved_by_email && (
@@ -358,7 +358,7 @@ export default function AdvanceManagement({ embedded = false }) {
                                   Total repaid · Rs. {formatCurrency(adv.total_paid_back)}
                                 </p>
                                 {advancePayments.length ? (
-                                  <ul className="divide-y divide-slate-200 text-sm dark:divide-slate-700">
+                                  <ul className="divide-y divide-border/70 text-sm">
                                     {advancePayments.map(p => (
                                       <li
                                         key={p.id}
@@ -373,7 +373,7 @@ export default function AdvanceManagement({ embedded = false }) {
                                     ))}
                                   </ul>
                                 ) : (
-                                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                                  <p className="text-sm text-muted-foreground">
                                     No repayments recorded.
                                   </p>
                                 )}

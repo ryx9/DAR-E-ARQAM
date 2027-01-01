@@ -379,7 +379,7 @@ export default function LeavesPage() {
         ) : (
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]">
             <section className={`${panel} order-2 xl:order-1`}>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
                 <div>
                   <h2 className="font-bold">Recent leave activity</h2>
                   <p className="text-sm text-muted-foreground">
@@ -403,7 +403,7 @@ export default function LeavesPage() {
                       className={`rounded-lg border p-3 transition-colors ${
                         isBeingEdited
                           ? 'border-blue-500 bg-blue-50/40 dark:border-blue-500 dark:bg-blue-950/30'
-                          : 'border-slate-200 dark:border-slate-800'
+                          : 'border-border'
                       }`}
                       key={item.id}
                     >
@@ -426,7 +426,7 @@ export default function LeavesPage() {
                             onClick={() => startEditLeave(item)}
                             title="Edit leave"
                             aria-label={`Edit leave for ${studentName(item.student_id)}`}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-blue-950"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border text-muted-foreground hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-950"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -441,7 +441,7 @@ export default function LeavesPage() {
                             }
                             title="Delete leave"
                             aria-label={`Delete leave for ${studentName(item.student_id)}`}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-red-950"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border text-muted-foreground hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -503,7 +503,7 @@ export default function LeavesPage() {
                             onClick={() => startEditShort(item)}
                             title="Edit short leave"
                             aria-label={`Edit short leave for ${studentName(item.student_id)}`}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-amber-200 bg-white/80 text-slate-600 hover:border-amber-400 hover:text-amber-800 dark:border-amber-800 dark:bg-slate-900 dark:text-slate-300"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-amber-200 bg-card/90 text-muted-foreground hover:border-amber-400 hover:text-amber-800 dark:border-amber-800"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -518,7 +518,7 @@ export default function LeavesPage() {
                             }
                             title="Delete short leave"
                             aria-label={`Delete short leave for ${studentName(item.student_id)}`}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-amber-200 bg-white/80 text-slate-600 hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:border-amber-800 dark:bg-slate-900 dark:text-slate-300"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-amber-200 bg-card/90 text-muted-foreground hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:border-amber-800"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -556,7 +556,7 @@ export default function LeavesPage() {
             </section>
 
             <aside className={`${panel} order-1 xl:order-2`}>
-              <div className="flex rounded-lg bg-slate-100 p-1 dark:bg-slate-900">
+              <div className="flex rounded-lg bg-muted/60 p-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -565,7 +565,7 @@ export default function LeavesPage() {
                   }}
                   className={`flex-1 rounded-md px-3 py-2 text-sm font-semibold ${
                     tab === 'leave'
-                      ? 'bg-white shadow-sm dark:bg-slate-800'
+                      ? 'bg-card shadow-sm'
                       : 'text-muted-foreground'
                   }`}
                 >
@@ -580,7 +580,7 @@ export default function LeavesPage() {
                   }}
                   className={`flex-1 rounded-md px-3 py-2 text-sm font-semibold ${
                     tab === 'short'
-                      ? 'bg-white shadow-sm dark:bg-slate-800'
+                      ? 'bg-card shadow-sm'
                       : 'text-muted-foreground'
                   }`}
                 >
@@ -747,7 +747,7 @@ export default function LeavesPage() {
           if (!open && !deleting) setDeleteTarget(null);
         }}
       >
-        <DialogContent className="z-[110] max-w-md rounded-2xl border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+        <DialogContent className="z-[110] max-w-md rounded-2xl border-border bg-card text-foreground">
           <DialogHeader>
             <DialogTitle>
               {deleteTarget?.kind === 'leave'

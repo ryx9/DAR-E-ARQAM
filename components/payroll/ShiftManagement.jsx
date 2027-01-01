@@ -5,7 +5,7 @@ import { supabase } from '../../utils/supabaseClient';
 
 const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const input = field + ' w-full';
-const label = 'space-y-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400';
+const label = 'space-y-1.5 text-xs font-semibold text-muted-foreground';
 const blankShift = {
   name: '',
   working_days: [1, 2, 3, 4, 5, 6],
@@ -215,7 +215,7 @@ export default function ShiftManagement({ profiles }) {
                         : [...shift.working_days, i].sort(),
                     })
                   }
-                  className={`rounded-lg border px-3 py-2 text-xs font-bold ${shift.working_days.includes(i) ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 text-slate-500 dark:border-slate-700'}`}
+                  className={`rounded-lg border px-3 py-2 text-xs font-bold ${shift.working_days.includes(i) ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-border text-slate-500'}`}
                 >
                   {day}
                 </button>
@@ -244,9 +244,9 @@ export default function ShiftManagement({ profiles }) {
               />
             </label>
           </div>
-          <fieldset className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/40">
+          <fieldset className="space-y-2 rounded-xl border border-border bg-muted/60 p-3">
             <legend className="px-1 text-sm font-semibold">Friday hours</legend>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-muted-foreground">
               Leave both blank to use regular hours. These times apply when Friday is a working day.
             </p>
             <div className="grid grid-cols-2 gap-3">
@@ -385,7 +385,7 @@ export default function ShiftManagement({ profiles }) {
               onChange={e => setAssignment({ ...assignment, effective_from: e.target.value })}
             />
           </label>
-          <p className="rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-500 dark:bg-slate-800">
+          <p className="rounded-xl bg-muted/60 p-3 text-xs leading-5 text-slate-500">
             An assignment applies until the next effective date for that employee. To change hours,
             create a new shift and assign it from the date the change starts.
           </p>
@@ -416,7 +416,7 @@ export default function ShiftManagement({ profiles }) {
           {shifts.map(s => (
             <div
               key={s.id}
-              className="rounded-xl border border-slate-100 p-4 dark:border-slate-800"
+              className="rounded-xl border border-border p-4"
             >
               <div className="font-semibold">{s.name}</div>
               <div className="mt-1 text-sm text-slate-500">
@@ -427,7 +427,7 @@ export default function ShiftManagement({ profiles }) {
                 {s.working_days.map(d => days[d]).join(' · ')}
               </div>
               {s.working_days.includes(5) && (
-                <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
+                <p className="mt-2 text-xs text-muted-foreground">
                   {s.friday_start_time && s.friday_end_time
                     ? `Friday ${s.friday_start_time.slice(0, 5)}–${s.friday_end_time.slice(0, 5)}${s.friday_end_time < s.friday_start_time ? ' (+1 day)' : ''}`
                     : 'Friday uses regular hours'}
@@ -482,7 +482,7 @@ export default function ShiftManagement({ profiles }) {
             </thead>
             <tbody>
               {visibleAssignments.map(a => (
-                <tr key={a.id} className="border-t border-slate-100 dark:border-slate-800">
+                <tr key={a.id} className="border-t border-border">
                   <td className="py-3">{name(a.profile_id)}</td>
                   <td>{shiftName(a.shift_id)}</td>
                   <td>{a.effective_from}</td>

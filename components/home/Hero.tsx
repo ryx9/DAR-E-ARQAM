@@ -14,14 +14,14 @@ const Hero: React.FC = () => {
                             Effortless. Accurate. Secure.
                         </span>
                     </h1>
-                    <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold text-primary font-['__Inter_36bd41', '__Inter_Fallback_36bd41', sans-serif]">
+                    <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold text-primary font-sans">
                         Your Attendance, Simplified.
                     </h2>
-                    <p className="text-base md:text-lg text-muted-foreground max-w-2xl font-['__Inter_36bd41', '__Inter_Fallback_36bd41', sans-serif]">
+                    <p className="text-base md:text-lg text-muted-foreground max-w-2xl font-sans">
                         Streamline your attendance tracking with our intuitive app.
                         Designed for schools, built for efficiency.
                     </p>
-                    <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 font-['__Inter_36bd41', '__Inter_Fallback_36bd41', sans-serif]">
+                    <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 font-sans">
                         <Button size="lg" className="text-lg px-6 py-4 rounded-full" onClick={() => {
                             router.push('/login');
                         }}>

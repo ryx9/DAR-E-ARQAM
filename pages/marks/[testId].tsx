@@ -255,11 +255,11 @@ export default function MarksEntryPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-gray-100 to-gray-300 dark:from-slate-900 dark:to-black">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-600 dark:text-slate-300" />
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
       </div>
     )
   }
-  if (!test) return <div className="p-6 text-gray-800 dark:text-slate-200">No test found.</div>
+  if (!test) return <div className="p-6 text-foreground">No test found.</div>
 
   return (
     <AppPage
@@ -356,7 +356,7 @@ export default function MarksEntryPage() {
                     </td>
                     <td className="p-3">{s.studentid}</td>
                     <td className="p-3 font-medium">{s.name}</td>
-                    <td className="p-3 text-gray-500 dark:text-slate-400">{s.fathername}</td>
+                    <td className="p-3 text-muted-foreground">{s.fathername}</td>
                     <td className="p-3">
                       <Input
                         type="number"
@@ -381,7 +381,7 @@ export default function MarksEntryPage() {
                             }
                           }))
                         }
-                        className="bg-transparent border-gray-300 dark:border-slate-600 focus:border-gray-500 dark:focus:border-slate-300 text-gray-900 dark:text-slate-100"
+                        className="bg-transparent border-gray-300 dark:border-slate-600 focus:border-gray-500 dark:focus:border-slate-300 text-foreground"
                       />
                     </td>
                   </tr>

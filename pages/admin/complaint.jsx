@@ -349,7 +349,7 @@ export default function ComplaintsAdmin() {
       case 'Resolved':
         return 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-200 border-transparent';
       case 'Closed':
-        return 'bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-200 border-transparent';
+        return 'bg-muted/60 text-slate-700 dark:text-slate-200 border-transparent';
       case 'New':
         return 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-200 border-transparent';
       default:
@@ -375,37 +375,37 @@ export default function ComplaintsAdmin() {
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-300">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
                 Total Complaints
               </CardTitle>
               <BarChart2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">{stats.total}</div>
+              <div className="text-2xl font-bold text-foreground">{stats.total}</div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-300">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
                 New / Unattended
               </CardTitle>
               <AlertTriangle className="h-4 w-4 text-red-600 dark:text-red-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">{stats.new}</div>
+              <div className="text-2xl font-bold text-foreground">{stats.new}</div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-300">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
                 In Progress
               </CardTitle>
               <Loader2 className="h-4 w-4 text-purple-600 dark:text-purple-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">
+              <div className="text-2xl font-bold text-foreground">
                 {stats.inProgress}
               </div>
             </CardContent>
@@ -413,13 +413,13 @@ export default function ComplaintsAdmin() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-300">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
                 Resolved
               </CardTitle>
               <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">
+              <div className="text-2xl font-bold text-foreground">
                 {stats.resolved}
               </div>
             </CardContent>
@@ -428,7 +428,7 @@ export default function ComplaintsAdmin() {
 
         {/* Create Complaint Form - Stacked on TOP */}
         <div className="w-full">
-          <div className="bg-white dark:bg-white/5 backdrop-blur-xl border border-gray-200 dark:border-white/10 rounded-xl shadow-sm p-6">
+          <div className="bg-white dark:bg-white/5 backdrop-blur-xl border border-border rounded-xl shadow-sm p-6">
             <div className="mb-4">
               <h2 className="text-base font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-200 flex items-center gap-2 mb-3">
                 <Megaphone className="w-5 h-5" /> Lodge New Complaint
@@ -439,17 +439,17 @@ export default function ComplaintsAdmin() {
               {/* 2 Column Grid for Class/Student */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Select Class
                   </Label>
                   <Select
                     onValueChange={value => setSelectedClass(value)}
                     value={selectedClass || ''}
                   >
-                    <SelectTrigger className="w-full bg-white dark:bg-slate-900 border-gray-200 dark:border-white/10 dark:text-white">
+                    <SelectTrigger className="w-full bg-card border-border dark:text-white">
                       <SelectValue placeholder="Select Class" />
                     </SelectTrigger>
-                    <SelectContent className="bg-white dark:bg-[#0f172a] dark:text-white">
+                    <SelectContent className="bg-popover text-popover-foreground">
                       <div className="max-h-[200px] overflow-y-auto">
                         {classes.map(c => (
                           <SelectItem key={c.id} value={String(c.id)}>
@@ -462,7 +462,7 @@ export default function ComplaintsAdmin() {
                 </div>
 
                 <div className="space-y-1.5 animate-in fade-in zoom-in-95 duration-200">
-                  <Label className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Select Student
                   </Label>
                   <Select
@@ -470,12 +470,12 @@ export default function ComplaintsAdmin() {
                     value={selectedStudent || ''}
                     disabled={!selectedClass}
                   >
-                    <SelectTrigger className="w-full bg-white dark:bg-slate-900 border-gray-200 dark:border-white/10 dark:text-white">
+                    <SelectTrigger className="w-full bg-card border-border dark:text-white">
                       <SelectValue
                         placeholder={selectedClass ? 'Select Student' : 'Select Class first'}
                       />
                     </SelectTrigger>
-                    <SelectContent className="bg-white dark:bg-[#0f172a] dark:text-white">
+                    <SelectContent className="bg-popover text-popover-foreground">
                       <div className="max-h-[200px] overflow-y-auto">
                         {students.map(s => (
                           <SelectItem key={s.studentid} value={String(s.studentid)}>
@@ -495,27 +495,27 @@ export default function ComplaintsAdmin() {
                       placeholder="Complaint Title"
                       value={title}
                       onChange={e => setTitle(e.target.value)}
-                      className="bg-white dark:bg-slate-900 border-gray-200 dark:border-white/10 dark:text-white dark:placeholder:text-gray-400"
+                      className="bg-card border-border dark:text-white dark:placeholder:text-gray-400"
                     />
                     <textarea
                       placeholder="Detailed description of the issue..."
                       value={text}
                       onChange={e => setText(e.target.value)}
-                      className="flex min-h-[80px] w-full rounded-md border border-gray-200 dark:border-white/10 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-y"
+                      className="flex min-h-[80px] w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-gray-400 dark:placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-y"
                     />
                   </div>
 
                   {/* 2 Column Grid for Users */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         Against (Staff/User)
                       </Label>
                       <Select value={againstUserId} onValueChange={setAgainstUserId}>
-                        <SelectTrigger className="bg-white dark:bg-slate-900 border-gray-200 dark:border-white/10 dark:text-white">
+                        <SelectTrigger className="bg-card border-border dark:text-white">
                           <SelectValue placeholder="Select User" />
                         </SelectTrigger>
-                        <SelectContent className="bg-white dark:bg-[#0f172a] dark:text-white">
+                        <SelectContent className="bg-popover text-popover-foreground">
                           {users.map(user => (
                             <SelectItem key={user.id} value={user.id}>
                               {staffName(user)}
@@ -525,14 +525,14 @@ export default function ComplaintsAdmin() {
                       </Select>
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         Assign Investigation To
                       </Label>
                       <Select value={assignedToUserId} onValueChange={setAssignedToUserId}>
-                        <SelectTrigger className="bg-white dark:bg-slate-900 border-gray-200 dark:border-white/10 dark:text-white">
+                        <SelectTrigger className="bg-card border-border dark:text-white">
                           <SelectValue placeholder="Select User" />
                         </SelectTrigger>
-                        <SelectContent className="bg-white dark:bg-[#0f172a] dark:text-white">
+                        <SelectContent className="bg-popover text-popover-foreground">
                           {users.map(user => (
                             <SelectItem key={user.id} value={user.id}>
                               {staffName(user)}
@@ -565,17 +565,17 @@ export default function ComplaintsAdmin() {
 
         {/* Existing Complaints List - Stacked Below */}
         <div className="w-full">
-          <div className="bg-white dark:bg-white/5 backdrop-blur-xl border border-gray-200 dark:border-white/10 rounded-xl shadow-sm overflow-hidden h-full flex flex-col">
-            <div className="p-4 border-b border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5  flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <h2 className="text-sm font-semibold text-gray-800 dark:text-white flex items-center gap-2">
+          <div className="bg-white dark:bg-white/5 backdrop-blur-xl border border-border rounded-xl shadow-sm overflow-hidden h-full flex flex-col">
+            <div className="p-4 border-b border-border bg-muted/60  flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
                 <UserCog className="w-4 h-4 text-blue-500" /> Managed Complaints
               </h2>
               <div className="w-full sm:w-[200px]">
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="h-8 text-xs bg-white dark:bg-slate-900 border-gray-300 dark:border-white/20 text-gray-700 dark:text-white">
+                  <SelectTrigger className="h-8 text-xs bg-card border-border text-gray-700 dark:text-white">
                     <SelectValue placeholder="Filter Status" />
                   </SelectTrigger>
-                  <SelectContent className="bg-white dark:bg-[#0f172a] dark:text-white">
+                  <SelectContent className="bg-popover text-popover-foreground">
                     <SelectItem value="All">All Statuses</SelectItem>
                     {complaintStatuses.map(s => (
                       <SelectItem key={s} value={s}>
@@ -590,26 +590,26 @@ export default function ComplaintsAdmin() {
             <div className="overflow-x-auto flex-1">
               <Table>
                 <TableHeader>
-                  <TableRow className="hover:bg-transparent border-gray-200 dark:border-white/5">
-                    <TableHead className="w-[200px] text-gray-500 dark:text-gray-300">
+                  <TableRow className="hover:bg-transparent border-border">
+                    <TableHead className="w-[200px] text-muted-foreground">
                       Issue
                     </TableHead>
-                    <TableHead className="text-gray-500 dark:text-gray-300">Student</TableHead>
-                    <TableHead className="text-gray-500 dark:text-gray-300">Status</TableHead>
-                    <TableHead className="text-gray-500 dark:text-gray-300">
+                    <TableHead className="text-muted-foreground">Student</TableHead>
+                    <TableHead className="text-muted-foreground">Status</TableHead>
+                    <TableHead className="text-muted-foreground">
                       Assigned / Against
                     </TableHead>
-                    <TableHead className="text-right text-gray-500 dark:text-gray-300">
+                    <TableHead className="text-right text-muted-foreground">
                       Action
                     </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredComplaints.length === 0 ? (
-                    <TableRow className="hover:bg-transparent border-gray-100 dark:border-white/5">
+                    <TableRow className="hover:bg-transparent border-border">
                       <TableCell
                         colSpan={5}
-                        className="h-24 text-center text-gray-500 dark:text-gray-300"
+                        className="h-24 text-center text-muted-foreground"
                       >
                         No complaints found matching criteria.
                       </TableCell>
@@ -618,11 +618,11 @@ export default function ComplaintsAdmin() {
                     filteredComplaints.map(c => (
                       <TableRow
                         key={c.id}
-                        className="hover:bg-gray-50 dark:hover:bg-white/5 border-gray-100 dark:border-white/5 transition-colors"
+                        className="hover:bg-muted/60 border-border transition-colors"
                       >
-                        <TableCell className="font-medium text-gray-900 dark:text-white">
+                        <TableCell className="font-medium text-foreground">
                           {c.title}
-                          <div className="text-[10px] text-gray-500 dark:text-gray-300 mt-1 truncate max-w-[250px]">
+                          <div className="text-[10px] text-muted-foreground mt-1 truncate max-w-[250px]">
                             {c.complaint_text}
                           </div>
                         </TableCell>
@@ -639,7 +639,7 @@ export default function ComplaintsAdmin() {
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-col gap-1">
-                            <span className="text-[10px] text-gray-500 dark:text-gray-300 flex items-center gap-1">
+                            <span className="text-[10px] text-muted-foreground flex items-center gap-1">
                               <UserCog className="w-3 h-3" /> To:{' '}
                               {c.assigned_to ? staffName(c.assigned_to) : 'Unassigned'}
                             </span>
@@ -654,7 +654,7 @@ export default function ComplaintsAdmin() {
                             variant="outline"
                             size="sm"
                             onClick={() => openEditModal(c)}
-                            className="h-8 border-gray-200 dark:border-white/20 text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-white/10"
+                            className="h-8 border-border text-gray-700 dark:text-white hover:bg-muted/60"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </Button>
@@ -671,14 +671,14 @@ export default function ComplaintsAdmin() {
         {/* Edit Dialog - MADE SMALLER (sm:max-w-[425px]) */}
         <Dialog open={!!editingComplaint} onOpenChange={() => setEditingComplaint(null)}>
           {/* Changes: max-w updated, padding reduced */}
-          <DialogContent className="bg-white dark:bg-[#0f172a] border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white sm:max-w-[425px] p-0 overflow-hidden gap-0 shadow-2xl">
-            <DialogHeader className="p-4 border-b border-gray-100 dark:border-white/5">
-              <DialogTitle className="text-lg font-semibold text-gray-900 dark:text-white">
+          <DialogContent className="bg-card border border-border text-card-foreground sm:max-w-[425px] p-0 overflow-hidden gap-0 shadow-2xl">
+            <DialogHeader className="p-4 border-b border-border">
+              <DialogTitle className="text-lg font-semibold text-foreground">
                 Manage Complaint
               </DialogTitle>
-              <DialogDescription className="text-xs text-gray-500 dark:text-gray-300 mt-1">
+              <DialogDescription className="text-xs text-muted-foreground mt-1">
                 Updating:{' '}
-                <span className="font-medium text-gray-900 dark:text-white">
+                <span className="font-medium text-foreground">
                   {editingComplaint?.title}
                 </span>
               </DialogDescription>
@@ -688,14 +688,14 @@ export default function ComplaintsAdmin() {
             <div className="p-4 space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Complaint Against
                   </Label>
                   <Select value={newAgainstUserId} onValueChange={setNewAgainstUserId}>
-                    <SelectTrigger className="bg-white dark:bg-slate-900 border-gray-200 dark:border-white/10 dark:text-white">
+                    <SelectTrigger className="bg-card border-border dark:text-white">
                       <SelectValue placeholder="Select User" />
                     </SelectTrigger>
-                    <SelectContent className="bg-white dark:bg-[#0f172a] dark:text-white">
+                    <SelectContent className="bg-popover text-popover-foreground">
                       {users.map(user => (
                         <SelectItem key={user.id} value={user.id}>
                           {staffName(user)}
@@ -705,14 +705,14 @@ export default function ComplaintsAdmin() {
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Assigned To
                   </Label>
                   <Select value={newAssignedToUserId} onValueChange={setNewAssignedToUserId}>
-                    <SelectTrigger className="bg-white dark:bg-slate-900 border-gray-200 dark:border-white/10 dark:text-white">
+                    <SelectTrigger className="bg-card border-border dark:text-white">
                       <SelectValue placeholder="Assign User" />
                     </SelectTrigger>
-                    <SelectContent className="bg-white dark:bg-[#0f172a] dark:text-white">
+                    <SelectContent className="bg-popover text-popover-foreground">
                       {users.map(user => (
                         <SelectItem key={user.id} value={user.id}>
                           {staffName(user)}
@@ -724,14 +724,14 @@ export default function ComplaintsAdmin() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Status
                 </Label>
                 <Select value={newStatus} onValueChange={setNewStatus}>
-                  <SelectTrigger className="bg-white dark:bg-slate-900 border-gray-200 dark:border-white/10 dark:text-white">
+                  <SelectTrigger className="bg-card border-border dark:text-white">
                     <SelectValue placeholder="Set status" />
                   </SelectTrigger>
-                  <SelectContent className="bg-white dark:bg-[#0f172a] dark:text-white">
+                  <SelectContent className="bg-popover text-popover-foreground">
                     {complaintStatuses.map(status => (
                       <SelectItem key={status} value={status}>
                         {status}
@@ -742,7 +742,7 @@ export default function ComplaintsAdmin() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Resolution Notes
                 </Label>
                 <textarea
@@ -750,14 +750,14 @@ export default function ComplaintsAdmin() {
                   value={resolutionNotes}
                   onChange={e => setResolutionNotes(e.target.value)}
                   rows={4}
-                  className="flex w-full rounded-md border border-gray-200 dark:border-white/10 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
+                  className="flex w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-gray-400 dark:placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
                 />
               </div>
             </div>
 
-            <DialogFooter className="p-4 bg-gray-50 dark:bg-white/5 border-t border-gray-100 dark:border-white/5 flex justify-end gap-2">
+            <DialogFooter className="p-4 bg-muted/60 border-t border-border flex justify-end gap-2">
               <DialogClose asChild>
-                <Button variant="ghost" size="sm" className="text-gray-600 dark:text-gray-300">
+                <Button variant="ghost" size="sm" className="text-muted-foreground">
                   Cancel
                 </Button>
               </DialogClose>

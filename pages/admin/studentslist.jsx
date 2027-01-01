@@ -294,13 +294,13 @@ export default function ReportGeneratorPage() {
 
                   {/* Target Class */}
                   <div>
-                    <label className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-2 flex items-center gap-2">
+                    <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-2">
                       <GraduationCap className="w-3.5 h-3.5" /> Target Class
                     </label>
                     <select
                       value={selectedClassId}
                       onChange={(e) => setSelectedClassId(e.target.value)}
-                      className="w-full h-10 px-3 rounded-lg border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-white/5 dark:border-white/10 dark:text-white"
+                      className="w-full h-10 px-3 rounded-lg border border-border bg-muted/60 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white"
                     >
                       <option value="all">All Classes (Combined)</option>
                       {classes.map(c => (
@@ -311,7 +311,7 @@ export default function ReportGeneratorPage() {
 
                   {/* Report Format Toggle */}
                   <div>
-                    <label className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-2 flex items-center gap-2">
+                    <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-2">
                       <Medal className="w-3.5 h-3.5" /> Report Format
                     </label>
                     <button
@@ -319,7 +319,7 @@ export default function ReportGeneratorPage() {
                       className={`w-full flex items-center justify-between p-3 rounded-lg border transition-all text-sm font-medium ${
                         isAwardSheet
                           ? "bg-blue-50 border-blue-300 text-blue-700 dark:bg-blue-900/20 dark:border-blue-700/50 dark:text-blue-300 shadow-sm"
-                          : "bg-white border-gray-200 text-gray-700 hover:bg-gray-50 dark:bg-transparent dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
+                          : "bg-white border-border text-muted-foreground hover:bg-muted/60 dark:bg-transparent"
                       }`}
                     >
                       <span className="flex items-center gap-2">
@@ -339,7 +339,7 @@ export default function ReportGeneratorPage() {
 
                   {/* Export Actions */}
                   <div>
-                    <label className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-2 flex items-center gap-2">
+                    <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-2">
                       <Download className="w-3.5 h-3.5" /> Export
                     </label>
                     <div className="flex flex-col gap-2">
@@ -354,7 +354,7 @@ export default function ReportGeneratorPage() {
                         onClick={exportCSV}
                         disabled={activeColumns.length === 0 || filteredStudents.length === 0 || isAwardSheet}
                         variant="outline"
-                        className="h-10 text-sm bg-white border-gray-200 dark:bg-transparent dark:border-white/10 dark:text-slate-300 w-full justify-start px-4"
+                        className="h-10 text-sm bg-white border-border dark:bg-transparent dark:text-slate-300 w-full justify-start px-4"
                       >
                         <FileSpreadsheet className="w-4 h-4 mr-2" /> Export CSV
                       </Button>
@@ -366,10 +366,10 @@ export default function ReportGeneratorPage() {
                 {/* --- RIGHT: COLUMN PICKER --- */}
                 <div className="md:col-span-7 md:border-l md:border-gray-100 dark:md:border-white/5 md:pl-6">
                   <div className="flex justify-between items-center mb-3">
-                    <label className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 flex items-center gap-2">
+                    <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
                       <TableProperties className="w-3.5 h-3.5" /> Data Columns
                     </label>
-                    <span className="text-[10px] bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-slate-400 px-2 py-0.5 rounded font-semibold uppercase">
+                    <span className="text-[10px] bg-muted/60 text-muted-foreground px-2 py-0.5 rounded font-semibold uppercase">
                       {isAwardSheet ? "Locked" : `${activeColumns.length} Selected`}
                     </span>
                   </div>
@@ -385,7 +385,7 @@ export default function ReportGeneratorPage() {
                           className={`flex items-center gap-2 p-2.5 rounded-lg text-sm transition-colors text-left border ${
                             isSelected
                               ? "bg-blue-50/50 border-blue-200 text-blue-700 dark:bg-blue-900/20 dark:border-blue-800/60 dark:text-blue-300 font-medium"
-                              : "bg-transparent border-gray-100 text-gray-600 hover:border-gray-300 dark:border-white/5 dark:text-slate-400 dark:hover:border-white/20 dark:hover:bg-white/[0.03]"
+                              : "bg-transparent border-border text-muted-foreground hover:border-gray-300 dark:hover:border-white/20 dark:hover:bg-white/[0.03]"
                           }`}
                         >
                           {isSelected ? (
@@ -401,8 +401,8 @@ export default function ReportGeneratorPage() {
 
                   {/* Live summary strip */}
                   {!isAwardSheet && activeColumns.length > 0 && (
-                    <div className="mt-4 p-3 rounded-lg bg-gray-50 dark:bg-white/[0.03] border border-gray-100 dark:border-white/5">
-                      <p className="text-xs text-gray-400 dark:text-slate-500 font-medium uppercase tracking-wider mb-1.5">Columns in report</p>
+                    <div className="mt-4 p-3 rounded-lg bg-gray-50 dark:bg-white/[0.03] border border-border">
+                      <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1.5">Columns in report</p>
                       <div className="flex flex-wrap gap-1.5">
                         {activeColumns.map(col => (
                           <span key={col.key} className="text-[11px] bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 px-2 py-0.5 rounded font-medium">
@@ -418,10 +418,10 @@ export default function ReportGeneratorPage() {
 
               {/* --- PREVIEW TABLE --- */}
               {filteredStudents.length > 0 && !isAwardSheet && activeColumns.length > 0 && (
-                <div className="border-t border-gray-100 dark:border-white/5">
+                <div className="border-t border-border">
                   <div className="px-5 sm:px-6 py-3 flex items-center gap-2 bg-gray-50/70 dark:bg-white/[0.02]">
-                    <Settings2 className="w-3.5 h-3.5 text-gray-400 dark:text-slate-500" />
-                    <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
+                    <Settings2 className="w-3.5 h-3.5 text-muted-foreground" />
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       Preview — first 5 rows
                     </span>
                   </div>

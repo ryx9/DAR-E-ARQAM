@@ -24,7 +24,7 @@ export default function AssessmentNav() {
   return (
     <nav
       aria-label="Assessment workflow"
-      className="inline-flex flex-wrap items-center gap-1 rounded-2xl border border-border/80 bg-card p-1 shadow-[var(--card-shadow)] print:hidden"
+      className="inline-flex flex-wrap items-center gap-1 rounded-2xl border border-border/80 bg-card/95 p-1 shadow-surface backdrop-blur-sm print:hidden"
     >
       {Object.entries(links).map(([href, label]) => (
         <Link
@@ -33,7 +33,7 @@ export default function AssessmentNav() {
           aria-current={pathname === href ? 'page' : undefined}
           className={`rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${
             pathname === href
-              ? 'bg-[hsl(var(--brand)/0.1)] text-[hsl(var(--brand))]'
+              ? 'bg-brand/10 text-brand'
               : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
           }`}
         >

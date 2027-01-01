@@ -42,7 +42,7 @@ export default function ParentCommunication() {
             <Link
               key={href}
               href={href}
-              className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-950/10 dark:border-white/10 dark:bg-white/[.03]"
+              className="group rounded-2xl border border-border bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-950/10 dark:bg-white/[.03]"
             >
               <span
                 className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${tone} text-white shadow-lg`}
@@ -50,7 +50,7 @@ export default function ParentCommunication() {
                 <Icon className="h-5 w-5" />
               </span>
               <h2 className="mt-5 text-lg font-bold">{title}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">{text}</p>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{text}</p>
               <span className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-indigo-600 dark:text-indigo-300">
                 Open workspace{' '}
                 <ChevronRight className="h-4 w-4 transition group-hover:translate-x-1" />

@@ -63,7 +63,7 @@ function RecipientDetail({ group, now, batch, status, busy, ask, back }) {
 
   return (
     <section className={panel + ' min-w-0 overflow-hidden'} aria-labelledby="recipients-heading">
-      <div className="space-y-4 border-b border-slate-200 p-4 dark:border-slate-800 sm:p-5">
+      <div className="space-y-4 border-b border-border p-4 sm:p-5">
         {!batch && (
           <button
             className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-700 dark:text-indigo-300 lg:hidden"
@@ -101,7 +101,7 @@ function RecipientDetail({ group, now, batch, status, busy, ask, back }) {
             ([key, count]) => count > 0 && <StatusBadge key={key} status={key} count={count} />
           )}
         </div>
-        <details className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/60">
+        <details className="rounded-xl border border-border bg-muted/60 p-3">
           <summary className="cursor-pointer text-sm font-semibold">Message template</summary>
           <p className="mt-2 whitespace-pre-wrap break-words text-sm [overflow-wrap:anywhere]">
             {group.template}
@@ -129,7 +129,7 @@ function RecipientDetail({ group, now, batch, status, busy, ask, back }) {
           )}
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-4 py-3 dark:bg-slate-800/60 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-muted/60 px-4 py-3 sm:px-5">
         <h3 className="text-sm font-bold">Recipients</h3>
         {group.messages.length > 3 && (
           <label className="relative w-full sm:max-w-60">
@@ -145,7 +145,7 @@ function RecipientDetail({ group, now, batch, status, busy, ask, back }) {
         )}
       </div>
       {!visible.length && <p className={muted + ' p-5'}>No recipients match your search.</p>}
-      <ul className="divide-y divide-slate-200 dark:divide-slate-800 lg:max-h-[34rem] lg:overflow-y-auto">
+      <ul className="divide-y divide-border/70 lg:max-h-[34rem] lg:overflow-y-auto">
         {visible.map(msg => {
           const name = msg.students?.name || msg.student_id || 'Unassigned recipient';
           return (
@@ -157,7 +157,7 @@ function RecipientDetail({ group, now, batch, status, busy, ask, back }) {
                 </div>
                 <StatusBadge status={getStatus(msg, now)} />
               </div>
-              <p className="whitespace-pre-wrap break-words text-sm text-slate-700 [overflow-wrap:anywhere] dark:text-slate-300">
+              <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground [overflow-wrap:anywhere]">
                 {msg.text}
               </p>
               {!msg.sent && (
@@ -202,13 +202,13 @@ export default function QueueWorkspace({
         <section
           className={panel + ' min-w-0 overflow-hidden ' + (active ? 'hidden lg:block' : '')}
         >
-          <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+          <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
             <h2 className="font-bold">Batches</h2>
             <span className={muted}>
               {countLabel(groups.length, 'group')} · {countLabel(total, 'message')}
             </span>
           </header>
-          <ul className="divide-y divide-slate-200 dark:divide-slate-800 lg:max-h-[44rem] lg:overflow-y-auto">
+          <ul className="divide-y divide-border/70 lg:max-h-[44rem] lg:overflow-y-auto">
             {groups.slice(0, limit).map(group => {
               const { classes, counts, type, time } = groupDetails(group, now);
               const selected = active?.key === group.key;
@@ -222,11 +222,11 @@ export default function QueueWorkspace({
                       'flex w-full items-start gap-2 border-l-4 px-3 py-3 text-left transition focus-visible:outline-indigo-500 ' +
                       (selected
                         ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/60'
-                        : 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-800/70')
+                        : 'border-transparent hover:bg-muted/60')
                     }
                   >
                     <div className="min-w-0 flex-1 space-y-1.5">
-                      <p className="flex flex-wrap items-center gap-x-2 text-xs font-semibold capitalize text-slate-600 dark:text-slate-400">
+                      <p className="flex flex-wrap items-center gap-x-2 text-xs font-semibold capitalize text-muted-foreground">
                         {type}
                         <span aria-hidden="true">·</span>
                         {classes}
@@ -235,7 +235,7 @@ export default function QueueWorkspace({
                         {group.template}
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                        <span className="inline-flex items-center gap-1 text-xs tabular-nums text-muted-foreground">
                           <Users size={13} />
                           {group.messages.length}
                         </span>
@@ -243,7 +243,7 @@ export default function QueueWorkspace({
                           key => counts[key] > 0 && <StatusBadge key={key} status={key} />
                         )}
                       </div>
-                      <p className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+                      <p className="flex items-center gap-1 text-xs text-muted-foreground">
                         <Clock3 size={13} />
                         {formatMessageTime(time)}
                         {time ? ' PKT' : ''}
@@ -260,7 +260,7 @@ export default function QueueWorkspace({
             })}
           </ul>
           {limit < groups.length && (
-            <div className="border-t border-slate-200 p-3 dark:border-slate-800">
+            <div className="border-t border-border p-3">
               <button className={secondary + ' w-full'} onClick={showMore}>
                 Show more batches ({groups.length - limit} remaining)
               </button>

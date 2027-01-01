@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 
 const toolClass =
-  'inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white';
+  'inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-slate-200 hover:text-slate-900 dark:hover:bg-white/10 dark:hover:text-white';
 
 function ToolButton({ label, icon: Icon, onClick }) {
   return (
@@ -141,12 +141,12 @@ export default function ActivityRichEditor({ value, onChange, placeholder }) {
   };
 
   return (
-    <div className="overflow-hidden rounded-md border border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/10">
-      <div className="flex flex-wrap items-center gap-0.5 border-b border-gray-200 bg-white px-2 py-1.5 dark:border-white/10 dark:bg-slate-950/30">
+    <div className="overflow-hidden rounded-md border border-border bg-muted/60">
+      <div className="flex flex-wrap items-center gap-0.5 border-b border-border bg-card px-2 py-1.5">
         <div className="relative mr-1">
           <select
             aria-label="Block type"
-            className="h-8 appearance-none rounded-md bg-transparent py-0 pl-2 pr-7 text-xs font-medium text-slate-600 outline-none hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"
+            className="h-8 appearance-none rounded-md bg-transparent py-0 pl-2 pr-7 text-xs font-medium text-muted-foreground outline-none hover:bg-muted/60"
             defaultValue="p"
             onChange={event => setBlock(event.target.value)}
           >
@@ -159,7 +159,7 @@ export default function ActivityRichEditor({ value, onChange, placeholder }) {
           </select>
           <ChevronDown className="pointer-events-none absolute right-1 top-2 h-3.5 w-3.5 text-slate-500" />
         </div>
-        <span className="h-5 border-l border-gray-200 dark:border-white/10" />
+        <span className="h-5 border-l border-border" />
         <ToolButton label="Bold" icon={Bold} onClick={() => command('bold')} />
         <ToolButton label="Italic" icon={Italic} onClick={() => command('italic')} />
         <ToolButton label="Underline" icon={Underline} onClick={() => command('underline')} />
@@ -168,7 +168,7 @@ export default function ActivityRichEditor({ value, onChange, placeholder }) {
           icon={Strikethrough}
           onClick={() => command('strikeThrough')}
         />
-        <span className="h-5 border-l border-gray-200 dark:border-white/10" />
+        <span className="h-5 border-l border-border" />
         <ToolButton
           label="Bulleted list"
           icon={List}
@@ -233,7 +233,7 @@ export default function ActivityRichEditor({ value, onChange, placeholder }) {
         data-placeholder={placeholder}
         onInput={emit}
         onChange={handleChange}
-        className="activity-rich-editor min-h-[10rem] px-4 py-3 text-sm text-gray-800 outline-none dark:text-slate-200"
+        className="activity-rich-editor min-h-[10rem] px-4 py-3 text-sm text-foreground outline-none"
       />
     </div>
   );

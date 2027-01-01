@@ -260,7 +260,7 @@ export default function ClassPage() {
     return (
       <div className="w-full">
         <div className="flex items-center justify-between mb-4">
-          <span className="text-sm font-semibold text-gray-900 dark:text-slate-100 uppercase tracking-wider">
+          <span className="text-sm font-semibold text-foreground uppercase tracking-wider">
             {format(selectedDate, 'MMMM yyyy')}
           </span>
           <CalendarIcon className="w-4 h-4 text-gray-400" />
@@ -271,7 +271,7 @@ export default function ClassPage() {
           style={{ gridTemplateColumns: 'repeat(7, 1fr)' }}
         >
           {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => (
-            <div key={d} className="text-[10px] md:text-xs font-medium text-gray-400 dark:text-slate-500">{d}</div>
+            <div key={d} className="text-[10px] md:text-xs font-medium text-muted-foreground">{d}</div>
           ))}
         </div>
         
@@ -294,7 +294,7 @@ export default function ClassPage() {
                   ${isFirstDay ? colStartClasses[dayOfWeek] : ''}
                   ${isSelected 
                     ? 'bg-blue-600 text-white shadow-md shadow-blue-500/30 font-semibold' 
-                    : 'hover:bg-gray-100 dark:hover:bg-white/10 text-gray-700 dark:text-slate-300'}
+                    : 'hover:bg-muted/60 text-muted-foreground'}
                   ${isToday && !isSelected ? 'text-blue-600 dark:text-blue-400 font-bold' : ''}
                 `}
               >
@@ -344,7 +344,7 @@ export default function ClassPage() {
                 </Link>
                 
                 <Link href={`/attendance-record/report`}>
-                <Button variant="outline" className="w-full md:w-auto rounded-full border-gray-200 dark:border-white/10 dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-white/10">
+                <Button variant="outline" className="w-full md:w-auto rounded-full border-border dark:text-slate-200 hover:bg-muted/60">
                   <FileText className="mr-2 h-4 w-4" /> Report
                 </Button>
               </Link>
@@ -356,36 +356,36 @@ export default function ClassPage() {
                   </Button>
                 </DialogTrigger>
                 
-                <DialogContent className="sm:max-w-md rounded-2xl border-gray-200 dark:border-white/10 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl p-0 overflow-hidden">
-                  <DialogHeader className="px-6 py-4 border-b border-gray-100 dark:border-white/5">
+                <DialogContent className="sm:max-w-md rounded-2xl border-border bg-card/90 backdrop-blur-xl p-0 overflow-hidden">
+                  <DialogHeader className="px-6 py-4 border-b border-border">
                     <DialogTitle>Add New Student</DialogTitle>
                   </DialogHeader>
                   <div className="p-6 space-y-4">
                     <div className="space-y-2">
                       <label className="text-xs font-semibold uppercase text-gray-500">Registration ID</label>
-                      <Input className="bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10" placeholder="e.g. ST-2024-001" value={newstudentid} onChange={e => setNewstudentid(e.target.value)} />
+                      <Input className="bg-muted/60 border-border" placeholder="e.g. ST-2024-001" value={newstudentid} onChange={e => setNewstudentid(e.target.value)} />
                     </div>
                     <div className="space-y-2">
                       <label className="text-xs font-semibold uppercase text-gray-500">Full Name</label>
-                      <Input className="bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10" placeholder="John Doe" value={newStudentName} onChange={e => setNewStudentName(e.target.value)} />
+                      <Input className="bg-muted/60 border-border" placeholder="John Doe" value={newStudentName} onChange={e => setNewStudentName(e.target.value)} />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <label className="text-xs font-semibold uppercase text-gray-500">Father Name</label>
-                        <Input className="bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10" value={newfathername} onChange={e => setNewfathername(e.target.value)} />
+                        <Input className="bg-muted/60 border-border" value={newfathername} onChange={e => setNewfathername(e.target.value)} />
                       </div>
                       <div className="space-y-2">
                         <label className="text-xs font-semibold uppercase text-gray-500">Date of Birth</label>
                         <Input 
                           type="date"
-                          className="bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10" 
+                          className="bg-muted/60 border-border" 
                           value={newDob} 
                           onChange={e => setNewDob(e.target.value)} 
                         />
                       </div>
                     </div>
                   </div>
-                  <DialogFooter className="px-6 py-4 bg-gray-50 dark:bg-white/5 flex gap-2">
+                  <DialogFooter className="px-6 py-4 bg-muted/60 flex gap-2">
                     <Button variant="ghost" onClick={() => setIsAddStudentDialogOpen(false)}>Cancel</Button>
                     <Button onClick={addStudent} className="bg-blue-600 hover:bg-blue-700 text-white">Save Student</Button>
                   </DialogFooter>
@@ -402,13 +402,13 @@ export default function ClassPage() {
           {/* Left Column: Calendar */}
           <GlassCard className="lg:col-span-1 p-5">
              {renderCalendar()}
-             <div className="mt-6 pt-4 border-t border-gray-100 dark:border-white/5">
+             <div className="mt-6 pt-4 border-t border-border">
                <div className="flex justify-between items-center text-sm">
-                 <span className="text-gray-500 dark:text-slate-400">Total Students</span>
+                 <span className="text-muted-foreground">Total Students</span>
                  <span className="font-semibold">{students.length}</span>
                </div>
                <div className="flex justify-between items-center text-sm mt-2">
-                 <span className="text-gray-500 dark:text-slate-400">Present Today</span>
+                 <span className="text-muted-foreground">Present Today</span>
                  <span className="font-semibold text-green-600">
                     {attendanceData.filter(a => a.status === 'Present').length}
                  </span>
@@ -418,10 +418,10 @@ export default function ClassPage() {
 
           {/* Right Column: Today's Attendance Preview */}
           <GlassCard className="lg:col-span-2 flex flex-col h-full min-h-[300px]">
-            <div className="p-5 border-b border-gray-100 dark:border-white/5 flex justify-between items-center">
+            <div className="p-5 border-b border-border flex justify-between items-center">
               <div>
-                <h3 className="font-semibold text-gray-900 dark:text-slate-100">Daily Overview</h3>
-                <p className="text-xs text-gray-500 dark:text-slate-400">{format(selectedDate, 'EEEE, d MMMM yyyy')}</p>
+                <h3 className="font-semibold text-foreground">Daily Overview</h3>
+                <p className="text-xs text-muted-foreground">{format(selectedDate, 'EEEE, d MMMM yyyy')}</p>
               </div>
               <Link href={`/attendance-record/${id}`}>
                 <Button size="sm" variant="ghost" className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 h-8 text-xs">
@@ -448,7 +448,7 @@ export default function ClassPage() {
                       const record = attendanceData.find(a => a.studentid === student.studentid)
                       return (
                         <tr key={student.studentid} className="hover:bg-gray-50 dark:hover:bg-white/[0.02]">
-                          <td className="px-6 py-3 font-medium text-gray-900 dark:text-slate-200">
+                          <td className="px-6 py-3 font-medium text-foreground">
                             {student.name}
                           </td>
                           <td className="px-6 py-3">
@@ -485,7 +485,7 @@ export default function ClassPage() {
 
         {/* Student Management Section */}
         <GlassCard className="overflow-hidden">
-          <div className="p-5 border-b border-gray-200 dark:border-white/10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="p-5 border-b border-border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <h2 className="font-semibold text-lg flex items-center gap-2">
               <Users className="h-5 w-5 text-purple-500" />
               Student Directory
@@ -496,7 +496,7 @@ export default function ClassPage() {
               <input 
                 type="text" 
                 placeholder="Search students..." 
-                className="w-full pl-9 pr-4 py-2 text-sm rounded-full bg-gray-100 dark:bg-white/5 border-transparent focus:bg-white dark:focus:bg-black focus:border-blue-500 focus:ring-0 transition-all text-gray-900 dark:text-slate-100 placeholder:text-gray-500"
+                className="w-full pl-9 pr-4 py-2 text-sm rounded-full bg-muted/60 border-transparent focus:bg-white dark:focus:bg-black focus:border-blue-500 focus:ring-0 transition-all text-foreground placeholder:text-gray-500"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -533,7 +533,7 @@ export default function ClassPage() {
                       {/* Name Column with Inline Badge */}
                       <td className="px-6 py-4">
                          <div className="flex items-center gap-3">
-                            <span className="font-medium text-gray-900 dark:text-slate-200">
+                            <span className="font-medium text-foreground">
                                 {student.name}
                             </span>
                             
@@ -551,7 +551,7 @@ export default function ClassPage() {
                          </div>
                       </td>
 
-                      <td className="px-6 py-4 text-gray-600 dark:text-slate-400">
+                      <td className="px-6 py-4 text-muted-foreground">
                         {student.fathername || '-'}
                       </td>
                       

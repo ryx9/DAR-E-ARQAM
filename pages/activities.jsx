@@ -37,7 +37,7 @@ const blankForm = () => ({
 const STATUS_OPTIONS = {
   planned: {
     label: 'Planned',
-    className: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200',
+    className: 'bg-muted/60 text-slate-700 dark:text-slate-200',
   },
   confirmed: {
     label: 'Confirmed',
@@ -387,7 +387,7 @@ export default function Activities() {
         )}
         {canManage && (
           <section className={glassCard}>
-            <div className="p-4 border-b border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/10 flex items-center justify-between">
+            <div className="p-4 border-b border-border bg-muted/60 flex items-center justify-between">
               <h2 className="font-semibold text-sm flex items-center gap-2">
                 <Plus className="h-4 w-4 text-blue-500" />
                 {editingId ? 'Edit activity' : 'Create activity'}
@@ -488,7 +488,7 @@ export default function Activities() {
                   {classes.map(item => (
                     <label
                       key={item.id}
-                      className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm transition-colors ${form.classIds.includes(item.id) ? 'border-blue-500 bg-blue-600 text-white' : 'border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/5'}`}
+                      className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm transition-colors ${form.classIds.includes(item.id) ? 'border-blue-500 bg-blue-600 text-white' : 'border-border bg-muted/60'}`}
                     >
                       <input
                         className="sr-only"
@@ -520,7 +520,7 @@ export default function Activities() {
               <Users className="h-5 w-5 text-blue-500" />
               <div>
                 <h2 className="font-semibold">Event management committee</h2>
-                <p className="text-sm text-gray-500 dark:text-slate-400">
+                <p className="text-sm text-muted-foreground">
                   Only these members and superadmins can create or edit activities.
                 </p>
               </div>
@@ -594,24 +594,20 @@ export default function Activities() {
                 />
               </div>
             </div>
-            <Button
-              onClick={makeCalendar}
-              disabled={!startDate || !endDate}
-              className="bg-gray-900 hover:bg-black dark:bg-slate-200 dark:text-slate-900"
-            >
+            <Button onClick={makeCalendar} disabled={!startDate || !endDate}>
               <CalendarDays className="mr-2 h-4 w-4" />
               Download calendar PDF
             </Button>
           </div>
-          <p className="mt-3 text-xs text-gray-500 dark:text-slate-400">
+          <p className="mt-3 text-xs text-muted-foreground">
             The landscape report provides a spacious colour-coded overview for each month, followed
             by dedicated monthly pages for every visible class.
           </p>
         </section>
         <section className={glassCard}>
-          <div className="p-4 border-b border-gray-200 dark:border-white/10">
+          <div className="p-4 border-b border-border">
             <h2 className="font-semibold">Activity timeline</h2>
-            <p className="text-sm text-gray-500 dark:text-slate-400">
+            <p className="text-sm text-muted-foreground">
               {filteredActivities.length} {filteredActivities.length === 1 ? 'activity' : 'activities'} in
               view.
             </p>
@@ -627,15 +623,15 @@ export default function Activities() {
                   group.items.length > 0 && (
                     <section
                       key={group.key}
-                      className="border-b border-gray-100 last:border-b-0 dark:border-white/5"
+                      className="border-b border-border last:border-b-0"
                     >
                       <div className="bg-gray-50/70 px-5 py-3 dark:bg-white/[.025]">
                         <h3 className="font-semibold text-sm">{group.title}</h3>
-                        <p className="text-xs text-gray-500 dark:text-slate-400">
+                        <p className="text-xs text-muted-foreground">
                           {group.subtitle} · {group.items.length}
                         </p>
                       </div>
-                      <div className="divide-y divide-gray-100 dark:divide-white/5">
+                      <div className="divide-y divide-border/70">
                         {group.items.map(activity => {
                           const status = STATUS_OPTIONS[activity.status] || STATUS_OPTIONS.planned;
                           return (
@@ -657,7 +653,7 @@ export default function Activities() {
                                     {status.label}
                                   </span>
                                 </div>
-                                <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
+                                <p className="mt-1 text-sm text-muted-foreground">
                                   {formatDate(activity.start_date)}
                                   {activity.end_date && activity.end_date !== activity.start_date
                                     ? ` — ${formatDate(activity.end_date)}`
@@ -713,7 +709,7 @@ export default function Activities() {
               )}
             </div>
           ) : (
-            <div className="p-14 text-center text-gray-500 dark:text-slate-400">
+            <div className="p-14 text-center text-muted-foreground">
               No activities match this period.
             </div>
           )}

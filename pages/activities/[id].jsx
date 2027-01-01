@@ -10,7 +10,7 @@ import { supabase } from '../../utils/supabaseClient';
 import { downloadActivityReport } from '../../utils/activityReports';
 
 const statuses = {
-  planned: ['Planned', 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'],
+  planned: ['Planned', 'bg-muted/60 text-slate-700 dark:text-slate-200'],
   confirmed: ['Confirmed', 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'],
   in_progress: [
     'In progress',
@@ -76,7 +76,7 @@ export default function ActivityDetail() {
 
   if (loading)
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-[#0b1220]">
+      <div className="min-h-screen text-foreground">
         <Navbar />
         <div className="flex justify-center py-32">
           <Loader2 className="h-9 w-9 animate-spin text-blue-500" />
@@ -85,7 +85,7 @@ export default function ActivityDetail() {
     );
   if (error)
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-[#0b1220]">
+      <div className="min-h-screen text-foreground">
         <Navbar />
         <main className="container mx-auto max-w-4xl p-6">
           <Button variant="ghost" asChild>
@@ -137,7 +137,7 @@ export default function ActivityDetail() {
         <section className={`${card} overflow-hidden`}>
           <div className="grid grid-cols-1 gap-px bg-gray-200 dark:bg-white/10 sm:grid-cols-3">
             {info.map(([Icon, label, value]) => (
-              <div key={label} className="bg-white p-5 dark:bg-slate-950/20">
+              <div key={label} className="bg-card p-5">
                 <Icon className="mb-2 h-5 w-5 text-blue-500" />
                 <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
                   {label}

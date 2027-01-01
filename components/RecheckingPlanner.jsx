@@ -16,7 +16,7 @@ const statusTone = status =>
     in_progress: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-200',
     returned: 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-200',
     completed: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200',
-  })[status] || 'bg-slate-100 text-slate-500 dark:bg-slate-800';
+  })[status] || 'bg-muted/60 text-slate-500';
 const materialLabels = { book: 'Book', notebook: 'Notebook', workbook: 'Workbook' };
 
 export default function RecheckingPlanner({
@@ -137,7 +137,7 @@ export default function RecheckingPlanner({
       </div>
       {workspace === 'exam' && (
         <>
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950 sm:p-5">
+          <section className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[.16em] text-indigo-600 dark:text-indigo-300">
@@ -166,10 +166,10 @@ export default function RecheckingPlanner({
               <div className="mt-5 space-y-5">
                 {Object.entries(groupedExams).map(([classId, rows]) => (
                   <div
-                    className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800"
+                    className="overflow-x-auto rounded-xl border border-border"
                     key={classId}
                   >
-                    <div className="flex items-center justify-between border-b bg-slate-50 px-4 py-3 dark:bg-slate-900/70">
+                    <div className="flex items-center justify-between border-b bg-muted/60 px-4 py-3">
                       <div>
                         <h3 className="font-bold">{classNames.get(String(classId))}</h3>
                         <p className="text-xs text-muted-foreground">
@@ -219,7 +219,7 @@ export default function RecheckingPlanner({
                               <td>{test.date}</td>
                               <td>
                                 <select
-                                  className="w-40 rounded-md border-0 bg-transparent p-1.5 hover:bg-slate-100 focus:bg-background focus:ring-2 focus:ring-indigo-300 dark:hover:bg-slate-800"
+                                  className="w-40 rounded-md border-0 bg-transparent p-1.5 hover:bg-muted/60 focus:bg-background focus:ring-2 focus:ring-indigo-300"
                                   disabled={busy || (!!duty && !editable)}
                                   value={value('checker_id', duty?.checker_id || id)}
                                   onChange={e => edit(test.id, { checker_id: e.target.value })}
@@ -234,7 +234,7 @@ export default function RecheckingPlanner({
                               </td>
                               <td>
                                 <select
-                                  className="w-40 rounded-md border-0 bg-transparent p-1.5 hover:bg-slate-100 focus:bg-background focus:ring-2 focus:ring-indigo-300 dark:hover:bg-slate-800"
+                                  className="w-40 rounded-md border-0 bg-transparent p-1.5 hover:bg-muted/60 focus:bg-background focus:ring-2 focus:ring-indigo-300"
                                   disabled={busy || (!!duty && !editable)}
                                   value={value('rechecker_id', duty?.rechecker_id || '')}
                                   onChange={e => edit(test.id, { rechecker_id: e.target.value })}
@@ -249,7 +249,7 @@ export default function RecheckingPlanner({
                               </td>
                               <td>
                                 <input
-                                  className="w-32 rounded-md border-0 bg-transparent p-1.5 hover:bg-slate-100 focus:bg-background focus:ring-2 focus:ring-indigo-300 dark:hover:bg-slate-800"
+                                  className="w-32 rounded-md border-0 bg-transparent p-1.5 hover:bg-muted/60 focus:bg-background focus:ring-2 focus:ring-indigo-300"
                                   type="date"
                                   disabled={busy || (!!duty && !editable)}
                                   value={value(
@@ -263,7 +263,7 @@ export default function RecheckingPlanner({
                               </td>
                               <td>
                                 <input
-                                  className="w-32 rounded-md border-0 bg-transparent p-1.5 hover:bg-slate-100 focus:bg-background focus:ring-2 focus:ring-indigo-300 dark:hover:bg-slate-800"
+                                  className="w-32 rounded-md border-0 bg-transparent p-1.5 hover:bg-muted/60 focus:bg-background focus:ring-2 focus:ring-indigo-300"
                                   type="date"
                                   disabled={busy || (!!duty && !editable)}
                                   value={value(
@@ -341,7 +341,7 @@ export default function RecheckingPlanner({
         </>
       )}
       {workspace === 'routine' && (
-        <section className="rounded-2xl border border-slate-200 bg-card shadow-sm dark:border-slate-800">
+        <section className="rounded-2xl border border-border bg-card shadow-sm">
           <div className="border-b p-4 sm:flex sm:items-end sm:justify-between sm:p-5">
             <div>
               <p className="text-xs font-bold uppercase tracking-[.16em] text-indigo-600 dark:text-indigo-300">
@@ -354,10 +354,10 @@ export default function RecheckingPlanner({
               </p>
             </div>
             <div className="mt-3 flex gap-2 text-xs sm:mt-0">
-              <span className="rounded-full bg-slate-100 px-3 py-1.5 font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              <span className="rounded-full bg-muted/60 px-3 py-1.5 font-medium text-muted-foreground">
                 1. Pick material
               </span>
-              <span className="rounded-full bg-slate-100 px-3 py-1.5 font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              <span className="rounded-full bg-muted/60 px-3 py-1.5 font-medium text-muted-foreground">
                 2. Assign staff
               </span>
               <span className="rounded-full bg-indigo-100 px-3 py-1.5 font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200">
@@ -368,7 +368,7 @@ export default function RecheckingPlanner({
           <div className="space-y-5 p-4 sm:p-5">
             {Object.entries(routineGroups).map(([classId, rows]) => (
               <section className="overflow-hidden rounded-xl border" key={classId}>
-                <div className="flex items-center justify-between border-b bg-slate-50 px-4 py-3 dark:bg-slate-900/70">
+                <div className="flex items-center justify-between border-b bg-muted/60 px-4 py-3">
                   <div>
                     <h3 className="font-bold">{classNames.get(String(classId))}</h3>
                     <p className="text-xs text-muted-foreground">
@@ -463,7 +463,7 @@ export default function RecheckingPlanner({
                                             : [...materials, material],
                                         })
                                       }
-                                      className={`rounded-md border px-2 py-1.5 text-xs font-semibold transition ${selected ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'}`}
+                                      className={`rounded-md border px-2 py-1.5 text-xs font-semibold transition ${selected ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-border bg-card text-muted-foreground hover:border-indigo-300 hover:text-indigo-700'}`}
                                     >
                                       {label}
                                     </button>
@@ -473,7 +473,7 @@ export default function RecheckingPlanner({
                             </td>
                             <td>
                               <select
-                                className="w-40 rounded-md border-0 bg-transparent p-1.5 hover:bg-slate-100 focus:bg-background focus:ring-2 focus:ring-indigo-300 dark:hover:bg-slate-800"
+                                className="w-40 rounded-md border-0 bg-transparent p-1.5 hover:bg-muted/60 focus:bg-background focus:ring-2 focus:ring-indigo-300"
                                 disabled={busy}
                                 value={value('checker_id', item?.duty?.checker_id || id)}
                                 onChange={e => edit(key, { checker_id: e.target.value })}
@@ -488,7 +488,7 @@ export default function RecheckingPlanner({
                             </td>
                             <td>
                               <select
-                                className="w-40 rounded-md border-0 bg-transparent p-1.5 hover:bg-slate-100 focus:bg-background focus:ring-2 focus:ring-indigo-300 dark:hover:bg-slate-800"
+                                className="w-40 rounded-md border-0 bg-transparent p-1.5 hover:bg-muted/60 focus:bg-background focus:ring-2 focus:ring-indigo-300"
                                 disabled={busy}
                                 value={value('rechecker_id', item?.duty?.rechecker_id || '')}
                                 onChange={e => edit(key, { rechecker_id: e.target.value })}
@@ -503,7 +503,7 @@ export default function RecheckingPlanner({
                             </td>
                             <td>
                               <input
-                                className="w-32 rounded-md border-0 bg-transparent p-1.5 hover:bg-slate-100 focus:bg-background focus:ring-2 focus:ring-indigo-300 dark:hover:bg-slate-800"
+                                className="w-32 rounded-md border-0 bg-transparent p-1.5 hover:bg-muted/60 focus:bg-background focus:ring-2 focus:ring-indigo-300"
                                 type="date"
                                 disabled={busy}
                                 value={value(

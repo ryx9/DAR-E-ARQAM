@@ -185,17 +185,17 @@ export default function RecheckingWorkspace({
           className={`group rounded-2xl border p-4 text-left transition ${
             filter === 'action'
               ? 'border-indigo-500 bg-indigo-50/70 shadow-sm dark:border-indigo-500/70 dark:bg-indigo-950/30'
-              : 'border-slate-200 bg-white hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-950'
+              : 'border-border bg-card hover:border-indigo-300'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Needs action
             </span>
             <ClipboardCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
           </div>
           <p className="mt-2 text-2xl font-bold tracking-tight">{counts.action}</p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-muted-foreground">
             {counts.inProgress} in progress · {counts.ready} ready
           </p>
         </button>
@@ -208,11 +208,11 @@ export default function RecheckingWorkspace({
               ? 'border-rose-500 bg-rose-50/70 shadow-sm dark:border-rose-500/70 dark:bg-rose-950/30'
               : counts.overdueCount > 0
                 ? 'border-rose-200 bg-rose-50/40 hover:border-rose-400 dark:border-rose-900/70 dark:bg-rose-950/20'
-                : 'border-slate-200 bg-white hover:border-amber-300 dark:border-slate-800 dark:bg-slate-950'
+                : 'border-border bg-card hover:border-amber-300'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Overdue / due soon
             </span>
             <AlertTriangle
@@ -228,7 +228,7 @@ export default function RecheckingWorkspace({
           >
             {counts.urgent}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-muted-foreground">
             {counts.overdueCount > 0
               ? `${counts.overdueCount} overdue right now`
               : 'All deadlines on track'}
@@ -266,28 +266,28 @@ export default function RecheckingWorkspace({
           className={`group rounded-2xl border p-4 text-left transition ${
             filter === 'completed'
               ? 'border-emerald-500 bg-emerald-50/70 shadow-sm dark:border-emerald-500/70 dark:bg-emerald-950/30'
-              : 'border-slate-200 bg-white hover:border-emerald-300 dark:border-slate-800 dark:bg-slate-950'
+              : 'border-border bg-card hover:border-emerald-300'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Completed
             </span>
             <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </div>
           <p className="mt-2 text-2xl font-bold tracking-tight">{counts.completed}</p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-muted-foreground">
             Finished & archived duties
           </p>
         </button>
       </div>
 
       {/* Filter & Search Bar */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+      <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             {canManage && (
-              <div className="mr-1 inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-0.5 dark:border-slate-800 dark:bg-slate-900">
+              <div className="mr-1 inline-flex rounded-xl border border-border bg-muted/60 p-0.5">
                 {[
                   ['mine', 'My duties'],
                   ['all', 'All school'],
@@ -301,8 +301,8 @@ export default function RecheckingWorkspace({
                     }}
                     className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                       scope === value
-                        ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-800 dark:text-indigo-300'
-                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                        ? 'bg-card text-indigo-700 shadow-sm dark:text-indigo-300'
+                        : 'text-muted-foreground hover:text-slate-900 dark:hover:text-slate-200'
                     }`}
                   >
                     {label}
@@ -325,7 +325,7 @@ export default function RecheckingWorkspace({
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                   filter === id
                     ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                    : 'bg-muted/60 text-muted-foreground hover:bg-slate-200 dark:hover:bg-slate-800'
                 }`}
               >
                 {label}
@@ -333,7 +333,7 @@ export default function RecheckingWorkspace({
                   className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold ${
                     filter === id
                       ? 'bg-white/20 text-white'
-                      : 'bg-white text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                      : 'bg-card text-muted-foreground'
                   }`}
                 >
                   {count}
@@ -343,7 +343,7 @@ export default function RecheckingWorkspace({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-800 dark:bg-slate-900">
+            <div className="inline-flex rounded-lg border border-border bg-muted/60 p-0.5">
               {[
                 ['all', 'All'],
                 ['exam', 'Exam'],
@@ -355,8 +355,8 @@ export default function RecheckingWorkspace({
                   onClick={() => setTypeFilter(id)}
                   className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                     typeFilter === id
-                      ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
-                      : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
+                      ? 'bg-card text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-slate-800'
                   }`}
                 >
                   {label}
@@ -370,7 +370,7 @@ export default function RecheckingWorkspace({
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder="Class, subject, teacher…"
-                className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-900 dark:focus:ring-indigo-950"
+                className="w-full rounded-lg border border-border bg-card py-1.5 pl-8 pr-3 text-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-950"
               />
             </div>
           </div>
@@ -425,14 +425,14 @@ export default function RecheckingWorkspace({
                     onSelectDuty(duty.id);
                   }
                 }}
-                className={`group flex cursor-pointer flex-col justify-between rounded-xl border border-l-4 border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-400 dark:border-slate-800 dark:bg-slate-950 dark:hover:border-indigo-700 ${borderAccent}`}
+                className={`group flex cursor-pointer flex-col justify-between rounded-xl border border-l-4 border-border bg-card p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-400 dark:hover:border-indigo-700 ${borderAccent}`}
               >
                 <div>
                   {/* Top Meta Row */}
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                        <span className="rounded-md bg-muted/60 px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:text-slate-200">
                           {className}
                         </span>
                         <span
@@ -450,12 +450,12 @@ export default function RecheckingWorkspace({
                           </span>
                         )}
                       </div>
-                      <h3 className="mt-2 truncate text-base font-bold text-slate-900 group-hover:text-indigo-700 dark:text-slate-100 dark:group-hover:text-indigo-300">
+                      <h3 className="mt-2 truncate text-base font-bold text-foreground group-hover:text-indigo-700 dark:group-hover:text-indigo-300">
                         {duty.subject}
                         {duty.title &&
                           duty.title.toLowerCase() !==
                             `${duty.subject} routine rechecking`.toLowerCase() && (
-                            <span className="ml-1.5 text-xs font-normal text-slate-500 dark:text-slate-400">
+                            <span className="ml-1.5 text-xs font-normal text-muted-foreground">
                               · {duty.title}
                             </span>
                           )}
@@ -475,7 +475,7 @@ export default function RecheckingWorkspace({
                               ? 'text-rose-600 dark:text-rose-400'
                               : urgency.tone === 'soon'
                                 ? 'text-amber-600 dark:text-amber-400'
-                                : 'text-slate-500 dark:text-slate-400'
+                                : 'text-muted-foreground'
                           }`}
                         >
                           <Clock className="h-3 w-3" />
@@ -492,7 +492,7 @@ export default function RecheckingWorkspace({
                       {duty.materials.map(m => (
                         <span
                           key={m}
-                          className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                          className="rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
                         >
                           {MATERIAL_LABELS[m] || m}
                         </span>
@@ -506,11 +506,11 @@ export default function RecheckingWorkspace({
                   )}
 
                   {/* People Row */}
-                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-400">
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                     <span className="inline-flex items-center gap-1">
                       <UserCheck className="h-3.5 w-3.5 text-slate-400" />
                       Checker:{' '}
-                      <b className="font-semibold text-slate-800 dark:text-slate-200">
+                      <b className="font-semibold text-foreground">
                         {checkerName}
                       </b>
                       {action.isChecker && (
@@ -522,7 +522,7 @@ export default function RecheckingWorkspace({
                     <span className="inline-flex items-center gap-1">
                       <Layers className="h-3.5 w-3.5 text-slate-400" />
                       Rechecker:{' '}
-                      <b className="font-semibold text-slate-800 dark:text-slate-200">
+                      <b className="font-semibold text-foreground">
                         {recheckerName}
                       </b>
                       {action.isRechecker && (
@@ -543,7 +543,7 @@ export default function RecheckingWorkspace({
 
                   {/* Progress Section */}
                   {showProgress && (
-                    <div className="mt-3.5 rounded-xl border border-slate-100 bg-slate-50/80 p-3 dark:border-slate-800/80 dark:bg-slate-900/50">
+                    <div className="mt-3.5 rounded-xl border border-border bg-muted/60 p-3">
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-semibold text-slate-700 dark:text-slate-200">
                           {progress.roundStudentEntries.length > 0 ||
@@ -600,7 +600,7 @@ export default function RecheckingWorkspace({
                               </span>
                             )}
                             {progress.formCounts.unchecked_count > 0 && (
-                              <span className="rounded bg-slate-200/80 px-1.5 py-0.5 font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              <span className="rounded bg-slate-200/80 px-1.5 py-0.5 font-semibold text-muted-foreground dark:bg-slate-800">
                                 {progress.formCounts.unchecked_count} unchecked
                               </span>
                             )}
@@ -621,7 +621,7 @@ export default function RecheckingWorkspace({
                             )}
                           </div>
                           {progress.lastWorkedOn && (
-                            <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
+                            <span className="inline-flex items-center gap-1 text-muted-foreground">
                               <History className="h-3 w-3" />
                               {progress.lastWorkedOn === today
                                 ? 'Updated today'
@@ -635,8 +635,8 @@ export default function RecheckingWorkspace({
                 </div>
 
                 {/* Footer Row */}
-                <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800/80">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="mt-4 flex items-center justify-between gap-2 border-t border-border pt-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
                     {duty.duty_type === 'exam' && duty.checking_deadline && (
                       <span className="inline-flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
@@ -654,7 +654,7 @@ export default function RecheckingWorkspace({
                     className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                       ctaPrimary
                         ? 'bg-indigo-600 text-white group-hover:bg-indigo-700'
-                        : 'bg-slate-100 text-slate-700 group-hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200'
+                        : 'bg-muted/60 text-slate-700 group-hover:bg-slate-200 dark:text-slate-200'
                     }`}
                   >
                     {ctaLabel}
@@ -666,14 +666,14 @@ export default function RecheckingWorkspace({
           })}
 
           {!filteredDuties.length && (
-            <div className="col-span-full flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 px-6 py-12 text-center dark:border-slate-800 dark:bg-slate-900/30">
+            <div className="col-span-full flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/60 px-6 py-12 text-center">
               <FileCheck2 className="h-9 w-9 text-slate-400" />
               <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
                 {filter === 'action'
                   ? 'All caught up — no duties waiting on your action'
                   : 'No duties match the current filter'}
               </p>
-              <p className="mt-1 max-w-md text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 max-w-md text-xs text-muted-foreground">
                 {filter === 'action' && counts.all > 0
                   ? 'Switch to All or Completed above to inspect finished or waiting items.'
                   : 'Try clearing the search text or changing the status filter.'}
@@ -686,7 +686,7 @@ export default function RecheckingWorkspace({
                     setTypeFilter('all');
                     setQuery('');
                   }}
-                  className="mt-4 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                  className="mt-4 rounded-lg border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:text-slate-200"
                 >
                   Show all {counts.all} duties
                 </button>

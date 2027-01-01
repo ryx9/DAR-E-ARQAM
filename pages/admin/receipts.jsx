@@ -365,7 +365,7 @@ function FeeReceiptsContent() {
           {/* --- MAIN CARD --- */}
           <div className={`${panelStyle} flex flex-col overflow-hidden`}>
             {/* FILTERS */}
-            <div className="p-5 border-b border-slate-200 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-center bg-slate-50/50 dark:bg-transparent">
+            <div className="p-5 border-b border-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-center bg-slate-50/50 dark:bg-transparent">
               {/* Search */}
               <div className="lg:col-span-6 relative group">
                 <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400 group-focus-within:text-blue-500 dark:group-focus-within:text-white transition-colors" />
@@ -445,7 +445,7 @@ function FeeReceiptsContent() {
                       <td colSpan="7" className="h-64">
                         <div className="flex flex-col items-center justify-center h-full gap-3">
                           <Loader small={false} />
-                          <p className="text-sm text-slate-500 dark:text-slate-400">
+                          <p className="text-sm text-muted-foreground">
                             Loading records...
                           </p>
                         </div>
@@ -456,7 +456,7 @@ function FeeReceiptsContent() {
                       <td colSpan="7" className="h-64 text-center">
                         <div className="flex flex-col items-center justify-center opacity-60">
                           <Filter className="w-12 h-12 text-slate-300 dark:text-slate-600 mb-2" />
-                          <p className="text-lg font-medium text-slate-500 dark:text-slate-400">
+                          <p className="text-lg font-medium text-muted-foreground">
                             No payments found
                           </p>
                         </div>
@@ -470,10 +470,10 @@ function FeeReceiptsContent() {
                       return (
                         <tr
                           key={rcpt.id}
-                          className="group hover:bg-slate-50 dark:hover:bg-white/5 transition-colors duration-150"
+                          className="group hover:bg-muted/60 transition-colors duration-150"
                         >
                           {/* MULTIPLE IDs */}
-                          <td className="px-6 py-5 text-xs font-mono text-slate-500 dark:text-slate-400">
+                          <td className="px-6 py-5 text-xs font-mono text-muted-foreground">
                             <div className="flex flex-wrap gap-1">
                               {rcpt.groupedPayments.map(p => (
                                 <span key={p.id}>#{p.id}</span>
@@ -484,11 +484,11 @@ function FeeReceiptsContent() {
                           {/* Student Info */}
                           <td className="px-6 py-4">
                             <div className="flex items-center gap-3">
-                              <div className="h-9 w-9 rounded bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300 flex items-center justify-center text-sm font-bold border border-slate-200 dark:border-white/5">
+                              <div className="h-9 w-9 rounded bg-muted/60 text-muted-foreground flex items-center justify-center text-sm font-bold border border-border">
                                 {getInitials(student?.name)}
                               </div>
                               <div className="flex flex-col">
-                                <span className="font-semibold text-slate-900 dark:text-slate-100 text-sm">
+                                <span className="font-semibold text-foreground text-sm">
                                   {student?.name || 'Unknown'}
                                 </span>
                                 <span className="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
@@ -508,7 +508,7 @@ function FeeReceiptsContent() {
                               <span className="text-slate-700 dark:text-slate-200 font-medium">
                                 {rcpt.displayFeeLabel}
                               </span>
-                              <span className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+                              <span className="text-xs text-muted-foreground mt-0.5">
                                 {new Date(rcpt.paid_at).toLocaleDateString()}
                               </span>
                             </div>
@@ -517,7 +517,7 @@ function FeeReceiptsContent() {
                           {/* Amount (SUMMED) */}
                           <td className="px-6 py-4 text-right">
                             <div className="flex flex-col items-end">
-                              <span className="font-bold text-base text-slate-900 dark:text-white">
+                              <span className="font-bold text-base text-foreground">
                                 {Number(rcpt.amount).toLocaleString()}
                               </span>
                               <span className="text-[10px] uppercase font-bold text-slate-400">
@@ -528,7 +528,7 @@ function FeeReceiptsContent() {
 
                           {/* Method */}
                           <td className="px-6 py-4 text-center">
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded text-[10px] uppercase font-bold bg-slate-100 text-slate-600 border border-slate-200 dark:bg-white/10 dark:text-slate-300 dark:border-white/5">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded text-[10px] uppercase font-bold bg-muted/60 text-muted-foreground border border-border">
                               {rcpt.displayMethod}
                             </span>
                           </td>
@@ -547,7 +547,7 @@ function FeeReceiptsContent() {
                                 variant="outline"
                                 onClick={() => handlePrintReceipt(rcpt)}
                                 disabled={printingId === rcpt.id}
-                                className="h-8 text-xs font-medium border-slate-300 text-slate-700 hover:bg-slate-100 dark:border-white/20 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+                                className="h-8 text-xs font-medium border-border text-muted-foreground hover:bg-muted/60 dark:hover:text-white"
                               >
                                 {printingId === rcpt.id ? (
                                   <Loader small />
@@ -599,17 +599,17 @@ function FeeReceiptsContent() {
             </div>
 
             {/* --- PAGINATION --- */}
-            <div className="px-6 py-4 border-t border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="text-xs text-slate-500 dark:text-slate-400 font-medium order-2 sm:order-1">
+            <div className="px-6 py-4 border-t border-border bg-muted/60 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="text-xs text-muted-foreground font-medium order-2 sm:order-1">
                 Showing raw entries{' '}
-                <span className="text-slate-900 dark:text-white font-bold">
+                <span className="text-foreground font-bold">
                   {receipts.length > 0 ? page * ITEMS_PER_PAGE + 1 : 0}
                 </span>{' '}
                 -{' '}
-                <span className="text-slate-900 dark:text-white font-bold">
+                <span className="text-foreground font-bold">
                   {Math.min((page + 1) * ITEMS_PER_PAGE, totalCount)}
                 </span>{' '}
-                of <span className="text-slate-900 dark:text-white font-bold">{totalCount}</span>
+                of <span className="text-foreground font-bold">{totalCount}</span>
               </div>
 
               <div className="flex items-center gap-2 order-1 sm:order-2">
@@ -618,7 +618,7 @@ function FeeReceiptsContent() {
                   size="sm"
                   onClick={() => setPage(p => Math.max(0, p - 1))}
                   disabled={page === 0 || loading}
-                  className="h-8 text-xs bg-white hover:bg-slate-100 border-slate-300 text-slate-700 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-white"
+                  className="h-8 text-xs bg-white hover:bg-muted/60 border-slate-300 text-slate-700 dark:bg-white/10 dark:border-transparent dark:text-white"
                 >
                   Previous
                 </Button>
@@ -630,7 +630,7 @@ function FeeReceiptsContent() {
                   size="sm"
                   onClick={() => setPage(p => p + 1)}
                   disabled={(page + 1) * ITEMS_PER_PAGE >= totalCount || loading}
-                  className="h-8 text-xs bg-white hover:bg-slate-100 border-slate-300 text-slate-700 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-white"
+                  className="h-8 text-xs bg-white hover:bg-muted/60 border-slate-300 text-slate-700 dark:bg-white/10 dark:border-transparent dark:text-white"
                 >
                   Next
                 </Button>

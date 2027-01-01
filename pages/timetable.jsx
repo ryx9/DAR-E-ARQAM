@@ -21,9 +21,10 @@ import {
 } from '../utils/timetable.mjs';
 import { downloadTimetablePDF } from '../utils/timetablePDF';
 
-const field = 'rounded border border-slate-300 bg-white p-2 text-sm text-slate-900';
+const field =
+  'rounded-xl border border-input bg-background/85 px-3 py-2 text-sm text-foreground transition-colors hover:border-brand/40 focus:border-brand focus:bg-card focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:opacity-50';
 const button =
-  'rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50';
+  'inline-flex items-center justify-center rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-brand-foreground shadow-sm transition hover:bg-brand/90 disabled:opacity-50';
 const clone = value => JSON.parse(JSON.stringify(value));
 export default function Timetable() {
   const [profile, setProfile] = useState(null),
