@@ -37,6 +37,7 @@ import {
   getScheduleForClass,
   getValidRows,
   reconstructSchedulesFromBatch,
+  sortStudentsByClass,
   validateSchedules,
 } from '../../utils/datesheetSchedules.mjs';
 
@@ -339,7 +340,7 @@ export default function DatesheetBuilder() {
         attendanceRecords,
         studentRows || []
       );
-      setStudents(
+      const orderedStudents = sortStudentsByClass(
         (studentRows || []).map(student => {
           const entry = summaries.get(String(student.studentid));
           const items = entry
@@ -359,7 +360,8 @@ export default function DatesheetBuilder() {
           };
         })
       );
-      setRecipientIds((studentRows || []).map(student => student.studentid));
+      setStudents(orderedStudents);
+      setRecipientIds(orderedStudents.map(student => student.studentid));
       setNotice(`${studentRows?.length || 0} students loaded with balances and attendance stats.`);
     } catch (error) {
       setNotice(error.message || 'Could not load student balances and attendance.');

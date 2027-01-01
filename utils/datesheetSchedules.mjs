@@ -272,3 +272,98 @@ export function reconstructSchedulesFromBatch(data, reuse = false) {
     testType: testLinks.map(row => row.tests?.test_type).find(Boolean) || 'Terminal-1',
   };
 }
+
+const GRADE_WORDS = {
+  one: 1,
+  first: 1,
+  two: 2,
+  second: 2,
+  three: 3,
+  third: 3,
+  four: 4,
+  fourth: 4,
+  five: 5,
+  fifth: 5,
+  six: 6,
+  sixth: 6,
+  seven: 7,
+  seventh: 7,
+  eight: 8,
+  eighth: 8,
+  nine: 9,
+  ninth: 9,
+  ten: 10,
+  tenth: 10,
+  eleven: 11,
+  eleventh: 11,
+  twelve: 12,
+  twelfth: 12,
+};
+
+/**
+ * Returns a numeric sort rank for a school class name so smaller classes always
+ * come first: PG -> Nursery -> Prep/KG -> One (1) .. Twelve (12) -> Hifz -> others.
+ */
+export function getClassSortRank(className) {
+  const raw = String(className || '').trim().toLowerCase();
+  if (!raw) return 999;
+
+  if (/\b(pg|play\s*group|playgroup|montessori)\b/.test(raw)) return 0;
+  if (/\bnursery\b/.test(raw)) return 1;
+  if (/\b(prep|preparatory|kg\s*-?\s*1|kg\s*-?\s*2|kg|kindergarten)\b/.test(raw)) {
+    if (/\bkg\s*-?\s*1\b/.test(raw)) return 2.1;
+    if (/\bkg\s*-?\s*2\b/.test(raw)) return 2.2;
+    return 2;
+  }
+
+  for (const [word, grade] of Object.entries(GRADE_WORDS)) {
+    if (new RegExp(`\\b${word}\\b`).test(raw)) {
+      return 10 + grade;
+    }
+  }
+
+  const numMatch = raw.match(/(?:^|\b(?:class|grade|std|year)\s*|\b)(\d{1,2})(?:st|nd|rd|th)?\b/);
+  if (numMatch) {
+    const grade = Number(numMatch[1]);
+    if (grade >= 1 && grade <= 12) return 10 + grade;
+  }
+
+  if (/\bhifz\b/.test(raw)) return 50;
+  return 100;
+}
+
+/**
+ * Groups and sorts students by class (smallest class first), then alphabetically
+ * by student name and DAS/student ID within each class.
+ */
+export function sortStudentsByClass(students = []) {
+  return [...students].sort((a, b) => {
+    const classA = String(a?.className || a?.classes?.name || '').trim();
+    const classB = String(b?.className || b?.classes?.name || '').trim();
+
+    const rankDiff = getClassSortRank(classA) - getClassSortRank(classB);
+    if (rankDiff !== 0) return rankDiff;
+
+    const byClassName = classA.localeCompare(classB, undefined, {
+      numeric: true,
+      sensitivity: 'base',
+    });
+    if (byClassName !== 0) return byClassName;
+
+    const idA = Number(a?.class_id);
+    const idB = Number(b?.class_id);
+    if (Number.isFinite(idA) && Number.isFinite(idB) && idA !== idB) {
+      return idA - idB;
+    }
+
+    const byStudentName = String(a?.name || '').localeCompare(String(b?.name || ''), undefined, {
+      sensitivity: 'base',
+    });
+    if (byStudentName !== 0) return byStudentName;
+
+    return String(a?.studentid || '').localeCompare(String(b?.studentid || ''), undefined, {
+      numeric: true,
+      sensitivity: 'base',
+    });
+  });
+}

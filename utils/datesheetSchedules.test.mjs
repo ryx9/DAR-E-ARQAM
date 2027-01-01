@@ -6,10 +6,12 @@ import {
   getAllSelectedClassIds,
   getAvailableSubjectsForClasses,
   getClassScheduleMap,
+  getClassSortRank,
   getExamDateRange,
   getScheduleCounts,
   getScheduleForClass,
   reconstructSchedulesFromBatch,
+  sortStudentsByClass,
   validateSchedules,
 } from './datesheetSchedules.mjs';
 
@@ -180,4 +182,44 @@ test('reconstructSchedulesFromBatch splits legacy batches when classes have diff
   assert.deepEqual(result.schedules[0].classIds, [1, 2]);
   assert.deepEqual(result.schedules[1].classIds, [8]);
   assert.equal(result.testType, 'Midterm-1');
+});
+
+test('sortStudentsByClass groups and sorts smallest class first regardless of class_id or student name', () => {
+  const mixed = [
+    { studentid: '301', name: 'Aamir', class_id: 21, className: 'Eight' },
+    { studentid: '102', name: 'Zara', class_id: 1, className: 'PG' },
+    { studentid: '205', name: 'Bilal', class_id: 14, className: 'Hifz' },
+    { studentid: '104', name: 'Ali', class_id: 4, className: 'One' },
+    { studentid: '101', name: 'Aisha', class_id: 1, className: 'PG' },
+    { studentid: '103', name: 'Hamza', class_id: 2, className: 'Nursery' },
+    { studentid: '106', name: 'Usman', class_id: 10, className: 'Seven' },
+    { studentid: '105', name: 'Fatima', class_id: 3, className: 'Prep' },
+    { studentid: '208', name: 'Test Student', class_id: 17, className: 'Trial' },
+    { studentid: '107', name: 'Sara', class_id: 5, className: 'Two' },
+    { studentid: '302', name: 'Babar', class_id: 21, className: 'Eight' },
+  ];
+
+  const sorted = sortStudentsByClass(mixed);
+  assert.deepEqual(
+    sorted.map(s => `${s.className}:${s.name}`),
+    [
+      'PG:Aisha',
+      'PG:Zara',
+      'Nursery:Hamza',
+      'Prep:Fatima',
+      'One:Ali',
+      'Two:Sara',
+      'Seven:Usman',
+      'Eight:Aamir',
+      'Eight:Babar',
+      'Hifz:Bilal',
+      'Trial:Test Student',
+    ]
+  );
+
+  // Also handles numeric/grade-prefixed names cleanly
+  assert.ok(getClassSortRank('Play Group') < getClassSortRank('Nursery'));
+  assert.ok(getClassSortRank('Nursery') < getClassSortRank('Prep'));
+  assert.ok(getClassSortRank('Prep') < getClassSortRank('Class 1'));
+  assert.ok(getClassSortRank('Class 2') < getClassSortRank('Grade 10'));
 });

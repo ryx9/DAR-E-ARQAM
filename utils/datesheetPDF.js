@@ -2,6 +2,7 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { drawSchoolHeader, loadSchoolLogo } from './pdfBranding';
 import { getDatesheetAttendanceStats } from './datesheetAttendance.mjs';
+import { sortStudentsByClass } from './datesheetSchedules.mjs';
 
 const MARGIN_X = 14;
 const PAGE_W = 210; // A4 portrait mm
@@ -323,10 +324,11 @@ export async function downloadDatesheetsPDF({
   invoiceEnd,
 }) {
   if (!students.length) return;
+  const orderedStudents = sortStudentsByClass(students);
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const logo = await loadSchoolLogo();
 
-  students.forEach((student, index) => {
+  orderedStudents.forEach((student, index) => {
     if (index) doc.addPage();
 
     drawSchoolHeader(doc, {
@@ -359,7 +361,7 @@ export async function downloadDatesheetsPDF({
     doc.line(MARGIN_X, FOOTER_LINE_Y, PAGE_W - MARGIN_X, FOOTER_LINE_Y);
     doc.setFont('helvetica', 'normal');
     doc.text('DAR-E-ARQAM SCHOOL', MARGIN_X, PAGE_H - 8);
-    doc.text(`Page ${index + 1} of ${students.length}`, PAGE_W - MARGIN_X, PAGE_H - 8, {
+    doc.text(`Page ${index + 1} of ${orderedStudents.length}`, PAGE_W - MARGIN_X, PAGE_H - 8, {
       align: 'right',
     });
   });
